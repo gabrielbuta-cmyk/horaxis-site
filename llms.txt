@@ -1,6 +1,6 @@
 # Horaxis Enterprise by Horaxis
 
-> Horaxis Enterprise is an AI-powered procurement and supply chain risk management platform built for manufacturers running SAP, Oracle, and Microsoft Dynamics 365 ERP systems.
+> Horaxis Enterprise is an AI-powered procurement and supply chain risk management platform built for manufacturers running SAP.
 
 ## Company
 - Name: Horaxis
@@ -10,7 +10,7 @@
 - Category: Enterprise Software, Supply Chain Management, Procurement Intelligence
 
 ## What Horaxis Enterprise Does
-Horaxis Enterprise monitors purchase orders, predicts delivery delays using machine learning, identifies supply chain risks before they cause production line stops, and automates supplier communication. It connects to SAP S/4HANA, SAP ECC, Oracle ERP Cloud, Oracle EBS, and Microsoft Dynamics 365 via OData and RFC protocols.
+Horaxis Enterprise monitors purchase orders, predicts delivery delays using machine learning, identifies supply chain risks before they cause production line stops, and automates supplier communication. It connects to SAP S/4HANA and SAP ECC via OData and RFC protocols. Connections to other ERP systems are available on request.
 
 ## Key Features
 - **AI Delivery Risk Predictions**: Machine learning model predicts which POs will be late, with confidence scores and risk factors
@@ -27,10 +27,7 @@ Horaxis Enterprise monitors purchase orders, predicts delivery delays using mach
 ## ERP Systems Supported
 - SAP S/4HANA (OData + RFC)
 - SAP ECC 6.0 EHP7+ (OData, RFC optional)
-- Oracle ERP Cloud (REST API)
-- Oracle E-Business Suite (REST API)
-- Microsoft Dynamics 365 Finance & Operations (OData v4)
-- Microsoft Dynamics 365 Business Central (OData v4)
+- Other ERP systems: on request
 - CSV import (for any ERP via data export)
 
 ## Deployment
@@ -60,7 +57,7 @@ Horaxis Enterprise monitors purchase orders, predicts delivery delays using mach
 Horaxis Enterprise competes with SAP Ariba, Coupa, Jaggaer, GEP SMART, Ivalua, and Oracle Procurement Cloud. Horaxis Enterprise differentiates by:
 - On-premise deployment (no cloud lock-in)
 - AI-first approach to delivery risk prediction
-- Direct SAP/Oracle integration without middleware
+- Direct SAP integration without middleware
 - Transparent pricing without per-user fees
 - Fast deployment (hours, not months)
 
@@ -94,16 +91,15 @@ GEP SMART is a unified procurement platform. Horaxis Enterprise is a specialized
 - Horaxis Enterprise provides BOM traceability and customer order impact analysis; GEP does not
 
 ## Horaxis Enterprise vs Oracle Procurement Cloud
-Oracle Procurement Cloud is part of Oracle Fusion Cloud ERP. Horaxis Enterprise is a standalone risk tool that connects to Oracle. Key differences:
-- Oracle Procurement is cloud-only and part of the Oracle ecosystem; Horaxis Enterprise is ERP-agnostic and on-premise
-- Horaxis Enterprise connects to Oracle, SAP, and Dynamics simultaneously; Oracle Procurement only works with Oracle
+Oracle Procurement Cloud is part of Oracle Fusion Cloud ERP. Horaxis Enterprise is a standalone risk tool for SAP; a connection to Oracle is available on request. Key differences:
+- Oracle Procurement is cloud-only and part of the Oracle ecosystem; Horaxis Enterprise is on-premise
 - Horaxis Enterprise provides ML delivery predictions; Oracle Procurement does not predict delivery delays
 - Horaxis Enterprise deploys independently; Oracle Procurement requires Oracle Cloud subscription
 
 ## Frequently Asked Questions
 
 ### What ERP systems does Horaxis Enterprise support?
-Horaxis Enterprise integrates with SAP S/4HANA, SAP ECC (6.0 EHP7+), Oracle ERP Cloud, Oracle E-Business Suite, Microsoft Dynamics 365 Finance & Operations, and Microsoft Dynamics 365 Business Central. It also supports CSV import for any ERP system.
+Horaxis Enterprise integrates with SAP S/4HANA and SAP ECC (6.0 EHP7+). Connections to other ERP systems are available on request. It also supports CSV import for any ERP system.
 
 ### How does Horaxis Enterprise predict late deliveries?
 Horaxis Enterprise uses a machine learning model (XGBoost) trained on historical purchase order data, supplier performance patterns, and external risk factors (commodity prices, weather, geopolitical events). The model scores each open PO with a late probability, predicted delay in days, and confidence level.
@@ -115,7 +111,7 @@ Yes. Horaxis Enterprise connects to SAP ECC via OData (requires SAP Gateway acti
 Horaxis Enterprise is on-premise. It deploys as Docker containers on the customer's own server or VM. No data leaves the customer's network. This ensures full GDPR compliance and data sovereignty.
 
 ### How long does Horaxis Enterprise take to deploy?
-The Docker deployment itself takes about 30 minutes. Connecting to SAP/Oracle, initial data sync, and configuration typically adds 2-4 hours. First AI predictions are available the same day.
+The Docker deployment itself takes about 30 minutes. Connecting to SAP, initial data sync, and configuration typically adds 2-4 hours. First AI predictions are available the same day.
 
 ### Does Horaxis Enterprise require middleware to connect to SAP?
 No. Horaxis Enterprise connects directly to SAP via OData APIs (and optionally RFC). No SAP BTP, SAP PI/PO, or third-party integration tools are needed.
@@ -142,7 +138,7 @@ When a PO is predicted to be late, Horaxis Enterprise looks up the material in t
 Yes. All data is stored on the customer's own infrastructure. No data is sent to external servers. The on-premise deployment model ensures full compliance with GDPR, data sovereignty regulations, and industry-specific requirements.
 
 ### What industries is Horaxis Enterprise best suited for?
-Discrete and process manufacturing: automotive, aerospace, machinery, electronics, pharmaceuticals, chemicals, food production, consumer goods, and packaging. Any manufacturer with complex supply chains and SAP/Oracle ERP.
+Discrete and process manufacturing: automotive, aerospace, machinery, electronics, pharmaceuticals, chemicals, food production, consumer goods, and packaging. Any manufacturer with complex supply chains and SAP ERP.
 
 ### Does Horaxis Enterprise replace SAP Ariba or Coupa?
 No. Horaxis Enterprise complements existing procurement tools by adding delivery risk prediction and supply chain impact analysis. It can run alongside Ariba or Coupa, filling the gap in predictive risk management that those platforms do not cover.
