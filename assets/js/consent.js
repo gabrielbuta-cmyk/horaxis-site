@@ -36,10 +36,14 @@
 
   // After a withdrawal: remove the Google Analytics cookies set earlier on this site.
   function removeAnalyticsCookies() {
-    var host = window.location.hostname;
-    var parts = host.split('.');
-    var domains = ['', host, '.' + host];
-    if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+    // Google Analytics sets its cookies on the highest domain that accepts them, so every
+    // parent domain of this host is tried (".horaxis.com" on the live site).
+    var parts = window.location.hostname.split('.');
+    var domains = [''];
+    for (var i = 0; i < parts.length - 1; i++) {
+      var d = parts.slice(i).join('.');
+      domains.push(d, '.' + d);
+    }
     document.cookie.split(';').forEach(function (c) {
       var name = c.split('=')[0].trim();
       if (name === '_ga' || name.indexOf('_ga_') === 0 || name === '_gid') {
