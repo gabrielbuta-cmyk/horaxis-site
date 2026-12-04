@@ -105,7 +105,11 @@
     var choice = read();
     if (choice === 'granted') {
       loadAnalytics();
-    } else if (choice !== 'denied') {
+    } else if (choice === 'denied') {
+      // Google Analytics may write its cookie once more while a page with it unloads,
+      // so leftovers are removed on every page load after a "Reject".
+      removeAnalyticsCookies();
+    } else {
       showBanner();
     }
     var links = document.querySelectorAll('[data-cookie-settings]');
