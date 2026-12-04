@@ -10,7 +10,7 @@
 - Category: Enterprise Software, Supply Chain Management, Procurement Intelligence
 
 ## What Horaxis Enterprise Does
-Horaxis Enterprise monitors purchase orders, predicts delivery delays using machine learning, identifies supply chain risks before they cause production line stops, and automates supplier communication. It connects to SAP S/4HANA and SAP ECC via OData and RFC protocols. Connections to other ERP systems are available on request.
+Horaxis Enterprise monitors purchase orders, predicts delivery delays using machine learning, identifies supply chain risks before they cause production line stops, and automates supplier communication. It connects to SAP S/4HANA via OData (RFC optional). SAP ECC (over RFC) and other ERP systems are available on request.
 
 ## Key Features
 - **AI Delivery Risk Predictions**: Machine learning model predicts which POs will be late, with confidence scores and risk factors
@@ -26,7 +26,7 @@ Horaxis Enterprise monitors purchase orders, predicts delivery delays using mach
 
 ## ERP Systems Supported
 - SAP S/4HANA (OData + RFC)
-- SAP ECC 6.0 EHP7+ (OData, RFC optional)
+- SAP ECC: on request (RFC connection)
 - Other ERP systems: on request
 - CSV import (for any ERP via data export)
 
@@ -38,9 +38,9 @@ Horaxis Enterprise monitors purchase orders, predicts delivery delays using mach
 
 ## Scale
 - Tested with 500,000+ purchase orders
-- Handles 1,000+ suppliers per customer
+- Built for large supplier bases
 - Delta sync: only pulls changed records (5-second sync cycles)
-- Multi-tenant: multiple customers on one installation
+- One installation per company: several company codes and plants, each user sees only his own (from SAP roles)
 
 ## Technology Stack
 - Backend: Python, FastAPI, Celery, PostgreSQL, Redis
@@ -74,7 +74,7 @@ Coupa is a cloud-based business spend management platform covering procurement, 
 - Coupa is cloud-only SaaS; Horaxis Enterprise is on-premise
 - Coupa focuses on spend management; Horaxis Enterprise focuses on delivery risk prevention
 - Horaxis Enterprise provides AI delivery predictions with BOM traceability; Coupa does not
-- Horaxis Enterprise integrates natively with SAP ECC; Coupa requires middleware for older SAP systems
+- Horaxis Enterprise integrates directly with SAP S/4HANA, without middleware
 - Horaxis Enterprise deploys in hours; Coupa takes 3-6 months
 
 ## Horaxis Enterprise vs Jaggaer
@@ -99,13 +99,13 @@ Oracle Procurement Cloud is part of Oracle Fusion Cloud ERP. Horaxis Enterprise 
 ## Frequently Asked Questions
 
 ### What ERP systems does Horaxis Enterprise support?
-Horaxis Enterprise integrates with SAP S/4HANA and SAP ECC (6.0 EHP7+). Connections to other ERP systems are available on request. It also supports CSV import for any ERP system.
+Horaxis Enterprise integrates with SAP S/4HANA. SAP ECC (over RFC) and other ERP systems are available on request. It also supports CSV import for any ERP system.
 
 ### How does Horaxis Enterprise predict late deliveries?
 Horaxis Enterprise uses a machine learning model (XGBoost) trained on historical purchase order data, supplier performance patterns, and external risk factors (commodity prices, weather, geopolitical events). The model scores each open PO with a late probability, predicted delay in days, and confidence level.
 
 ### Can Horaxis Enterprise work with SAP ECC (not S/4HANA)?
-Yes. Horaxis Enterprise connects to SAP ECC via OData (requires SAP Gateway activation, available from ECC 6.0 EHP7). It automatically handles differences between ECC and S/4HANA APIs, including fallback for $expand limitations on older systems.
+On request. SAP ECC has no standard OData services for purchasing, so Horaxis Enterprise connects to ECC over RFC; we set this up together with your SAP team.
 
 ### Is Horaxis Enterprise cloud or on-premise?
 Horaxis Enterprise is on-premise. It deploys as Docker containers on the customer's own server or VM. No data leaves the customer's network. This ensures full GDPR compliance and data sovereignty.
