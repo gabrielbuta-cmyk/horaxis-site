@@ -36,7 +36,7 @@
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
       gallery: "or choose a saved photo",
-      pickCam: "Take a photo", pickGal: "Choose from gallery", pickVid: "Film the list (round bottle)", vidHint: "Put only the ingredient lines inside the frame, close up. Press Start, then turn the bottle slowly along the list.", vidGo: "Start", vidStop: "Done", vidRec: "Filming… {n} sharp pictures", vidRead: "Reading picture {i} of {n}…", vidNoCam: "The camera could not be opened. Allow the camera for this page, or take photos instead.", vidNone: "No sharp picture. Hold the phone still for a moment and turn the bottle more slowly.", pickX: "Cancel",
+      pickCam: "Take a photo", pickGal: "Choose from gallery", pickMulti: "Several photos (round bottle)", mHint: "Round bottle: photograph the list in parts, from left to right, held straight on. Let each part overlap the last by a few words. 2-3 photos are usually enough.", mCam: "Take a photo", mCam2: "Take the next photo", mGal: "Add from gallery", mGo: "Check the list", mN: "Photos: {n}", pickVid: "Film the list (round bottle)", vidHint: "Put only the ingredient lines inside the frame, close up. Press Start, then turn the bottle slowly along the list.", vidGo: "Start", vidStop: "Done", vidRec: "Filming… {n} sharp pictures", vidRead: "Reading picture {i} of {n}…", vidNoCam: "The camera could not be opened. Allow the camera for this page, or take photos instead.", vidNone: "No sharp picture. Hold the phone still for a moment and turn the bottle more slowly.", pickX: "Cancel",
       editRead: "correct it if something was misread",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
@@ -82,7 +82,7 @@
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
       gallery: "sau alege o poză salvată",
-      pickCam: "Fă o poză", pickGal: "Alege din galerie", pickVid: "Filmează lista (sticlă rotundă)", vidHint: "Pune doar rândurile cu ingrediente în cadru, de aproape. Apasă Start, apoi rotește încet sticla de-a lungul listei.", vidGo: "Start", vidStop: "Gata", vidRec: "Filmez… {n} imagini clare", vidRead: "Citesc imaginea {i} din {n}…", vidNoCam: "Camera nu s-a putut deschide. Permite camera pentru această pagină sau fă poze.", vidNone: "Nicio imagine clară. Ține telefonul nemișcat o clipă și rotește sticla mai încet.", pickX: "Renunță",
+      pickCam: "Fă o poză", pickGal: "Alege din galerie", pickMulti: "Mai multe poze (sticlă rotundă)", mHint: "Sticlă rotundă: fotografiază lista pe bucăți, de la stânga la dreapta, ținută drept. Fiecare bucată să prindă și câteva cuvinte din cea dinainte. De obicei ajung 2-3 poze.", mCam: "Fă o poză", mCam2: "Fă următoarea poză", mGal: "Adaugă din galerie", mGo: "Verifică lista", mN: "Poze: {n}", pickVid: "Filmează lista (sticlă rotundă)", vidHint: "Pune doar rândurile cu ingrediente în cadru, de aproape. Apasă Start, apoi rotește încet sticla de-a lungul listei.", vidGo: "Start", vidStop: "Gata", vidRec: "Filmez… {n} imagini clare", vidRead: "Citesc imaginea {i} din {n}…", vidNoCam: "Camera nu s-a putut deschide. Permite camera pentru această pagină sau fă poze.", vidNone: "Nicio imagine clară. Ține telefonul nemișcat o clipă și rotește sticla mai încet.", pickX: "Renunță",
       editRead: "corectează dacă s-a citit greșit",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
@@ -128,7 +128,7 @@
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
       gallery: "oder ein gespeichertes Foto wählen",
-      pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickVid: "Liste filmen (runde Flasche)", vidHint: "Nur die Zeilen mit den Inhaltsstoffen in den Rahmen, nah heran. Start drücken, dann die Flasche langsam entlang der Liste drehen.", vidGo: "Start", vidStop: "Fertig", vidRec: "Filme… {n} scharfe Bilder", vidRead: "Lese Bild {i} von {n}…", vidNoCam: "Die Kamera ließ sich nicht öffnen. Erlauben Sie die Kamera für diese Seite oder machen Sie Fotos.", vidNone: "Kein scharfes Bild. Halten Sie das Handy kurz still und drehen Sie langsamer.", pickX: "Abbrechen",
+      pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickMulti: "Mehrere Fotos (runde Flasche)", mHint: "Runde Flasche: fotografiere die Liste in Teilen, von links nach rechts, gerade von vorn. Jeder Teil soll ein paar Wörter des vorigen mit erfassen. Meist reichen 2-3 Fotos.", mCam: "Foto aufnehmen", mCam2: "Nächstes Foto aufnehmen", mGal: "Aus der Galerie hinzufügen", mGo: "Liste prüfen", mN: "Fotos: {n}", pickVid: "Liste filmen (runde Flasche)", vidHint: "Nur die Zeilen mit den Inhaltsstoffen in den Rahmen, nah heran. Start drücken, dann die Flasche langsam entlang der Liste drehen.", vidGo: "Start", vidStop: "Fertig", vidRec: "Filme… {n} scharfe Bilder", vidRead: "Lese Bild {i} von {n}…", vidNoCam: "Die Kamera ließ sich nicht öffnen. Erlauben Sie die Kamera für diese Seite oder machen Sie Fotos.", vidNone: "Kein scharfes Bild. Halten Sie das Handy kurz still und drehen Sie langsamer.", pickX: "Abbrechen",
       editRead: "korrigiere, falls etwas falsch gelesen wurde",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
@@ -174,7 +174,7 @@
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
       gallery: "ou choisir une photo enregistrée",
-      pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickVid: "Filmer la liste (flacon rond)", vidHint: "Placez seulement les lignes d’ingrédients dans le cadre, de près. Appuyez sur Démarrer, puis tournez lentement le flacon le long de la liste.", vidGo: "Démarrer", vidStop: "Terminé", vidRec: "Film en cours… {n} images nettes", vidRead: "Lecture de l’image {i} sur {n}…", vidNoCam: "La caméra n’a pas pu s’ouvrir. Autorisez la caméra pour cette page, ou prenez des photos.", vidNone: "Aucune image nette. Tenez le téléphone immobile un instant et tournez plus lentement.", pickX: "Annuler",
+      pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickMulti: "Plusieurs photos (flacon rond)", mHint: "Flacon rond : photographiez la liste par parties, de gauche à droite, bien de face. Chaque partie doit reprendre quelques mots de la précédente. 2-3 photos suffisent en général.", mCam: "Prendre une photo", mCam2: "Prendre la photo suivante", mGal: "Ajouter depuis la galerie", mGo: "Vérifier la liste", mN: "Photos : {n}", pickVid: "Filmer la liste (flacon rond)", vidHint: "Placez seulement les lignes d’ingrédients dans le cadre, de près. Appuyez sur Démarrer, puis tournez lentement le flacon le long de la liste.", vidGo: "Démarrer", vidStop: "Terminé", vidRec: "Film en cours… {n} images nettes", vidRead: "Lecture de l’image {i} sur {n}…", vidNoCam: "La caméra n’a pas pu s’ouvrir. Autorisez la caméra pour cette page, ou prenez des photos.", vidNone: "Aucune image nette. Tenez le téléphone immobile un instant et tournez plus lentement.", pickX: "Annuler",
       editRead: "corrigez si quelque chose a été mal lu",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
@@ -1563,14 +1563,7 @@
     return job.then(function (html) {
       var other = mode === "food" ? "cosm" : "food";
       var bar = '<p class="mode">' + esc(t(mode === "food" ? "asFood" : "asCosm")) + ' <button class="linkbtn" id="modeSwitch">' + esc(t(mode === "food" ? "toCosm" : "toFood")) + "</button></p>";
-      var add = photo ? '<div class="addmore"><p>' + esc(t("addH")) + '</p><div class="acts"><button class="btn small" type="button" id="addCam">' + esc(t("addCam")) +
-        '</button><button class="btn small ghost" type="button" id="addGal">' + esc(t("addGal")) + "</button></div></div>" : "";
-      showResult(bar + html + add + againForm(formText || text));
-      if (photo) {
-        var keep = function () { addTo = { text: $("ingrText").value.trim() || text, mode: mode }; };
-        $("addCam").addEventListener("click", function () { keep(); $("inIngr").click(); });
-        $("addGal").addEventListener("click", function () { keep(); $("inIngrG").click(); });
-      }
+      showResult(bar + html + againForm(formText || text));
       $("modeSwitch").addEventListener("click", function () { runIngredients($("ingrText").value.trim() || text, other).catch(fail); });
       $("ingrAgain").addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v, mode).catch(fail); });
     });
@@ -1712,13 +1705,47 @@
     return out;
   }
   // "another photo": the rest of a list on a curved bottle is added to the list already checked
-  var addTo = null;
+  // Several photos of one list (round bottle): collected first, then read one by one and joined.
+  var multi = null;
+  function openMulti() { multi = []; drawMulti(); $("multi").hidden = false; }
+  function closeMulti() { $("multi").hidden = true; multi = null; $("mThumbs").innerHTML = ""; }
+  function drawMulti() {
+    $("mN").textContent = multi.length ? t("mN", { n: multi.length }) : "";
+    $("mGo").disabled = !multi.length;
+    $("mCam").textContent = t(multi.length ? "mCam2" : "mCam");
+  }
+  function addMulti(file) {
+    multi.push(file);
+    var im = document.createElement("img"); im.alt = ""; im.src = URL.createObjectURL(file);
+    $("mThumbs").appendChild(im); drawMulti();
+  }
+  function runMulti() {
+    var files = multi.slice(); closeMulti();
+    busy("busyIngr");
+    var texts = [], k = 0;
+    function next() {
+      if (k >= files.length) return Promise.resolve();
+      var f = files[k++];
+      $("busyText") && ($("busyText").textContent = t("vidRead", { i: k, n: files.length }));
+      return imageToCanvas(f, 1600).then(function (c) { return ocr(bestChannel(c), null, false, "small"); })
+        .then(function (tx) { texts.push(tx || ""); return next(); }, function () { return next(); });
+    }
+    next().then(function () {
+      var merged = mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " "))); }));
+      if (merged.length < 2) {
+        var all = texts.join("\n").trim();
+        showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (all ? readForm(all) : ""));
+        if (all) bindReadForm(function (v) { return runIngredients(v); });
+        return;
+      }
+      return runIngredients(merged.join(", "), null, true);
+    }).catch(fail);
+  }
   function onIngrPhoto(file) {
-    var base = addTo; addTo = null;
+    if (multi) { addMulti(file); return; }
     busy("busyIngr");
     imageToCanvas(file, 1600).then(function (c) { return ocr(bestChannel(c), null, false, "small"); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
-      if (base) return runIngredients(base.text + ",\n" + ingrSection(clean), base.mode, true);
       if (splitIngredients(ingrSection(clean)).length < 2) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
         if (clean) bindReadForm(function (v) { return runIngredients(v); });
@@ -1848,12 +1875,17 @@
     var picking = null;
     function closePick() { $("pick").hidden = true; picking = null; }
     document.querySelectorAll("[data-pick]").forEach(function (tile) {
-      function open() { addTo = null; picking = tile.getAttribute("data-pick"); $("pickVid").hidden = !(picking === "inIngr" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $("pick").hidden = false; }
+      function open() { picking = tile.getAttribute("data-pick"); $("pickVid").hidden = !(picking === "inIngr" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $("pickMulti").hidden = picking !== "inIngr"; $("pick").hidden = false; }
       tile.addEventListener("click", open);
       tile.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });
     $("pickCam").addEventListener("click", function () { var id = picking; closePick(); if (id) $(id).click(); });
     $("pickVid").addEventListener("click", function () { closePick(); openVid(); });
+    $("pickMulti").addEventListener("click", function () { closePick(); openMulti(); });
+    $("mCam").addEventListener("click", function () { $("inIngr").click(); });
+    $("mGal").addEventListener("click", function () { $("inIngrG").click(); });
+    $("mGo").addEventListener("click", runMulti);
+    $("mX").addEventListener("click", closeMulti);
     $("vidGo").addEventListener("click", function () { if (!vidOn) startVid(); else finishVid(); });
     $("vidX").addEventListener("click", closeVid);
     $("pickGal").addEventListener("click", function () { var id = picking; closePick(); if (id) $(id + "G").click(); });

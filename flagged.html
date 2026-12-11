@@ -18,7 +18,7 @@
   <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml"/>
   <meta name="theme-color" content="#0F172A"/>
   <link rel="preload" href="/assets/flagged/lib/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin/>
-  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=17"/>
+  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=18"/>
 </head>
 <body>
 <header class="top">
@@ -73,8 +73,20 @@
         <div class="pickbox" role="dialog" aria-modal="true">
           <button type="button" class="btn go" id="pickCam" data-t="pickCam">Take a photo</button>
           <button type="button" class="btn ghost" id="pickGal" data-t="pickGal">Choose from gallery</button>
+          <button type="button" class="btn ghost" id="pickMulti" data-t="pickMulti" hidden>Several photos (round bottle)</button>
           <button type="button" class="btn ghost" id="pickVid" data-t="pickVid" hidden>Film the list (round bottle)</button>
           <button type="button" class="pickx" id="pickX" data-t="pickX">Cancel</button>
+        </div>
+      </div>
+      <div class="vid" id="multi" hidden>
+        <div class="vidbox" role="dialog" aria-modal="true">
+          <p class="vidhint" data-t="mHint">Round bottle: photograph the list in parts, from left to right, held straight on. Let each part overlap the last by a few words. 2-3 photos are usually enough.</p>
+          <div class="mthumbs" id="mThumbs"></div>
+          <div class="vidbar"><span id="mN"></span></div>
+          <button type="button" class="btn" id="mCam" data-t="mCam">Take a photo</button>
+          <button type="button" class="btn ghost" id="mGal" data-t="mGal">Add from gallery</button>
+          <button type="button" class="btn go" id="mGo" data-t="mGo" disabled>Check the list</button>
+          <button type="button" class="pickx" id="mX" data-t="pickX">Cancel</button>
         </div>
       </div>
       <div class="vid" id="vid" hidden>
@@ -132,6 +144,6 @@
   <p class="by"><a href="/" target="_blank" rel="noopener" data-t="by">Built by Horaxis - we track where things come from and what can go wrong on the way.</a></p>
 </footer>
 
-<script src="/assets/flagged/app.js?v=62" defer></script>
+<script src="/assets/flagged/app.js?v=63" defer></script>
 </body>
 </html>
