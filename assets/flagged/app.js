@@ -35,6 +35,7 @@
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
       gallery: "or choose a saved photo",
+      pickCam: "Take a photo", pickGal: "Choose from gallery", pickX: "Cancel",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
       noCode: "No barcode found in the photo. Hold the phone closer, keep the barcode flat and in focus, or type the numbers under it.",
@@ -78,6 +79,7 @@
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
       gallery: "sau alege o poză salvată",
+      pickCam: "Fă o poză", pickGal: "Alege din galerie", pickX: "Renunță",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
       noCode: "Nu am găsit niciun cod de bare în poză. Ține telefonul mai aproape, codul drept și clar, sau scrie cifrele de sub el.",
@@ -121,6 +123,7 @@
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
       gallery: "oder ein gespeichertes Foto wählen",
+      pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickX: "Abbrechen",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
       noCode: "Kein Barcode im Foto gefunden. Halte das Handy näher, den Barcode gerade und scharf, oder tippe die Zahlen darunter ein.",
@@ -164,6 +167,7 @@
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
       gallery: "ou choisir une photo enregistrée",
+      pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickX: "Annuler",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
       noCode: "Aucun code-barres trouvé sur la photo. Approchez le téléphone, gardez le code bien à plat et net, ou tapez les chiffres en dessous.",
@@ -1262,6 +1266,18 @@
     $("inBarcode").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBarcodePhoto(f); });
     $("inBox").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBoxPhoto(f); });
     $("inIngr").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onIngrPhoto(f); });
+    // a tile asks first: camera or a photo already on the phone
+    var picking = null;
+    function closePick() { $("pick").hidden = true; picking = null; }
+    document.querySelectorAll("[data-pick]").forEach(function (tile) {
+      function open() { picking = tile.getAttribute("data-pick"); $("pick").hidden = false; }
+      tile.addEventListener("click", open);
+      tile.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    });
+    $("pickCam").addEventListener("click", function () { var id = picking; closePick(); if (id) $(id).click(); });
+    $("pickGal").addEventListener("click", function () { var id = picking; closePick(); if (id) $(id + "G").click(); });
+    $("pickX").addEventListener("click", closePick);
+    $("pick").addEventListener("click", function (e) { if (e.target === $("pick")) closePick(); });
     // the same three checks from a photo already on the phone
     $("inBarcodeG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBarcodePhoto(f); });
     $("inBoxG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBoxPhoto(f); });

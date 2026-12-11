@@ -195,5 +195,10 @@ details.plain summary{cursor:pointer;font-weight:600}
 
 .tilebox{display:flex;flex-direction:column;gap:6px}
 .tilebox .tile{flex:1}
-.gal{display:block;text-align:center;padding:10px 8px;border-radius:12px;border:1px dashed var(--border);color:var(--muted,#94a3b8);font-size:.9rem;cursor:pointer}
-.gal:hover{border-color:var(--blue);color:#fff}
+.pick{position:fixed;inset:0;z-index:50;background:rgba(3,7,15,.7);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.pick[hidden]{display:none}
+.pickbox{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;background:#0d1628;border:1px solid var(--border);border-radius:18px;padding:16px}
+.pickbox .btn{width:100%;padding:14px;font-size:1rem}
+.pickx{background:none;border:0;color:var(--muted,#94a3b8);padding:10px;font-size:.95rem;cursor:pointer}
+@media(min-width:721px){.pick{align-items:center}}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:#fff}
