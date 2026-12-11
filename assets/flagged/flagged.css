@@ -205,7 +205,9 @@ details.plain summary{cursor:pointer;font-weight:600}
 .vid{position:fixed;inset:0;z-index:60;background:rgba(3,7,15,.92);display:flex;align-items:center;justify-content:center;padding:12px}
 .vid[hidden]{display:none}
 .vidbox{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;background:#0d1628;border:1px solid var(--border);border-radius:18px;padding:14px}
-.vidbox video{width:100%;max-height:55vh;object-fit:cover;border-radius:12px;background:#000}
+.vidwrap{position:relative;width:100%;height:52vh;border-radius:12px;overflow:hidden;background:#000}
+.vidbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vidguide{position:absolute;left:4%;right:4%;top:33%;height:34%;border:3px solid #60a5fa;border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.5)}
 .vidhint{margin:0;color:#cbd5e1;font-size:.95rem;line-height:1.4}
 .vidbar{min-height:1.2em;color:#94a3b8;font-size:.9rem;text-align:center}
 .vidbox .btn{width:100%;padding:14px;font-size:1rem}

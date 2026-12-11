@@ -18,7 +18,7 @@
   <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml"/>
   <meta name="theme-color" content="#0F172A"/>
   <link rel="preload" href="/assets/flagged/lib/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin/>
-  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=14"/>
+  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=15"/>
 </head>
 <body>
 <header class="top">
@@ -79,8 +79,8 @@
       </div>
       <div class="vid" id="vid" hidden>
         <div class="vidbox" role="dialog" aria-modal="true">
-          <p class="vidhint" id="vidHint" data-t="vidHint">Hold the list close. Press Start, then turn the bottle slowly, all the way round the list.</p>
-          <video id="vidV" playsinline muted autoplay></video>
+          <p class="vidhint" id="vidHint" data-t="vidHint">Put only the ingredient lines inside the frame, close up. Press Start, then turn the bottle slowly along the list.</p>
+          <div class="vidwrap"><video id="vidV" playsinline muted autoplay></video><div class="vidguide" id="vidGuide"></div></div>
           <div class="vidbar"><span id="vidN"></span></div>
           <button type="button" class="btn go" id="vidGo" data-t="vidGo">Start</button>
           <button type="button" class="pickx" id="vidX" data-t="pickX">Cancel</button>
@@ -132,6 +132,6 @@
   <p class="by"><a href="/" target="_blank" rel="noopener" data-t="by">Built by Horaxis - we track where things come from and what can go wrong on the way.</a></p>
 </footer>
 
-<script src="/assets/flagged/app.js?v=48" defer></script>
+<script src="/assets/flagged/app.js?v=49" defer></script>
 </body>
 </html>

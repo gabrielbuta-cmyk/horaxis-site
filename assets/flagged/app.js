@@ -36,7 +36,7 @@
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
       gallery: "or choose a saved photo",
-      pickCam: "Take a photo", pickGal: "Choose from gallery", pickVid: "Film the list (round bottle)", vidHint: "Hold the list close. Press Start, then turn the bottle slowly, all the way round the list.", vidGo: "Start", vidStop: "Done", vidRec: "Filming… {n} sharp pictures", vidRead: "Reading picture {i} of {n}…", vidNoCam: "The camera could not be opened. Allow the camera for this page, or take photos instead.", vidNone: "No sharp picture. Hold the phone still for a moment and turn the bottle more slowly.", pickX: "Cancel",
+      pickCam: "Take a photo", pickGal: "Choose from gallery", pickVid: "Film the list (round bottle)", vidHint: "Put only the ingredient lines inside the frame, close up. Press Start, then turn the bottle slowly along the list.", vidGo: "Start", vidStop: "Done", vidRec: "Filming… {n} sharp pictures", vidRead: "Reading picture {i} of {n}…", vidNoCam: "The camera could not be opened. Allow the camera for this page, or take photos instead.", vidNone: "No sharp picture. Hold the phone still for a moment and turn the bottle more slowly.", pickX: "Cancel",
       editRead: "correct it if something was misread",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
@@ -82,7 +82,7 @@
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
       gallery: "sau alege o poză salvată",
-      pickCam: "Fă o poză", pickGal: "Alege din galerie", pickVid: "Filmează lista (sticlă rotundă)", vidHint: "Ține lista aproape. Apasă Start, apoi rotește încet sticla, pe toată lungimea listei.", vidGo: "Start", vidStop: "Gata", vidRec: "Filmez… {n} imagini clare", vidRead: "Citesc imaginea {i} din {n}…", vidNoCam: "Camera nu s-a putut deschide. Permite camera pentru această pagină sau fă poze.", vidNone: "Nicio imagine clară. Ține telefonul nemișcat o clipă și rotește sticla mai încet.", pickX: "Renunță",
+      pickCam: "Fă o poză", pickGal: "Alege din galerie", pickVid: "Filmează lista (sticlă rotundă)", vidHint: "Pune doar rândurile cu ingrediente în cadru, de aproape. Apasă Start, apoi rotește încet sticla de-a lungul listei.", vidGo: "Start", vidStop: "Gata", vidRec: "Filmez… {n} imagini clare", vidRead: "Citesc imaginea {i} din {n}…", vidNoCam: "Camera nu s-a putut deschide. Permite camera pentru această pagină sau fă poze.", vidNone: "Nicio imagine clară. Ține telefonul nemișcat o clipă și rotește sticla mai încet.", pickX: "Renunță",
       editRead: "corectează dacă s-a citit greșit",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
@@ -128,7 +128,7 @@
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
       gallery: "oder ein gespeichertes Foto wählen",
-      pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickVid: "Liste filmen (runde Flasche)", vidHint: "Halten Sie die Liste nah. Drücken Sie Start und drehen Sie die Flasche langsam über die ganze Liste.", vidGo: "Start", vidStop: "Fertig", vidRec: "Filme… {n} scharfe Bilder", vidRead: "Lese Bild {i} von {n}…", vidNoCam: "Die Kamera ließ sich nicht öffnen. Erlauben Sie die Kamera für diese Seite oder machen Sie Fotos.", vidNone: "Kein scharfes Bild. Halten Sie das Handy kurz still und drehen Sie langsamer.", pickX: "Abbrechen",
+      pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickVid: "Liste filmen (runde Flasche)", vidHint: "Nur die Zeilen mit den Inhaltsstoffen in den Rahmen, nah heran. Start drücken, dann die Flasche langsam entlang der Liste drehen.", vidGo: "Start", vidStop: "Fertig", vidRec: "Filme… {n} scharfe Bilder", vidRead: "Lese Bild {i} von {n}…", vidNoCam: "Die Kamera ließ sich nicht öffnen. Erlauben Sie die Kamera für diese Seite oder machen Sie Fotos.", vidNone: "Kein scharfes Bild. Halten Sie das Handy kurz still und drehen Sie langsamer.", pickX: "Abbrechen",
       editRead: "korrigiere, falls etwas falsch gelesen wurde",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
@@ -174,7 +174,7 @@
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
       gallery: "ou choisir une photo enregistrée",
-      pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickVid: "Filmer la liste (flacon rond)", vidHint: "Tenez la liste près. Appuyez sur Démarrer, puis tournez lentement le flacon sur toute la liste.", vidGo: "Démarrer", vidStop: "Terminé", vidRec: "Film en cours… {n} images nettes", vidRead: "Lecture de l’image {i} sur {n}…", vidNoCam: "La caméra n’a pas pu s’ouvrir. Autorisez la caméra pour cette page, ou prenez des photos.", vidNone: "Aucune image nette. Tenez le téléphone immobile un instant et tournez plus lentement.", pickX: "Annuler",
+      pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickVid: "Filmer la liste (flacon rond)", vidHint: "Placez seulement les lignes d’ingrédients dans le cadre, de près. Appuyez sur Démarrer, puis tournez lentement le flacon le long de la liste.", vidGo: "Démarrer", vidStop: "Terminé", vidRec: "Film en cours… {n} images nettes", vidRead: "Lecture de l’image {i} sur {n}…", vidNoCam: "La caméra n’a pas pu s’ouvrir. Autorisez la caméra pour cette page, ou prenez des photos.", vidNone: "Aucune image nette. Tenez le téléphone immobile un instant et tournez plus lentement.", pickX: "Annuler",
       editRead: "corrigez si quelque chose a été mal lu",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
@@ -1048,6 +1048,14 @@
       if (heads.length > 1) for (var i = 0; i < heads.length; i++) if (MY_HW[lang] && MY_HW[lang].test(heads[i].h.trim())) { pick = i; break; }
       var stop = heads[pick + 1] ? heads[pick + 1].at : t.length;
       var sec = t.slice(heads[pick].end, stop).trim();
+      // the list is the lines that carry on with commas; the first line after it with no comma, after a
+      // line that did not end with a comma, is other text ("FOLLOW US", warnings, directions)
+      var ls = sec.split("\n"), keep = [];
+      for (var q = 0; q < ls.length; q++) {
+        if (q > 0 && !/,/.test(ls[q]) && !/,\s*$/.test(ls[q - 1])) break;
+        keep.push(ls[q]);
+      }
+      sec = keep.join("\n").trim();
       if (/,/.test(sec)) return sec;
     }
     var lines = t.split(/\n|\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/), groups = [], cur = null;
@@ -1410,6 +1418,25 @@
       $("ingrAgain").addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v, mode).catch(fail); });
     });
   }
+  // Coloured print (red or orange on yellow) is faint in plain grey. Use the colour channel where the
+  // text stands out most (for red on yellow: green), with the contrast stretched.
+  function bestChannel(c) {
+    var x = c.getContext("2d"), im = x.getImageData(0, 0, c.width, c.height), d = im.data, n = d.length / 4;
+    var hs = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)], i, ch;
+    for (i = 0; i < d.length; i += 16) { hs[0][d[i]]++; hs[1][d[i + 1]]++; hs[2][d[i + 2]]++; }
+    function pc(h, p) { var tot = 0, k; for (k = 0; k < 256; k++) tot += h[k]; var acc = 0; for (k = 0; k < 256; k++) { acc += h[k]; if (acc >= tot * p) return k; } return 255; }
+    var best = -1, bi = 1, lo = 0, hi = 255;
+    for (ch = 0; ch < 3; ch++) { var l = pc(hs[ch], 0.03), h = pc(hs[ch], 0.97); if (h - l > best) { best = h - l; bi = ch; lo = l; hi = h; } }
+    var lum = 0;
+    // only when one channel clearly beats plain grey (coloured print); black on white stays as it is
+    var g = new Uint32Array(256); for (i = 0; i < d.length; i += 16) g[(d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0]++;
+    lum = pc(g, 0.97) - pc(g, 0.03);
+    if (best < lum * 1.25) return c;
+    var span = Math.max(1, hi - lo), o = document.createElement("canvas"); o.width = c.width; o.height = c.height;
+    for (i = 0; i < d.length; i += 4) { var v = Math.max(0, Math.min(255, (d[i + bi] - lo) * 255 / span)); d[i] = d[i + 1] = d[i + 2] = v; }
+    o.getContext("2d").putImageData(im, 0, 0);
+    return o;
+  }
   // --- "Film the list": a round bottle turned slowly in front of the camera. The page keeps the
   // sharpest picture of each half second (nothing is recorded or uploaded), reads them one by one and
   // joins the lists where they overlap.
@@ -1434,12 +1461,18 @@
       .then(function (st) { vidStream = st; $("vidV").srcObject = st; })
       .catch(function () { closeVid(); showResult('<div class="verdict grey"><p>' + esc(t("vidNoCam")) + "</p></div>"); });
   }
+  // only the part of the picture inside the guide frame is read (the video is shown "cover"-scaled)
   function grabFrame() {
-    var v = $("vidV"); if (!v.videoWidth) return null;
-    var k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
-    c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
-    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-    return c;
+    var v = $("vidV"), g = $("vidGuide"); if (!v.videoWidth) return null;
+    var vr = v.getBoundingClientRect(), gr = g.getBoundingClientRect();
+    var sc = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight);
+    var ox = (vr.width - v.videoWidth * sc) / 2, oy = (vr.height - v.videoHeight * sc) / 2;
+    var sx = Math.max(0, (gr.left - vr.left - ox) / sc), sy = Math.max(0, (gr.top - vr.top - oy) / sc);
+    var sw = Math.min(v.videoWidth - sx, gr.width / sc), sh = Math.min(v.videoHeight - sy, gr.height / sc);
+    var k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement("canvas");
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    c.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return bestChannel(c);
   }
   function startVid() {
     vidOn = true; vidFrames = []; $("vidGo").textContent = t("vidStop");
@@ -1497,7 +1530,7 @@
         if (x1 > 0.96 * W) tx = tx.lastIndexOf(",") >= 0 ? tx.slice(0, tx.lastIndexOf(",")) : "";
         return { y: y, x: x0, t: tx.trim() };
       }).filter(function (l) { return l.t; }).sort(function (a, b) { return Math.abs(a.y - b.y) > 12 ? a.y - b.y : a.x - b.x; })
-        .map(function (l) { return l.t; }).join(",\n");
+        .map(function (l) { return l.t; }).join("\n");
     });
   }
   // join the lists read from several pictures: where the end of one overlaps the start of the next,
@@ -1522,7 +1555,7 @@
   }
   function onIngrPhoto(file) {
     busy("busyIngr");
-    imageToCanvas(file, 1600).then(function (c) { return ocr(c, null, false, "small"); }).then(function (text) {
+    imageToCanvas(file, 1600).then(function (c) { return ocr(bestChannel(c), null, false, "small"); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
       if (splitIngredients(ingrSection(clean)).length < 2) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
