@@ -625,13 +625,23 @@
     x.putImageData(im, 0, 0);
     return o;
   }
+  // A photo of a screen has wavy stripes over it (moire from the screen's pixels) that cross the bars.
+  // A smaller copy with a little blur smooths the stripes away while the bars survive.
+  function soften(c, w) {
+    var k = Math.min(1, w / c.width), o = document.createElement("canvas");
+    o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+    var x = o.getContext("2d"); x.filter = "blur(1.2px)"; x.drawImage(c, 0, 0, o.width, o.height);
+    return stretch(o);
+  }
   function decodeBarcode(canvas) {
     var formats = STRIPES.concat(SQUARES), native = Promise.resolve(null);
     if ("BarcodeDetector" in window) {
       native = window.BarcodeDetector.getSupportedFormats().then(function (sup) {
         var det = new window.BarcodeDetector({ formats: formats.filter(function (f) { return sup.indexOf(f) >= 0; }) });
         function pick(r) { for (var i = 0; i < r.length; i++) { var g = gtinIn(r[i].rawValue); if (g) return g; } return null; }
-        return det.detect(canvas).then(pick).then(function (g) { return g || det.detect(stretch(canvas)).then(pick); });
+        return det.detect(canvas).then(pick).then(function (g) { return g || det.detect(stretch(canvas)).then(pick); })
+          .then(function (g) { return g || det.detect(soften(canvas, 900)).then(pick); })
+          .then(function (g) { return g || det.detect(soften(canvas, 600)).then(pick); });
       }).catch(function () { return null; });
     }
     return native.then(function (v) {
@@ -649,7 +659,8 @@
         // striped codes: straight, then turned a quarter; square codes read in any direction,
         // but a small one in a big photo is found more easily on a smaller copy
         var hc = stretch(canvas);
-        var tries = [[canvas, stripes], [hc, stripes], [rotate(canvas), stripes], [rotate(hc), stripes], [canvas, squares]];
+        var s9 = soften(canvas, 900), s6 = soften(canvas, 600);
+        var tries = [[canvas, stripes], [hc, stripes], [s9, stripes], [s6, stripes], [rotate(canvas), stripes], [rotate(hc), stripes], [rotate(s9), stripes], [canvas, squares]];
         for (var i = 0; i < tries.length; i++) { var g = read(tries[i][0], tries[i][1]); if (g) return g; }
         // This reader finds a square code only when it sits in the middle of the picture: first find
         // the small, busy, square-shaped spots (a printed code), then read each one cut out on its own.
