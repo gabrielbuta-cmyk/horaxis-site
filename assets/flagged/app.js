@@ -625,11 +625,11 @@
       var mean = lines.length ? lines.reduce(function (s, l) { return s + (l.mean || 0); }, 0) / lines.length : 0;
       // Letter height of each line. A box front has its brand and name in big letters; small print far
       // below that size is often not the product at all (a photo of a screen catches the browser's
-      // bookmarks and tabs), so "big" keeps only lines at least 40 % as tall as the second-tallest line.
+      // bookmarks and tabs), so "big" keeps only lines at least a third as tall as the tallest line.
       function hgt(b) { function d(p, q) { return Math.hypot(p[0] - q[0], p[1] - q[1]); } return Math.min(d(b[0], b[1]), d(b[1], b[2])); }
       var hs = lines.map(function (l) { return hgt(l.box); }), sorted = hs.slice().sort(function (x, y) { return y - x; });
-      var ref = sorted[1] || sorted[0] || 0;
-      var big = lines.filter(function (l, k) { return hs[k] >= 0.4 * ref; }).map(function (l) { return l.text.trim(); }).join("\n");
+      var ref = sorted[0] || 0;
+      var big = lines.filter(function (l, k) { return hs[k] >= 0.33 * ref; }).map(function (l) { return l.text.trim(); }).join("\n");
       return { text: lines.map(function (l) { return l.text.trim(); }).join("\n"), big: big, confidence: mean * 100 };
     });
   }
