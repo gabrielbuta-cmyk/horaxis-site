@@ -165,7 +165,7 @@ def main():
               "DECAMETHYLCYCLOPENTASILOXANE", "DODECAMETHYLCYCLOHEXASILOXANE", "D4", "D5", "D6"):
         if len(n) > 2:
             add(n, i)
-    cyclo = dict(reach, w="Cyclomethicone is a mixture of cyclic siloxanes, usually D4, D5 and/or D6; the limits apply to each of them in it.")
+    cyclo = dict(reach, x="Cyclomethicone is a mixture of cyclic siloxanes, usually D4, D5 and/or D6; the limits apply to each of them in it.")
     i = len(entries); entries.append(cyclo)
     add("CYCLOMETHICONE", i)
     # D4 itself is banned in cosmetics (Annex II entry 1388), but CosIng files it under the glossary name
@@ -177,7 +177,7 @@ def main():
                 index.setdefault(n, [])
                 index[n] = [x for x in index[n] if entries[x].get("law") != "reach"] + [j]
             index["CYCLOMETHICONE"] = [x for x in index["CYCLOMETHICONE"] if x != j]
-            note = dict(e, c=1, w="Banned is D4 (octamethylcyclotetrasiloxane). Cyclomethicone is a mixture that may contain D4; "
+            note = dict(e, c=1, x="Banned is D4 (octamethylcyclotetrasiloxane). Cyclomethicone is a mixture that may contain D4; "
                                  "cyclomethicone without D4 is not banned. The label does not say which.")
             k = len(entries); entries.append(note); index["CYCLOMETHICONE"].insert(0, k)
             break

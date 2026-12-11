@@ -1291,6 +1291,7 @@
     function row(k, v) { if (v) dl += "<dt>" + esc(t(k)) + "</dt><dd>" + esc(v) + "</dd>"; }
     row("fType", e.t); row("fMax", e.m); row("fOther", e.o); row("fWarn", e.w);
     if (dl) h += "<dl>" + dl + "</dl>";
+    if (e.x) h += '<p class="note">' + esc(e.x) + "</p>";
     if (e.cmr) h += '<p class="note">' + esc(t("fCmr")) + " (" + esc(e.cmr) + ")</p>";
     return h + "</div>";
   }
