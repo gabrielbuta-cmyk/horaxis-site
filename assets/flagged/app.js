@@ -388,11 +388,27 @@
 
   // Brands in the alerts, written without spaces or signs: "lucabossi" -> alert numbers.
   var brandIdx = null, brandByLen = null;
+  var idBrand = null;
+  // true when (nearly) all these alerts are of one brand ("crest" and "crest3dwhite" count as one)
+  function oneBrand(ids) {
+    var keys = {};
+    ids.forEach(function (i) { (idBrand[i] || []).forEach(function (k) { keys[k] = 1; }); });
+    var ks = Object.keys(keys);
+    if (!ks.length) return false;
+    return ks.some(function (s0) {
+      var n = ids.filter(function (i) { return (idBrand[i] || []).some(function (k) { return k.indexOf(s0) === 0; }); }).length;
+      return n >= 0.8 * ids.length;
+    });
+  }
   function loadBrands() {
     if (brandIdx) return Promise.resolve(brandIdx);
     return getJSON(DATA + "brands.json").then(function (b) {
       brandIdx = b; brandByLen = {};
-      Object.keys(b).forEach(function (k) { (brandByLen[k.length] = brandByLen[k.length] || []).push(k); });
+      idBrand = {};
+      Object.keys(b).forEach(function (k) {
+        (brandByLen[k.length] = brandByLen[k.length] || []).push(k);
+        b[k].forEach(function (i) { (idBrand[i] = idBrand[i] || []).push(k); });
+      });
       return b;
     });
   }
@@ -422,10 +438,10 @@
             return (brandByLen[L] || []).some(function (k) { if (within1(key, k)) { hit = k; return true; } return false; });
           });
         }
-        if (hit) { found[hit] = 1; for (var j = i; j < i + n; j++) used[toks[j]] = 1; }
+        if (hit) { found[hit] = found[hit] || {}; for (var j = i; j < i + n; j++) { used[toks[j]] = 1; found[hit][toks[j]] = 1; } }
       }
     }
-    return { keys: Object.keys(found), used: used };
+    return { keys: Object.keys(found), used: used, toks: found };
   }
   // Words that name a kind of product, not a product: never enough on their own.
   var KIND = { cream: 1, crema: 1, creme: 1, lotion: 1, lotiune: 1, treatment: 1, tratament: 1, soin: 1, solution: 1, solutions: 1,
@@ -433,25 +449,54 @@
     product: 1, produs: 1, produit: 1, care: 1, anti: 1, step: 1, etape: 1, oil: 1, ulei: 1, huile: 1, face: 1, visage: 1,
     fata: 1, skin: 1, piele: 1, peau: 1, haut: 1, hair: 1, par: 1, cheveux: 1, body: 1, corp: 1, corps: 1, plus: 1, pro: 1,
     original: 1, classic: 1, eau: 1, parfum: 1, perfume: 1, toilette: 1, cologne: 1, edp: 1, edt: 1, edition: 1, collection: 1, black: 1, white: 1, red: 1, blue: 1, mini: 1, max: 1, spf: 1 };
+  // A photo often glues words ("3DWHITESTRIPS", "1HOUR"): add the longest known word at the end of a glued word.
+  function unglue(ws) {
+    var out = [];
+    ws.forEach(function (w) {
+      out.push(w);
+      if (names[w] || w.length < 7) return;
+      for (var i = 1; i <= w.length - 4; i++) { var tail = w.slice(i); if (names[tail] && !/^\d+$/.test(tail)) { out.push(tail); break; } }
+    });
+    return out;
+  }
   function checkName(q) {
     busy("busyData");
     return Promise.all([loadMeta(), loadWords(), loadBrands()]).then(function () {
       var hit = brandsIn(q);
-      if (!hit.keys.length) return showResult(candHtml(q, []));      // no flagged brand in the text
-      var own = {};
-      hit.keys.forEach(function (k) { brandIdx[k].forEach(function (i) { own[i] = 1; }); });
-      var words = tokens(q).filter(function (w) { return !hit.used[w] && !STOP[w] && !KIND[w] && w.length >= 3 && !/^\d+$/.test(w); });
+      var all = unglue(tokens(q)).filter(function (w) { return !STOP[w] && !KIND[w] && w.length >= 3 && !/^\d+$/.test(w); });
+      if (!hit.keys.length) {
+        // No brand read (a logo is often misread, "Crest" as "rest"): a rare product word that only
+        // one brand's alerts use is still a strong sign ("whitestrips" is used only by Crest alerts).
+        var rare = {};
+        all.forEach(function (w) {
+          var ids = names[w] || [];
+          if (w.length >= 8 && ids.length && ids.length <= 25 && oneBrand(ids)) ids.forEach(function (i) { rare[i] = (rare[i] || 0) + 1; });
+        });
+        var rids = Object.keys(rare).map(Number).sort(function (a, b) { return rare[b] - rare[a]; });
+        if (!rids.length) return showResult(candHtml(q, []));
+        var best = rare[rids[0]];
+        return alerts(rids.filter(function (i) { return rare[i] === best; }).slice(0, 8)).then(function (list) { showResult(candHtml(q, list)); });
+      }
+      var own = {}, ownBrand = {};
+      hit.keys.forEach(function (k) { brandIdx[k].forEach(function (i) { own[i] = 1; (ownBrand[i] = ownBrand[i] || []).push(k); }); });
       var ownIds = Object.keys(own).map(Number);
-      if (!words.length) return alerts(ownIds.slice(-20).reverse()).then(function (list) { showResult(candHtml(q, list)); });
-      // same brand: the product must share a word with the text too
+      // a word read as part of a brand does not count for that brand's own alerts, but it does for the
+      // others ("EXPRESS" is also a brand name, and it is the product name of a Crest alert)
+      var words = all;
       var score = {};
       words.forEach(function (w) {
         var ids = names[w] || [];
         if (!ids.length && w.length >= 5) mini.forEach(function (k) { if (k.indexOf(w) === 0) ids = ids.concat(names[k]); });
         var once = {};
-        ids.forEach(function (i) { if (own[i] && !once[i]) { once[i] = 1; score[i] = (score[i] || 0) + 1; } });
+        ids.forEach(function (i) {
+          if (!own[i] || once[i]) return;
+          if (ownBrand[i].some(function (k) { return hit.toks[k][w]; })) return;
+          once[i] = 1; score[i] = (score[i] || 0) + 1;
+        });
       });
       var pick = Object.keys(score).map(Number).sort(function (a, b) { return score[b] - score[a]; });
+      var onlyBrand = !words.some(function (w) { return !hit.used[w]; });
+      if (!pick.length && onlyBrand) return alerts(ownIds.slice(-20).reverse()).then(function (list) { showResult(candHtml(q, list)); });
       if (pick.length) {
         var top = score[pick[0]];
         pick = pick.filter(function (i) { return score[i] > top - 2; }).slice(0, 8);
