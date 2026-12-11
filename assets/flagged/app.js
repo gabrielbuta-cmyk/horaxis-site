@@ -1527,7 +1527,7 @@
         var xs = l.box.map(function (p) { return p[0]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
         var y = (l.box[0][1] + l.box[2][1]) / 2;
         if (x0 < 0.04 * W) tx = tx.indexOf(",") >= 0 ? tx.slice(tx.indexOf(",") + 1) : "";
-        if (x1 > 0.96 * W) tx = tx.lastIndexOf(",") >= 0 ? tx.slice(0, tx.lastIndexOf(",")) : "";
+        if (x1 > 0.96 * W) tx = tx.lastIndexOf(",") >= 0 ? tx.slice(0, tx.lastIndexOf(",") + 1) : "";
         return { y: y, x: x0, t: tx.trim() };
       }).filter(function (l) { return l.t; }).sort(function (a, b) { return Math.abs(a.y - b.y) > 12 ? a.y - b.y : a.x - b.x; })
         .map(function (l) { return l.t; }).join("\n");
