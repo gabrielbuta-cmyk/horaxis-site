@@ -902,6 +902,7 @@
       ingCheckP: "Nothing on this list is banned outright, but {n} ingredient(s) are allowed only with limits or exceptions. The amount and the product type decide whether this product is within the rules.",
       ingOkH: "No banned ingredient found",
       ingOkP: "None of the {n} ingredients read is on the EU banned list, and none needs a limit check.",
+      dropNote: "{n} piece(s) of text that are no ingredient name (directions, warnings, slogans) were left out.",
       ingOkWarn: "This checks the EU ingredient rules only. It cannot tell the amounts, test the product, or know whether the list on the box is true.",
       ingShortH: "This does not look like a full ingredient list",
       ingShortP: "A full list has every ingredient, separated by commas, usually starting with \"Ingredients:\" (often Water/Aqua first). Highlights such as \"key ingredients\" cannot be checked. Take a photo of the full list on the back of the box.",
@@ -922,7 +923,7 @@
       plainP: "Most ingredients need no EU list: they are allowed as long as the product is safe.",
       editIngr: "Correct the text if the photo was misread, then check again:",
       checkAgain: "Check again",
-      ingrSrc: "Ingredient rules: CosIng, the EU cosmetics ingredient database, Annexes II-VI of Regulation (EC) 1223/2009 (European Commission, CC BY 4.0), reshaped by Horaxis.",
+      ingrSrc: "Ingredient rules: CosIng, the EU cosmetics ingredient database, Annexes II-VI of Regulation (EC) 1223/2009 (European Commission, CC BY 4.0), reshaped by Horaxis. Ingredient names: glossary of common ingredient names, Commission Decision (EU) 2019/701 (European Union, CC BY 4.0).",
       noIngr: "No ingredient list found in the photo. Take a sharp, straight photo of the list only, in good light - or type or paste the list into the box."
     },
     ro: {
@@ -934,6 +935,7 @@
       ingCheckP: "Nimic din listă nu este interzis de-a dreptul, dar {n} ingredient(e) sunt permise doar cu limite sau excepții. Cantitatea și tipul produsului decid dacă produsul respectă regulile.",
       ingOkH: "Niciun ingredient interzis",
       ingOkP: "Niciunul dintre cele {n} ingrediente citite nu e pe lista UE de substanțe interzise și niciunul nu cere verificarea unei limite.",
+      dropNote: "{n} bucăți de text care nu sunt nume de ingrediente (instrucțiuni, avertismente, sloganuri) au fost lăsate deoparte.",
       ingOkWarn: "Verificăm doar regulile UE pentru ingrediente. Nu putem ști cantitățile, nu testăm produsul și nu știm dacă lista de pe cutie e adevărată.",
       ingShortH: "Nu pare o listă completă de ingrediente",
       ingShortP: "O listă completă are toate ingredientele, separate prin virgulă, de obicei începând cu „Ingredients:” (adesea Water/Aqua primul). Textele de tip „ingrediente cheie” nu pot fi verificate. Fă o poză listei complete de pe spatele cutiei.",
@@ -954,7 +956,7 @@
       plainP: "Majoritatea ingredientelor nu au nevoie de o listă UE: sunt permise atâta timp cât produsul e sigur.",
       editIngr: "Corectează textul dacă poza a fost citită greșit, apoi verifică din nou:",
       checkAgain: "Verifică din nou",
-      ingrSrc: "Regulile pentru ingrediente: CosIng, baza de date UE a ingredientelor cosmetice, Anexele II-VI ale Regulamentului (CE) 1223/2009 (Comisia Europeană, CC BY 4.0), prelucrate de Horaxis.",
+      ingrSrc: "Regulile pentru ingrediente: CosIng, baza de date UE a ingredientelor cosmetice, Anexele II-VI ale Regulamentului (CE) 1223/2009 (Comisia Europeană, CC BY 4.0), prelucrate de Horaxis. Numele ingredientelor: glosarul denumirilor comune ale ingredientelor, Decizia (UE) 2019/701 a Comisiei (Uniunea Europeană, CC BY 4.0).",
       noIngr: "Nu am găsit o listă de ingrediente în poză. Fă o poză clară și dreaptă doar listei, cu lumină bună - sau scrie ori lipește lista în căsuță."
     },
     de: {
@@ -966,6 +968,7 @@
       ingCheckP: "Nichts auf dieser Liste ist ganz verboten, aber {n} Inhaltsstoff(e) sind nur mit Grenzwerten oder Ausnahmen erlaubt. Menge und Produktart entscheiden, ob das Produkt die Regeln einhält.",
       ingOkH: "Kein verbotener Inhaltsstoff gefunden",
       ingOkP: "Keiner der {n} gelesenen Inhaltsstoffe steht auf der EU-Verbotsliste, und keiner braucht eine Grenzwertprüfung.",
+      dropNote: "{n} Textstück(e) ohne Inhaltsstoffnamen (Anwendung, Warnhinweise, Werbesätze) wurden weggelassen.",
       ingOkWarn: "Geprüft werden nur die EU-Regeln für Inhaltsstoffe. Mengen, Produkttests und ob die Liste auf der Packung stimmt, können wir nicht prüfen.",
       ingShortH: "Das sieht nicht nach einer vollständigen Inhaltsstoffliste aus",
       ingShortP: "Eine vollständige Liste nennt alle Inhaltsstoffe, durch Kommas getrennt, meist beginnend mit \"Ingredients:\" (oft zuerst Water/Aqua). Hervorhebungen wie \"Wirkstoffe\" lassen sich nicht prüfen. Fotografiere die vollständige Liste auf der Rückseite.",
@@ -986,7 +989,7 @@
       plainP: "Die meisten Inhaltsstoffe brauchen keine EU-Liste: Sie sind erlaubt, solange das Produkt sicher ist.",
       editIngr: "Korrigiere den Text, falls das Foto falsch gelesen wurde, und prüfe erneut:",
       checkAgain: "Erneut prüfen",
-      ingrSrc: "Regeln für Inhaltsstoffe: CosIng, die EU-Datenbank für kosmetische Inhaltsstoffe, Anhänge II-VI der Verordnung (EG) 1223/2009 (Europäische Kommission, CC BY 4.0), von Horaxis aufbereitet.",
+      ingrSrc: "Regeln für Inhaltsstoffe: CosIng, die EU-Datenbank für kosmetische Inhaltsstoffe, Anhänge II-VI der Verordnung (EG) 1223/2009 (Europäische Kommission, CC BY 4.0), von Horaxis aufbereitet. Namen der Inhaltsstoffe: Glossar der gemeinsamen Bezeichnungen, Beschluss (EU) 2019/701 der Kommission (Europäische Union, CC BY 4.0).",
       noIngr: "Keine Inhaltsstoffliste im Foto gefunden. Fotografiere nur die Liste, scharf, gerade und bei gutem Licht - oder tippe oder füge die Liste in das Feld ein."
     },
     fr: {
@@ -998,6 +1001,7 @@
       ingCheckP: "Rien sur cette liste n'est interdit purement et simplement, mais {n} ingrédient(s) ne sont autorisés qu'avec des limites ou des exceptions. La quantité et le type de produit décident si le produit respecte les règles.",
       ingOkH: "Aucun ingrédient interdit trouvé",
       ingOkP: "Aucun des {n} ingrédients lus ne figure sur la liste des interdits de l'UE, et aucun ne demande de vérifier une limite.",
+      dropNote: "{n} morceau(x) de texte qui ne sont pas des noms d’ingrédients (mode d’emploi, avertissements, slogans) ont été écartés.",
       ingOkWarn: "Nous vérifions seulement les règles de l'UE sur les ingrédients. Nous ne connaissons pas les quantités, ne testons pas le produit et ne savons pas si la liste de la boîte est exacte.",
       ingShortH: "Cela ne ressemble pas à une liste complète d'ingrédients",
       ingShortP: "Une liste complète donne tous les ingrédients, séparés par des virgules, en général après « Ingredients: » (souvent Water/Aqua en premier). Les mises en avant comme « ingrédients clés » ne peuvent pas être vérifiées. Photographiez la liste complète au dos de la boîte.",
@@ -1018,7 +1022,7 @@
       plainP: "La plupart des ingrédients n'ont pas besoin de liste de l'UE : ils sont autorisés tant que le produit est sûr.",
       editIngr: "Corrigez le texte si la photo a été mal lue, puis vérifiez à nouveau :",
       checkAgain: "Vérifier à nouveau",
-      ingrSrc: "Règles sur les ingrédients : CosIng, la base de données de l'UE des ingrédients cosmétiques, annexes II-VI du règlement (CE) 1223/2009 (Commission européenne, CC BY 4.0), remaniées par Horaxis.",
+      ingrSrc: "Règles sur les ingrédients : CosIng, la base de données de l'UE des ingrédients cosmétiques, annexes II-VI du règlement (CE) 1223/2009 (Commission européenne, CC BY 4.0), remaniées par Horaxis. Noms des ingrédients : glossaire des dénominations communes, décision (UE) 2019/701 de la Commission (Union européenne, CC BY 4.0).",
       noIngr: "Aucune liste d'ingrédients trouvée sur la photo. Photographiez seulement la liste, nette, droite et bien éclairée - ou tapez ou collez la liste dans la case."
     }
   };
@@ -1026,6 +1030,45 @@
 
   var ingr = null;
   function loadIngr() { return ingr ? Promise.resolve(ingr) : getJSON(DATA + "ingr.json").then(function (d) { ingr = d; return d; }); }
+  // the official EU glossary of ingredient names (Decision (EU) 2019/701), grouped by first letter
+  var inci = null;
+  function loadInci() {
+    return inci ? Promise.resolve(inci) : getJSON(DATA + "inci.json").then(function (d) {
+      var set = {}, by = {};
+      d.names.forEach(function (n) { set[n] = 1; var k = n.charAt(0); (by[k] = by[k] || []).push(n); });
+      inci = { set: set, by: by }; return inci;
+    }).catch(function () { inci = { set: {}, by: {} }; return inci; });
+  }
+  // Photo text: keep only real ingredient names. A name a letter or two off a glossary name is corrected
+  // to it ("CTRAL" -> CITRAL); text that is no ingredient name at all (directions, slogans) is left out.
+  function cleanItems(items, idx) {
+    var dropped = 0;
+    var out = items.map(function (x) {
+      if (/CI\s?\d{5}/i.test(x)) return x;
+      var names = namesFor(x).concat([normName(x)]);
+      if (names.some(function (n) { return inci.set[n] || idx[n]; })) return x;
+      var main = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " "));
+      if (main.length >= 4) {
+        var lim = main.length >= 14 ? 2 : 1, best = null, bd = lim + 1;
+        // a misread first letter too: look in the same-letter group, then in all groups
+        var groups = [inci.by[main.charAt(0)] || []];
+        for (var gi = 0; gi < groups.length && !best; gi++) {
+          var g = groups[gi];
+          for (var q = 0; q < g.length; q++) {
+            var k = g[q];
+            if (Math.abs(k.length - main.length) > lim) continue;
+            var dd = editDist(main, k, lim);
+            if (dd < bd) { bd = dd; best = k; if (dd === 1 && lim === 1) break; }
+          }
+          if (!best && gi === 0 && main.length >= 6) groups.push([].concat.apply([], Object.keys(inci.by).filter(function (c) { return c !== main.charAt(0); }).map(function (c) { return inci.by[c]; })));
+        }
+        if (best) return best;
+      }
+      dropped++;
+      return null;
+    }).filter(Boolean);
+    return { items: out, dropped: dropped };
+  }
 
   // Is the typed text an ingredient list, or a product name (which may also contain commas)?
   // Yes when it has E-numbers or an "Ingredients:" heading, or when at least 2 of its parts,
@@ -1168,9 +1211,10 @@
     return names.filter(function (n, i, a) { return n.length > 1 && a.indexOf(n) === i; });
   }
 
-  function checkIngredients(text) {
-    return loadIngr().then(function (d) {
-      var items = splitIngredients(text), ciOk = {};
+  function checkIngredients(text, photo) {
+    return Promise.all([loadIngr(), photo ? loadInci() : null]).then(function (dd) {
+      var d = dd[0], items = splitIngredients(text), ciOk = {}, dropped = 0;
+      if (photo) { var cl = cleanItems(items, d.index); items = cl.items; dropped = cl.dropped; }
       d.ci.forEach(function (c) { ciOk[c] = 1; });
       var res = items.map(function (item) {
         var hits = [], seen = {}, cis = [];
@@ -1196,7 +1240,7 @@
         if (badCi.length) level = 3;
         return { item: item, hits: hits, badCi: badCi, level: level };
       });
-      return { items: items, res: res };
+      return { items: items, res: res, dropped: dropped };
     });
   }
 
@@ -1233,6 +1277,7 @@
     else if (chk.length) h += '<div class="verdict amber"><h2>' + esc(t("ingCheckH")) + "</h2><p>" + esc(t("ingCheckP", { n: chk.length })) + "</p></div>";
     else if (res.length >= 5) h += '<div class="verdict grey"><h2>' + esc(t("ingOkH")) + "</h2><p>" + esc(t("ingOkP", { n: res.length })) + "</p></div>";
     h += '<p class="note">' + esc(t("ingOkWarn")) + "</p>";
+    if (out.dropped) h += '<p class="small muted">' + esc(t("dropNote", { n: out.dropped })) + "</p>";
     bad.concat(chk).forEach(function (r) { h += ingCard(r); });
     if (ok.length) {
       h += "<h3>" + esc(t("allowedH")) + " (" + ok.length + ")</h3>";
@@ -1405,15 +1450,16 @@
     return '<form class="again" id="ingrAgain"><label for="ingrText">' + esc(t("editIngr")) + '</label><textarea id="ingrText" rows="5">' + esc(text) + "</textarea>" +
       '<button class="btn go small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
   }
-  function runIngredients(text, mode) {
+  function runIngredients(text, mode, photo) {
+    var formText = null;
     text = ingrSection(text);
     mode = mode || detectKind(text);
     busy("busyData");
-    var job = mode === "food" ? checkFood(text).then(foodHtml) : checkIngredients(text).then(function (out) { return ingrHtml(text, out); });
+    var job = mode === "food" ? checkFood(text).then(foodHtml) : checkIngredients(text, photo).then(function (out) { if (photo) formText = out.items.join(", "); return ingrHtml(text, out); });
     return job.then(function (html) {
       var other = mode === "food" ? "cosm" : "food";
       var bar = '<p class="mode">' + esc(t(mode === "food" ? "asFood" : "asCosm")) + ' <button class="linkbtn" id="modeSwitch">' + esc(t(mode === "food" ? "toCosm" : "toFood")) + "</button></p>";
-      showResult(bar + html + againForm(text));
+      showResult(bar + html + againForm(formText || text));
       $("modeSwitch").addEventListener("click", function () { runIngredients($("ingrText").value.trim() || text, other).catch(fail); });
       $("ingrAgain").addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v, mode).catch(fail); });
     });
@@ -1514,7 +1560,7 @@
         if (all) bindReadForm(function (v) { return runIngredients(v); });
         return;
       }
-      return runIngredients(merged.join(", "));
+      return runIngredients(merged.join(", "), null, true);
     }).catch(fail);
   }
   // One picture of a turning bottle: each line is cut at the left and right edge of the picture, so the
@@ -1562,7 +1608,7 @@
         if (clean) bindReadForm(function (v) { return runIngredients(v); });
         return;
       }
-      return runIngredients(clean);
+      return runIngredients(clean, null, true);
     }).catch(fail);
   }
 
