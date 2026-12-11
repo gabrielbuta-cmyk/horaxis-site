@@ -1063,7 +1063,49 @@
       if (idx[normName(joined)]) return [joined];
       return parts.some(function (p) { return idx[normName(p.replace(/[\(\[][^\)\]]*[\)\]]/g, " "))]; }) ? parts : [joined];
     }));
-    return out.filter(function (x) { return /[a-z]{2}/i.test(x) || /CI\s?\d{5}/i.test(x); }).slice(0, 120);
+    // The list ends where the rest of the label starts: storage, producer, address, volume, warnings,
+    // nutrition table. Everything from the first such text on is not an ingredient.
+    var END = /\b(a se p[aă]stra|to be stored|store (at|in|below|away)|keep (at|in|away|out|cool)|a se conserva|conservare la|[aà] conserver|lagern|aufbewahren|best before|a se consuma|consumer de pr|mindestens haltbar|expir|valabil p|lot\s?(nr|no)?[:.]|iso ?\d{3,5}|produc[aă]tor|producer|produced by|producido|manufactur|hergestellt|fabricant|fabriqu[eé]|made in|fabricat [iî]n|distribu|www\.|https?:|tel[:. ]|e-?mail|aten[tț]ie|warning|avertisment|achtung|warnhinweis|attention|precau|mod de (utilizare|folosire)|how to use|directions|anwendung|utilisation|see package|vezi pe ambalaj|certified|valoare nutri|valori nutri|nutrition|n[aä]hrwert|valeurs? nutri|declara[tț]ie nutri)|@|\b\d+[.,]?\d*\s?(ml|fl\.? ?oz)\b/i;
+    var kept = [];
+    for (var e = 0; e < out.length; e++) {
+      var mm = out[e].match(END);
+      if (!mm) { kept.push(out[e]); continue; }
+      var pre = out[e].slice(0, mm.index).replace(/[\s.;:,\-]+$/, "");
+      if (/[a-z]{3}/i.test(pre)) kept.push(pre);
+      break;
+    }
+    // A misread letter in a substance name ("Benzyl Salicyiate"): use the EU name it is one or two
+    // letters away from (long names only, so short words never turn into something else)
+    var keys = null;
+    kept = kept.map(function (x) {
+      var n = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " "));
+      if (n.length < 9 || idx[n] || /CI\s?\d{5}/i.test(x)) return x;
+      keys = keys || Object.keys(idx);
+      var lim = n.length >= 16 ? 2 : 1, best = null, bd = lim + 1;
+      for (var q = 0; q < keys.length; q++) {
+        var k = keys[q];
+        if (Math.abs(k.length - n.length) > lim || k.charAt(0) !== n.charAt(0)) continue;
+        var dd = editDist(n, k, lim);
+        if (dd < bd) { bd = dd; best = k; if (dd === 1) break; }
+      }
+      return best ? best.toLowerCase().replace(/(^|[\s\-\/(])([a-z])/g, function (_, p, c) { return p + c.toUpperCase(); }) : x;
+    });
+    return kept.filter(function (x) { return /[a-z]{2}/i.test(x) || /CI\s?\d{5}/i.test(x); }).slice(0, 120);
+  }
+  // edit distance, giving up once it is over the limit
+  function editDist(a, b, lim) {
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var lo = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        if (cur[j] < lo) lo = cur[j];
+      }
+      if (lo > lim) return lim + 1;
+      prev = cur;
+    }
+    return prev[b.length];
   }
   function namesFor(item) {
     var names = [], main = item.replace(/[\(\[][^\)\]]*[\)\]]/g, " ");
