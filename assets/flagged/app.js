@@ -507,6 +507,37 @@
     if (m) { var d = m[1].replace(/^0(?=\d{13}$)/, ""); return d; }
     return null;
   }
+  // Spots that look like a printed square code: cells of 12 px with strong light/dark changes,
+  // joined into roughly square groups of 24-300 px.
+  function squareSpots(canvas) {
+    var C = 12, W = canvas.width, H = canvas.height, gw = Math.floor(W / C), gh = Math.floor(H / C);
+    var d = canvas.getContext("2d").getImageData(0, 0, W, H).data, v = new Uint8Array(gw * gh);
+    for (var gy = 0; gy < gh; gy++) for (var gx = 0; gx < gw; gx++) {
+      var s = 0, s2 = 0, n = 0;
+      for (var y = gy * C; y < gy * C + C; y += 2) for (var x = gx * C; x < gx * C + C; x += 2) {
+        var i = (y * W + x) * 4, l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; s += l; s2 += l * l; n++;
+      }
+      v[gy * gw + gx] = Math.sqrt(Math.max(0, s2 / n - (s / n) * (s / n))) > 45 ? 1 : 0;
+    }
+    var seen = new Uint8Array(gw * gh), out = [];
+    for (var k = 0; k < v.length; k++) {
+      if (!v[k] || seen[k]) continue;
+      var st = [k], x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, cnt = 0; seen[k] = 1;
+      while (st.length) {
+        var c = st.pop(), cx = c % gw, cy = (c / gw) | 0; cnt++;
+        x0 = Math.min(x0, cx); x1 = Math.max(x1, cx); y0 = Math.min(y0, cy); y1 = Math.max(y1, cy);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) {
+          var nx = cx + o[0], ny = cy + o[1];
+          if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) return;
+          var kk = ny * gw + nx; if (v[kk] && !seen[kk]) { seen[kk] = 1; st.push(kk); }
+        });
+      }
+      var w = x1 - x0 + 1, h = y1 - y0 + 1;
+      if (w >= 2 && h >= 2 && w <= 25 && h <= 25 && w / h < 2 && h / w < 2 && cnt >= 0.5 * w * h)
+        out.push({ cx: (x0 + x1 + 1) / 2 * C, cy: (y0 + y1 + 1) / 2 * C, s: Math.max(w, h) * C, f: cnt / (w * h) });
+    }
+    return out.sort(function (a, b) { return b.f - a.f; });
+  }
   var STRIPES = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "itf"], SQUARES = ["data_matrix", "qr_code"];
   function decodeBarcode(canvas) {
     var formats = STRIPES.concat(SQUARES), native = Promise.resolve(null);
@@ -534,16 +565,15 @@
         // but a small one in a big photo is found more easily on a smaller copy
         var tries = [[canvas, stripes], [rotate(canvas), stripes], [canvas, squares]];
         for (var i = 0; i < tries.length; i++) { var g = read(tries[i][0], tries[i][1]); if (g) return g; }
-        // This reader finds a square code only near the middle of the picture: look at overlapping
-        // pieces of a smaller copy, so a small code anywhere on a lid or label is found.
-        var small = turn(canvas, 0, 1200), T = 360, step = 120;
-        for (var y = 0; y + T <= small.height + step - 1; y += step) {
-          for (var x = 0; x + T <= small.width + step - 1; x += step) {
-            var p = document.createElement("canvas"); p.width = T; p.height = T;
-            var px = p.getContext("2d"); px.fillStyle = "#fff"; px.fillRect(0, 0, T, T);
-            px.drawImage(small, x, y, T, T, 0, 0, T, T);
-            var g2 = read(p, squares); if (g2) return g2;
-          }
+        // This reader finds a square code only when it sits in the middle of the picture: first find
+        // the small, busy, square-shaped spots (a printed code), then read each one cut out on its own.
+        var spots = squareSpots(canvas);
+        for (var k = 0; k < spots.length && k < 25; k++) {
+          var b = spots[k], T = Math.max(160, Math.round(b.s * 2.2));
+          var p = document.createElement("canvas"); p.width = T; p.height = T;
+          var px = p.getContext("2d"); px.fillStyle = "#fff"; px.fillRect(0, 0, T, T);
+          px.drawImage(canvas, b.cx - T / 2, b.cy - T / 2, T, T, 0, 0, T, T);
+          var g2 = read(p, squares); if (g2) return g2;
         }
         return null;
       });
