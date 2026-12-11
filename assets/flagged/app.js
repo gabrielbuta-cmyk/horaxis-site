@@ -1062,12 +1062,17 @@
     function add(n) { if (!seen[n]) { seen[n] = 1; out.push(n); } }
     items.forEach(function (x) {
       if (/CI\s?\d{5}/i.test(x)) { add(x); return; }
-      var names = namesFor(x).concat([normName(x)]);
-      if (names.some(known)) { seen[normName(x)] = 1; out.push(x); return; }
+      var main = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " ")), inBr = (x.match(/[\(\[]([^\)\]]*)[\)\]]/g) || []).map(function (b) { return normName(b.replace(/[\(\)\[\]]/g, " ")); });
+      // the name itself, or a short name with a known name in brackets ("FRAGRANCE (PARFUM)")
+      if (known(main) || known(normName(x)) || (main.split(" ").length <= 2 && inBr.some(known))) {
+        var key = known(main) ? main : normName(x);
+        if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "")); }
+        return;
+      }
       // names glued together where a comma was lost ("BUTANE ISOBUTANE", "SODIUM LAUROLY AOSE
       // COCAMIDOPROPYL BETAINE"): take the longest run of words that is a name (or one or two letters
       // from one), then go on after it; words that belong to no name are left out
-      var w = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " ")).split(" ").filter(Boolean), got = 0;
+      var w = (main + " " + inBr.join(" ")).split(" ").filter(Boolean), got = 0;
       for (var p = 0; p < w.length;) {
         var hit = null, len;
         for (len = Math.min(6, w.length - p); len >= 1 && !hit; len--) {
