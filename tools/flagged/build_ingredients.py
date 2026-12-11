@@ -150,6 +150,38 @@ def main():
                 n = re.sub(r"^CI\s?(\d{5})$", r"CI \1", n)
                 add(n, i)
 
+    # Not in the cosmetics annexes, but limited for cosmetics by REACH: the cyclic siloxanes D4, D5, D6.
+    # Text: Regulation (EC) 1907/2006 Annex XVII entry 70 as replaced by Regulation (EU) 2024/1328
+    # (OJ L, 17.5.2024), read on EUR-Lex 2026-12-11.
+    reach = {"k": "lim", "a": "XVII", "law": "reach", "ref": "70",
+             "n": "Octamethylcyclotetrasiloxane (D4), Decamethylcyclopentasiloxane (D5), Dodecamethylcyclohexasiloxane (D6)",
+             "t": "(a) Wash-off cosmetic products (washed off with water after use): D4 and D5\n(b) All other cosmetic products (leave-on products; D6 in wash-off products)",
+             "m": "(a) Less than 0.1% by weight of each substance, since 31 January 2020\n(b) Less than 0.1% by weight of each substance, after 6 June 2027",
+             "o": "Regulation (EC) No 1907/2006 (REACH), Annex XVII, entry 70, as replaced by Commission Regulation (EU) 2024/1328. "
+                  "The amount is not on the label, so a list alone cannot show whether a product is within the limit.",
+             "reg": "(EU) 2024/1328"}
+    i = len(entries); entries.append(reach)
+    for n in ("CYCLOTETRASILOXANE", "CYCLOPENTASILOXANE", "CYCLOHEXASILOXANE", "OCTAMETHYLCYCLOTETRASILOXANE",
+              "DECAMETHYLCYCLOPENTASILOXANE", "DODECAMETHYLCYCLOHEXASILOXANE", "D4", "D5", "D6"):
+        if len(n) > 2:
+            add(n, i)
+    cyclo = dict(reach, w="Cyclomethicone is a mixture of cyclic siloxanes, usually D4, D5 and/or D6; the limits apply to each of them in it.")
+    i = len(entries); entries.append(cyclo)
+    add("CYCLOMETHICONE", i)
+    # D4 itself is banned in cosmetics (Annex II entry 1388), but CosIng files it under the glossary name
+    # CYCLOMETHICONE only. Its own name gets the ban; cyclomethicone (a mixture that may or may not contain
+    # D4) gets it as a ban "with exceptions" and a note, not as a plain ban.
+    for j, e in enumerate(entries):
+        if e.get("a") == "II" and e.get("ref") == "1388":
+            for n in ("CYCLOTETRASILOXANE", "OCTAMETHYLCYCLOTETRASILOXANE"):
+                index.setdefault(n, [])
+                index[n] = [x for x in index[n] if entries[x].get("law") != "reach"] + [j]
+            index["CYCLOMETHICONE"] = [x for x in index["CYCLOMETHICONE"] if x != j]
+            note = dict(e, c=1, w="Banned is D4 (octamethylcyclotetrasiloxane). Cyclomethicone is a mixture that may contain D4; "
+                                 "cyclomethicone without D4 is not banned. The label does not say which.")
+            k = len(entries); entries.append(note); index["CYCLOMETHICONE"].insert(0, k)
+            break
+
     out = os.path.join(site, "assets", "flagged", "data")
     os.makedirs(out, exist_ok=True)
     data = {"built": time.strftime("%Y-%m-%d"), "entries": entries, "index": index, "ci": sorted(ci_ok)}

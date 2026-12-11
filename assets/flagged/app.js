@@ -917,6 +917,7 @@
       kColBad: "Colour not on the EU list of allowed colours",
       kColBadP: "Only colours on the EU list (Annex IV) may be used in cosmetics sold in the EU. {c} is not on it.",
       fType: "Product type", fMax: "Maximum", fOther: "Conditions", fWarn: "Label warning", fCmr: "Classified CMR (can cause cancer, damage genes or harm reproduction)",
+      legalR: "EU legal text (English), REACH Annex XVII entry {r}",
       legal: "EU legal text (English), Annex {a} entry {r}",
       allowedH: "Allowed, with EU rules",
       plainH: "Not on any EU list ({n})",
@@ -950,6 +951,7 @@
       kColBad: "Colorant care nu e pe lista UE de coloranți permiși",
       kColBadP: "În cosmeticele vândute în UE se pot folosi doar coloranții de pe lista UE (Anexa IV). {c} nu este pe ea.",
       fType: "Tip de produs", fMax: "Maxim", fOther: "Condiții", fWarn: "Avertisment pe etichetă", fCmr: "Clasificat CMR (poate provoca cancer, afecta genele sau reproducerea)",
+      legalR: "Text legal UE (în engleză), REACH Anexa XVII, poziția {r}",
       legal: "Text legal UE (în engleză), Anexa {a}, poziția {r}",
       allowedH: "Permise, cu reguli UE",
       plainH: "Nu sunt pe nicio listă UE ({n})",
@@ -983,6 +985,7 @@
       kColBad: "Farbstoff nicht auf der EU-Liste erlaubter Farbstoffe",
       kColBadP: "In der EU verkaufte Kosmetik darf nur Farbstoffe der EU-Liste (Anhang IV) enthalten. {c} steht nicht darauf.",
       fType: "Produktart", fMax: "Höchstmenge", fOther: "Bedingungen", fWarn: "Warnhinweis", fCmr: "Als CMR eingestuft (kann Krebs erzeugen, das Erbgut oder die Fortpflanzung schädigen)",
+      legalR: "EU-Rechtstext (Englisch), REACH Anhang XVII, Eintrag {r}",
       legal: "EU-Rechtstext (Englisch), Anhang {a}, Eintrag {r}",
       allowedH: "Erlaubt, mit EU-Regeln",
       plainH: "Auf keiner EU-Liste ({n})",
@@ -1016,6 +1019,7 @@
       kColBad: "Colorant absent de la liste des colorants autorisés de l'UE",
       kColBadP: "Seuls les colorants de la liste de l'UE (annexe IV) peuvent être utilisés dans les cosmétiques vendus dans l'UE. {c} n'y figure pas.",
       fType: "Type de produit", fMax: "Maximum", fOther: "Conditions", fWarn: "Avertissement sur l'étiquette", fCmr: "Classé CMR (peut provoquer le cancer, altérer les gènes ou nuire à la reproduction)",
+      legalR: "Texte juridique de l'UE (en anglais), REACH annexe XVII, entrée {r}",
       legal: "Texte juridique de l'UE (en anglais), annexe {a}, entrée {r}",
       allowedH: "Autorisés, avec des règles de l'UE",
       plainH: "Sur aucune liste de l'UE ({n})",
@@ -1282,7 +1286,7 @@
     var kind = e.k === "ban" ? (e.c ? "kCond" : "kBan") : e.k === "lim" ? "kLim" : e.k === "alg" ? "kAlg" : e.k === "pre" ? "kPre" : e.k === "uv" ? "kUv" : "kCol";
     var h = '<div class="rule ' + (e.k === "ban" && !e.c ? "r-ban" : (e.k === "ban" || e.k === "lim") ? "r-lim" : "r-ok") + '"><b>' + esc(t(kind)) + "</b>";
     if (e.k === "alg") return h + "<p>" + esc(t("kAlgP")) + '</p><p class="legal">' + esc(t("legal", { a: e.a, r: e.ref })) + "</p></div>";
-    h += '<p class="legal">' + esc(t("legal", { a: e.a, r: e.ref })) + ": " + esc(e.n) + "</p>";
+    h += '<p class="legal">' + esc(t(e.law === "reach" ? "legalR" : "legal", { a: e.a, r: e.ref })) + ": " + esc(e.n) + "</p>";
     var dl = "";
     function row(k, v) { if (v) dl += "<dt>" + esc(t(k)) + "</dt><dd>" + esc(v) + "</dd>"; }
     row("fType", e.t); row("fMax", e.m); row("fOther", e.o); row("fWarn", e.w);
