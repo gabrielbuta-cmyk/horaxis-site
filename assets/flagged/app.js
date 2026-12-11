@@ -1047,7 +1047,7 @@
   // Photo text: keep only real ingredient names. A name a letter or two off a glossary name is corrected
   // to it ("CTRAL" -> CITRAL); text that is no ingredient name at all (directions, slogans) is left out.
   function cleanItems(items, idx) {
-    var dropped = 0, out = [], seen = {};
+    var dropped = 0, out = [], seen = {}, fz = {};
     function fuzzy(n) {
       if (n.length < 5) return null;
       var lim = n.length >= 14 ? 2 : 1, best = null, bd = lim + 1, groups = [inci.by[n.charAt(0)] || []];
@@ -1087,7 +1087,7 @@
           var c = w.slice(p, p + len).join(" ");
           if (known(c)) hit = canon(c);
         }
-        if (!hit) for (len = Math.min(4, w.length - p); len >= 1 && !hit; len--) hit = fuzzy(w.slice(p, p + len).join(" "));
+        if (!hit) { for (len = Math.min(4, w.length - p); len >= 1 && !hit; len--) hit = fuzzy(w.slice(p, p + len).join(" ")); if (hit) fz[hit] = 1; }
         if (hit) { add(hit); got++; p += len + 1; } else p++;
       }
       if (!got) dropped++;
@@ -1102,7 +1102,9 @@
     out = out.filter(function (n, i) {
       var k = full[i];
       if (k.indexOf(" ") >= 0) return true;
-      var rest = full.some(function (o, j) { return j !== i && o.indexOf(" ") > 0 && (o.slice(-k.length - 1) === " " + k || o.indexOf(k + " ") === 0); });
+      var rest = full.some(function (o, j) { return j !== i && o.indexOf(" ") > 0 && (o.slice(-k.length - 1) === " " + k || o.indexOf(k + " ") === 0 ||
+        // a guessed correction of a word that is really the start or end of a longer name already on the list
+        (fz[k] && o.split(" ").some(function (ow) { return ow.length > 6 && editDist(k, ow, 2) <= 2; }))); });
       if (rest) dropped++;
       return !rest;
     });
