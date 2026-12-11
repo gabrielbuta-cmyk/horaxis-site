@@ -922,7 +922,7 @@
       else if (!x.c) h += '<div class="rule r-lim"><b>' + esc(t("fUnknown")) + "</b><p>" + esc(t("fUnknownP")) + "</p></div>";
       else {
         if (x.child) h += '<div class="rule r-lim"><b>' + esc(t("fChild")) + "</b><p>" + esc(t("fChildP")) + "</p></div>";
-        h += '<div class="rule r-ok"><b>' + esc(t("fOk")) + "</b><p>" + esc(t("fOkCats", { n: x.c.c })) + "</p></div>";
+        h += '<div class="rule r-ok"><b>' + esc(t("fOk")) + "</b>" + (x.c.c ? "<p>" + esc(t("fOkCats", { n: x.c.c })) + "</p>" : "") + "</div>";
       }
       if (x.c && x.c.u) h += '<a class="eu" href="' + esc(x.c.u) + '" target="_blank" rel="noopener">' + esc(t("fOfficial")) + "</a>";
       h += "</div>";

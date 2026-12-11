@@ -27,14 +27,19 @@ URL = "https://api.datalake.sante.service.ec.europa.eu/food-additives/download?f
 
 WITHDRAWN = {
     "E171": {"n": "Titanium dioxide", "since": "2022-02-07", "act": "Commission Regulation (EU) 2022/63",
+             "l": {"ro": "Dioxid de titan", "de": "Titandioxid", "fr": "Dioxyde de titane"},
              "names": ["TITANIUM DIOXIDE", "DIOXID DE TITAN", "TITANDIOXID", "DIOXYDE DE TITANE", "BIOXID DE TITAN"]},
     "E128": {"n": "Red 2G", "since": "2007-07-20", "act": "Commission Regulation (EC) No 884/2007",
+             "l": {"ro": "Roșu 2G", "de": "Rot 2G", "fr": "Rouge 2G"},
              "names": ["RED 2G", "ROSU 2G", "ROT 2G", "ROUGE 2G"]},
     "E216": {"n": "Propyl p-hydroxybenzoate (propylparaben)", "since": "2006", "act": "Directive 2006/52/EC",
+             "l": {"ro": "P-hidroxibenzoat de propil", "de": "Propyl-p-hydroxybenzoat", "fr": "p-Hydroxybenzoate de propyle"},
              "names": ["PROPYLPARABEN", "PROPYL PARABEN", "PROPYL P-HYDROXYBENZOATE"]},
     "E203": {"n": "Calcium sorbate", "since": "2018", "act": "Commission Regulation (EU) 2018/98",
+             "l": {"ro": "Sorbat de calciu", "de": "Calciumsorbat", "fr": "Sorbate de calcium"},
              "names": ["CALCIUM SORBATE", "SORBAT DE CALCIU", "CALCIUMSORBAT", "SORBATE DE CALCIUM"]},
     "E217": {"n": "Sodium propyl p-hydroxybenzoate", "since": "2006", "act": "Directive 2006/52/EC",
+             "l": {"ro": "Sarea de sodiu a p-hidroxibenzoatului de propil", "de": "Natriumpropyl-p-hydroxybenzoat", "fr": "p-Hydroxybenzoate de propyle sodique"},
              "names": ["SODIUM PROPYLPARABEN", "SODIUM PROPYL P-HYDROXYBENZOATE"]},
 }
 # Annex V of Regulation (EC) 1333/2008
@@ -84,12 +89,51 @@ def fold(name):
     n = name.replace("ș", "s").replace("ş", "s").replace("ț", "t").replace("ţ", "t").replace("Ș", "S").replace("Ş", "S").replace("Ț", "T").replace("Ţ", "T")
     n = unicodedata.normalize("NFD", n.upper())
     n = "".join(c for c in n if unicodedata.category(c) != "Mn")
-    n = n.replace("′", "'").replace("–", "-")
+    n = n.replace("′", "'").replace("–", "-").replace("- ", " ")
     return re.sub(r"\s+", " ", n).strip(" .;,")
 
 
-def name_variants(name):
-    """'Azorubin (Carmoisin)' -> both; 'Coșenilă, acid carminic, carmine' -> each part."""
+# Name parts too common on labels to mean an additive on their own ("sodium", "gold" in a product name).
+STOP = {"SODIUM", "C 30", "GOLD", "SILVER", "SILBER", "ARGENT", "ARGINT", "OR", "AUR"}
+
+# Names shops print that the law does not use (checked by hand).
+ALIASES = {
+    "E621": ["glutamat monosodic", "glutamat de sodiu", "glutamat", "monosodium glutamate", "glutamate monosodique", "Glutamat"],
+    "E500": ["bicarbonat de sodiu", "sodium bicarbonate", "bicarbonate de sodium", "Natron", "Natriumbicarbonat", "Natriumhydrogencarbonat"],
+    "E503": ["bicarbonat de amoniu", "ammonium bicarbonate", "bicarbonate d'ammonium", "Ammoniumbicarbonat", "Hirschhornsalz"],
+    "E450": ["difosfat disodic", "pirofosfat acid de sodiu", "disodium diphosphate", "diphosphate disodique", "Dinatriumdiphosphat"],
+    "E415": ["guma xantan", "xantan", "xanthan gum", "gomme xanthane", "Xanthan"],
+    "E412": ["guma guar", "guar gum", "gomme de guar", "Guarkernmehl"],
+    "E410": ["guma de roscove", "guma din seminte de roscove", "locust bean gum", "carob gum", "gomme de caroube"],
+    "E440": ["pectina", "pectin", "pectine", "Pektin"],
+}
+
+
+def head_forms(name, lg):
+    """Singular and plural of the first word: lecitine/lecitina, citrati/citrat, Lecithine/Lecithin,
+    lecithines/lecithine, carotenes/carotene."""
+    f = fold(name)
+    parts = f.split(" ", 1)
+    w, rest = parts[0], (" " + parts[1] if len(parts) > 1 else "")
+    alt = set()
+    if lg == "ro":
+        if w.endswith("INE"): alt.add(w[:-1] + "A")
+        if w.endswith("INA"): alt.add(w[:-1] + "E")
+        if w.endswith("ATI"): alt.add(w[:-1])
+        if w.endswith("AT") and rest: alt.add(w + "I")
+        if w.endswith("I") and not w.endswith("ATI") and len(w) > 5: alt.add(w[:-1])
+    elif lg == "de":
+        if w.endswith("E") and len(w) > 6 and w[-2] not in "AEIOU": alt.add(w[:-1])
+        if not w.endswith("E") and len(w) > 6 and w[-1] in "TN": alt.add(w + "E")
+    elif lg in ("fr", "en"):
+        if w.endswith("S") and len(w) > 5 and not w.endswith("SS"): alt.add(w[:-1])
+        elif len(w) > 5: alt.add(w + "S")
+    return {a + rest for a in alt}
+
+
+def name_variants(name, lg="en"):
+    """'Azorubin (Carmoisin)' -> both; 'Coșenilă, acid carminic, carmine' -> each part;
+    plus the singular or plural of each part."""
     out = {name}
     for m in re.findall(r"\(([^()]+)\)", name):
         out.add(m)
@@ -97,6 +141,8 @@ def name_variants(name):
     out.add(base)
     for part in re.split(r",|/|;", base):
         out.add(part)
+    for v in list(out):
+        out |= head_forms(v.strip(), lg)
     return {fold(v) for v in out if len(fold(v)) >= 4 and not re.fullmatch(r"[\d\s.,%-]+", v)}
 
 
@@ -120,6 +166,16 @@ def main():
     if len(rows) < 10000:
         raise SystemExit(f"only {len(rows)} rows read - refusing to publish")
 
+    # Official names in Romanian, German, French and English: EUR-Lex, Regulation (EC) No 1333/2008,
+    # consolidated text, Annex II Part B. Stored in the repository: EUR-Lex refuses automated
+    # downloads, and the names rarely change. Also the list of E-numbers that really exist.
+    lang_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "additive_names.json")
+    langs = json.load(open(lang_path, encoding="utf-8"))
+    for lg in ("en", "ro", "de", "fr"):
+        if len(langs.get(lg, {})) < 330:
+            raise SystemExit(f"additive_names.json has too few {lg} names - refusing to publish")
+    real = {key(c) for lg in ("en", "ro", "de", "fr") for c in langs[lg]}
+
     codes, names = {}, {}
     # Single codes first ("E 211"), then groups written as ranges ("E 200 - 213", "E 150a-d"),
     # so an additive keeps its own name and only borrows the group's name when it has none.
@@ -129,8 +185,8 @@ def main():
     for r in singles + groups:
         ks = expand(r.get("additive_e_code"))
         for k in ks:
-            if len(ks) > 1 and k in WITHDRAWN:
-                continue   # a range like E 200-219 spans numbers that were taken off the list
+            if len(ks) > 1 and (k in WITHDRAWN or k not in real):
+                continue   # a range like "E 200 - 213" spans numbers that are no additive (E201, E204...)
             e = codes.setdefault(k, {"n": clean_name(r.get("additive_name")) or k, "u": r.get("fip_url") or "", "cats": set()})
             if r.get("food_category"):
                 e["cats"].add(r["food_category_level"] or r["food_category"])
@@ -142,22 +198,21 @@ def main():
                     syn = norm(syn)
                     if len(syn) > 3 and not syn.isdigit():
                         names.setdefault(syn, k)
+    # Additives the law lists that the database file has only inside a group row ("Group IV, Polyols":
+    # sorbitol, xylitol...): authorised, named from the law, without a category count.
+    for raw_code, nm in langs["en"].items():
+        k = key(raw_code)
+        if k and k not in codes and k not in WITHDRAWN and "(" not in raw_code:
+            codes[k] = {"n": nm, "u": "", "cats": set(), "group": True}
     if len(codes) < 250:
         raise SystemExit(f"only {len(codes)} additives read - refusing to publish")
-    # Official names in Romanian, German, French and English (EUR-Lex, Regulation (EU) No 1129/2011,
-    # Annex, Part B), so labels that name additives in words instead of E-numbers are read too.
-    # Stored in the repository: EUR-Lex refuses automated downloads, and the names rarely change.
-    lang_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "additive_names.json")
-    langs = json.load(open(lang_path, encoding="utf-8"))
     added = 0
     for lg in ("en", "ro", "de", "fr"):
-        if len(langs.get(lg, {})) < 300:
-            raise SystemExit(f"additive_names.json has too few {lg} names - refusing to publish")
         for raw_code, nm in langs[lg].items():
             k = key(raw_code)
             if k not in codes and k not in WITHDRAWN:
                 continue
-            for v in name_variants(nm):
+            for v in name_variants(nm, lg):
                 if v not in names:
                     names[v] = k; added += 1
     # the official name in the reader's language, for the result cards
@@ -172,13 +227,17 @@ def main():
             raise SystemExit(f"{k} is listed as authorised again - check WITHDRAWN before publishing")
         for nm in w["names"]:
             names[nm] = k
+    for k, al in ALIASES.items():
+        if k in codes:
+            for nm in al:
+                names[fold(nm)] = k
     out = {
         "built": time.strftime("%Y-%m-%d"),
-        "codes": {k: dict({"n": v["n"], "u": v["u"], "c": len(v["cats"])},
+        "codes": {k: dict({"n": v["n"], "u": v["u"], "c": None if v.get("group") else len(v["cats"])},
                           **({"l": loc[k]} if loc.get(k) else {})) for k, v in sorted(codes.items())},
-        "names": {fold(n): k for n, k in names.items() if len(fold(n)) >= 4},
-        "withdrawn": {k: dict({kk: vv for kk, vv in w.items() if kk != "names"}, **({"l": loc[k]} if loc.get(k) else {}))
-                      for k, w in WITHDRAWN.items()},
+        "names": {fold(n): k for n, k in names.items()
+                  if len(fold(n)) >= 4 and fold(n) not in STOP and not fold(n)[0].isdigit()},
+        "withdrawn": {k: {kk: vv for kk, vv in w.items() if kk != "names"} for k, w in WITHDRAWN.items()},
         "child": CHILD_WARNING,
     }
     d = os.path.join(site, "assets", "flagged", "data")
