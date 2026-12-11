@@ -902,6 +902,9 @@
       ingCheckP: "Nothing on this list is banned outright, but {n} ingredient(s) are allowed only with limits or exceptions. The amount and the product type decide whether this product is within the rules.",
       ingOkH: "No banned ingredient found",
       ingOkP: "None of the {n} ingredients read is on the EU banned list, and none needs a limit check.",
+      addH: "Part of the list cut off (curved bottle)? Photograph the rest, held straight on, and it is added to this list:",
+      addCam: "Take another photo",
+      addGal: "From gallery",
       dropNote: "{n} piece(s) of text that are no ingredient name (directions, warnings, slogans) were left out.",
       ingOkWarn: "This checks the EU ingredient rules only. It cannot tell the amounts, test the product, or know whether the list on the box is true.",
       ingShortH: "This does not look like a full ingredient list",
@@ -936,6 +939,9 @@
       ingCheckP: "Nimic din listă nu este interzis de-a dreptul, dar {n} ingredient(e) sunt permise doar cu limite sau excepții. Cantitatea și tipul produsului decid dacă produsul respectă regulile.",
       ingOkH: "Niciun ingredient interzis",
       ingOkP: "Niciunul dintre cele {n} ingrediente citite nu e pe lista UE de substanțe interzise și niciunul nu cere verificarea unei limite.",
+      addH: "O parte din listă lipsește (sticlă rotundă)? Fotografiază restul, ținut drept, și se adaugă la această listă:",
+      addCam: "Mai fă o poză",
+      addGal: "Din galerie",
       dropNote: "{n} bucăți de text care nu sunt nume de ingrediente (instrucțiuni, avertismente, sloganuri) au fost lăsate deoparte.",
       ingOkWarn: "Verificăm doar regulile UE pentru ingrediente. Nu putem ști cantitățile, nu testăm produsul și nu știm dacă lista de pe cutie e adevărată.",
       ingShortH: "Nu pare o listă completă de ingrediente",
@@ -970,6 +976,9 @@
       ingCheckP: "Nichts auf dieser Liste ist ganz verboten, aber {n} Inhaltsstoff(e) sind nur mit Grenzwerten oder Ausnahmen erlaubt. Menge und Produktart entscheiden, ob das Produkt die Regeln einhält.",
       ingOkH: "Kein verbotener Inhaltsstoff gefunden",
       ingOkP: "Keiner der {n} gelesenen Inhaltsstoffe steht auf der EU-Verbotsliste, und keiner braucht eine Grenzwertprüfung.",
+      addH: "Ein Teil der Liste fehlt (runde Flasche)? Fotografiere den Rest gerade von vorn, er wird zu dieser Liste hinzugefügt:",
+      addCam: "Weiteres Foto aufnehmen",
+      addGal: "Aus der Galerie",
       dropNote: "{n} Textstück(e) ohne Inhaltsstoffnamen (Anwendung, Warnhinweise, Werbesätze) wurden weggelassen.",
       ingOkWarn: "Geprüft werden nur die EU-Regeln für Inhaltsstoffe. Mengen, Produkttests und ob die Liste auf der Packung stimmt, können wir nicht prüfen.",
       ingShortH: "Das sieht nicht nach einer vollständigen Inhaltsstoffliste aus",
@@ -1004,6 +1013,9 @@
       ingCheckP: "Rien sur cette liste n'est interdit purement et simplement, mais {n} ingrédient(s) ne sont autorisés qu'avec des limites ou des exceptions. La quantité et le type de produit décident si le produit respecte les règles.",
       ingOkH: "Aucun ingrédient interdit trouvé",
       ingOkP: "Aucun des {n} ingrédients lus ne figure sur la liste des interdits de l'UE, et aucun ne demande de vérifier une limite.",
+      addH: "Une partie de la liste manque (flacon rond) ? Photographiez le reste bien de face, il est ajouté à cette liste :",
+      addCam: "Prendre une autre photo",
+      addGal: "Depuis la galerie",
       dropNote: "{n} morceau(x) de texte qui ne sont pas des noms d’ingrédients (mode d’emploi, avertissements, slogans) ont été écartés.",
       ingOkWarn: "Nous vérifions seulement les règles de l'UE sur les ingrédients. Nous ne connaissons pas les quantités, ne testons pas le produit et ne savons pas si la liste de la boîte est exacte.",
       ingShortH: "Cela ne ressemble pas à une liste complète d'ingrédients",
@@ -1502,7 +1514,14 @@
     return job.then(function (html) {
       var other = mode === "food" ? "cosm" : "food";
       var bar = '<p class="mode">' + esc(t(mode === "food" ? "asFood" : "asCosm")) + ' <button class="linkbtn" id="modeSwitch">' + esc(t(mode === "food" ? "toCosm" : "toFood")) + "</button></p>";
-      showResult(bar + html + againForm(formText || text));
+      var add = photo ? '<div class="addmore"><p>' + esc(t("addH")) + '</p><div class="acts"><button class="btn small" type="button" id="addCam">' + esc(t("addCam")) +
+        '</button><button class="btn small ghost" type="button" id="addGal">' + esc(t("addGal")) + "</button></div></div>" : "";
+      showResult(bar + html + add + againForm(formText || text));
+      if (photo) {
+        var keep = function () { addTo = { text: $("ingrText").value.trim() || text, mode: mode }; };
+        $("addCam").addEventListener("click", function () { keep(); $("inIngr").click(); });
+        $("addGal").addEventListener("click", function () { keep(); $("inIngrG").click(); });
+      }
       $("modeSwitch").addEventListener("click", function () { runIngredients($("ingrText").value.trim() || text, other).catch(fail); });
       $("ingrAgain").addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v, mode).catch(fail); });
     });
@@ -1643,10 +1662,14 @@
     });
     return out;
   }
+  // "another photo": the rest of a list on a curved bottle is added to the list already checked
+  var addTo = null;
   function onIngrPhoto(file) {
+    var base = addTo; addTo = null;
     busy("busyIngr");
     imageToCanvas(file, 1600).then(function (c) { return ocr(bestChannel(c), null, false, "small"); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
+      if (base) return runIngredients(base.text + ",\n" + ingrSection(clean), base.mode, true);
       if (splitIngredients(ingrSection(clean)).length < 2) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
         if (clean) bindReadForm(function (v) { return runIngredients(v); });
@@ -1776,7 +1799,7 @@
     var picking = null;
     function closePick() { $("pick").hidden = true; picking = null; }
     document.querySelectorAll("[data-pick]").forEach(function (tile) {
-      function open() { picking = tile.getAttribute("data-pick"); $("pickVid").hidden = !(picking === "inIngr" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $("pick").hidden = false; }
+      function open() { addTo = null; picking = tile.getAttribute("data-pick"); $("pickVid").hidden = !(picking === "inIngr" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $("pick").hidden = false; }
       tile.addEventListener("click", open);
       tile.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });
