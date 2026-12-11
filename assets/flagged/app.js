@@ -1118,6 +1118,8 @@
         for (var q = 0; q < g.length; q++) {
           var k = g[q];
           if (Math.abs(k.length - n.length) > lim) continue;
+          // numbers are never guessed: "PEG/PPG-16/16" must not become "PEG/PPG-12/16"
+          if (k.replace(/\D/g, "") !== n.replace(/\D/g, "")) continue;
           var dd = editDist(n, k, lim);
           if (dd < bd) { bd = dd; best = k; if (dd <= 1) break; }
         }
@@ -1135,7 +1137,7 @@
       // the name itself, or a short name with a known name in brackets ("FRAGRANCE (PARFUM)")
       if (known(main) || known(normName(x))) {
         var key = (known(main) ? canon(main) : canon(normName(x))).replace(/[^A-Z0-9]/g, "");
-        if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "").replace(/\(\s*\(+/g, "(").replace(/\)\s*\)+/g, ")")); }
+        if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "").replace(/\(\s*\(+/g, "(").replace(/\)\s*\)+/g, ")").replace(/\s*[:.]+$/, "")); }
         return;
       }
       // names glued together where a comma was lost ("BUTANE ISOBUTANE", "SODIUM LAUROLY AOSE
@@ -1200,16 +1202,19 @@
       for (var q = 0; q < ls.length; q++) {
         // a line without a separator ends the list only when the next line has none either: a name
         // printed with wide gaps ("Bis-PEG/PPG-16/16   PEG/PPG-16/16   Dimethicone;") is read in pieces
-        if (q > 0 && !/[,;]/.test(ls[q]) && !/[,;]\s*$/.test(ls[q - 1]) && !/[,;]/.test(ls[q + 1] || "")) break;
+        if (q > 0 && !/[,;]/.test(ls[q]) && !/[,;]\s*$/.test(ls[q - 1]) && !/[,;]/.test(ls[q + 1] || "") && !/[,;]/.test(ls[q + 2] || "")) break;
         keep.push(ls[q]);
       }
       sec = keep.join("\n").trim();
       if (/[,;]/.test(sec)) return sec;
     }
     var lines = t.split(/\n|\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/), groups = [], cur = null;
-    lines.forEach(function (l) {
+    lines.forEach(function (l, i) {
       var c = (l.match(/[,;]/g) || []).length;
-      if (c || (cur && /[,;]\s*$/.test(cur.last))) {
+      // short pieces without a separator inside the list (a name printed with wide gaps, a cut line end)
+      // do not split it, when the list carries on within the next two lines
+      var inside = cur && l.length < 40 && (/[,;]/.test(lines[i + 1] || "") || /[,;]/.test(lines[i + 2] || ""));
+      if (c || inside || (cur && /[,;]\s*$/.test(cur.last))) {
         if (!cur) { cur = { text: [], commas: 0, last: "" }; groups.push(cur); }
         cur.text.push(l); cur.commas += c; cur.last = l;
       } else cur = null;
@@ -1671,7 +1676,7 @@
   }
   // One picture of a turning bottle: each line is cut at the left and right edge of the picture, so the
   // piece before the first comma (and after the last) touching an edge is a cut word: drop it.
-  function readFrame(c) {
+  function readFrame(c, keepL, keepR) {
     return workerRead(c, "small").then(function (r) {
       var W = c.width;
       return (r.src || []).map(function (l) {
@@ -1679,8 +1684,8 @@
         var xs = l.box.map(function (p) { return p[0]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
         var y = (l.box[0][1] + l.box[2][1]) / 2;
         var f1 = tx.search(/[,;]/), l1 = Math.max(tx.lastIndexOf(","), tx.lastIndexOf(";"));
-        if (x0 < 0.04 * W) { tx = f1 >= 0 ? tx.slice(f1 + 1) : ""; l1 = Math.max(tx.lastIndexOf(","), tx.lastIndexOf(";")); }
-        if (x1 > 0.96 * W) tx = l1 >= 0 ? tx.slice(0, l1 + 1) : "";
+        if (!keepL && x0 < 0.04 * W) { tx = f1 >= 0 ? tx.slice(f1 + 1) : ""; l1 = Math.max(tx.lastIndexOf(","), tx.lastIndexOf(";")); }
+        if (!keepR && x1 > 0.96 * W) tx = l1 >= 0 ? tx.slice(0, l1 + 1) : "";
         return { y: y, x: x0, t: tx.trim() };
       }).filter(function (l) { return l.t; }).sort(function (a, b) { return Math.abs(a.y - b.y) > 12 ? a.y - b.y : a.x - b.x; })
         .map(function (l) { return l.t; }).join("\n");
@@ -1729,13 +1734,12 @@
       if (k >= files.length) return Promise.resolve();
       var f = files[k++];
       $("busyText") && ($("busyText").textContent = t("vidRead", { i: k, n: files.length }));
-      return imageToCanvas(f, 1600).then(function (c) { return ocr(bestChannel(c), null, false, "small"); })
-        .then(function (tx) { texts.push(tx || ""); return next(); }, function () { return next(); });
+      return readIngrPhoto(f).then(function (tx) { texts.push(tx); return next(); }, function () { return next(); });
     }
     next().then(function () {
-      var merged = mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " "))); }));
+      var merged = photoItems([].concat.apply([], texts));
       if (merged.length < 2) {
-        var all = texts.join("\n").trim();
+        var all = texts.map(function (p) { return p[0]; }).join("\n").trim();
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (all ? readForm(all) : ""));
         if (all) bindReadForm(function (v) { return runIngredients(v); });
         return;
@@ -1743,17 +1747,41 @@
       return runIngredients(merged.join(", "), null, true);
     }).catch(fail);
   }
+  // On a round bottle the top and bottom lines of a list are arched: the reader misses a whole arched
+  // line. Each half of the photo is much less curved, so the left and right parts (overlapping) are read
+  // too, and the three readings are joined into one list. Cut words at the part edges are dropped.
+  function cropCanvas(c, x0, w) {
+    var o = document.createElement("canvas"); o.width = w; o.height = c.height;
+    o.getContext("2d").drawImage(c, x0, 0, w, c.height, 0, 0, w, c.height);
+    return o;
+  }
+  function readIngrPhoto(file) {
+    return imageToCanvas(file, 1600).then(function (c) {
+      var bc = bestChannel(c), W = bc.width, w = Math.round(W * 0.6), texts = [];
+      return ocr(bc, null, false, "small").then(function (tx) {
+        texts.push(tx || "");
+        return readFrame(cropCanvas(bc, 0, w), true, false).catch(function () { return ""; });
+      }).then(function (tx) {
+        texts.push(tx || "");
+        return readFrame(cropCanvas(bc, W - w, w), false, true).catch(function () { return ""; });
+      }).then(function (tx) { texts.push(tx || ""); if (location.hostname === "localhost") (window.__allTexts = window.__allTexts || []).push(texts); return texts; });
+    });
+  }
+  if (location.hostname === "localhost") window.__dbg = function () { return { ingrSection: ingrSection, splitIngredients: splitIngredients, mergeLists: mergeLists, cleanItems: cleanItems, loadInci: loadInci, loadIngr: typeof loadIngr === "function" ? loadIngr : null }; };
+  function photoItems(texts) {
+    return mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " "))); }));
+  }
   function onIngrPhoto(file) {
     if (multi) { addMulti(file); return; }
     busy("busyIngr");
-    imageToCanvas(file, 1600).then(function (c) { return ocr(bestChannel(c), null, false, "small"); }).then(function (text) {
-      var clean = text.replace(/[ \t]+/g, " ").trim();
-      if (splitIngredients(ingrSection(clean)).length < 2) {
+    readIngrPhoto(file).then(function (texts) {
+      var clean = texts[0].replace(/[ \t]+/g, " ").trim(), items = photoItems(texts);
+      if (items.length < 2) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
         if (clean) bindReadForm(function (v) { return runIngredients(v); });
         return;
       }
-      return runIngredients(clean, null, true);
+      return runIngredients(items.join(", "), null, true);
     }).catch(fail);
   }
 
