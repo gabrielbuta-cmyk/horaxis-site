@@ -361,7 +361,7 @@
         // anyone can add a product to Open Food Facts, also a shampoo: count it as food only when the
         // entry has real food details (food categories or nutrition values)
         var cats = (p.categories_tags || []).length, nut = p.nutriments && Object.keys(p.nutriments).some(function (k) { return /^(energy|fat|sugars|proteins|salt|carbohydrates)/.test(k); });
-        return { name: name.trim(), brand: brand, src: db[0], url: db[1] + "/product/" + code, food: db[0] === "Open Food Facts" && (cats > 0 || !!nut || !!p.nutrition_grades) };
+        return { name: name.trim(), brand: brand, src: db[0], url: db[1] + "/product/" + code, food: db[0] === "Open Food Facts" && (cats > 0 || !!nut || /^[a-e]$/.test(p.nutrition_grades || "")) };
       })
       .catch(function () { clearTimeout(timer); return null; });
   }
@@ -468,7 +468,7 @@
     return Promise.all([loadMeta(), loadWords(), loadBrands()]).then(function () {
       var hit = brandsIn(q);
       var all = unglue(tokens(q)).filter(function (w) { return !STOP[w] && !KIND[w] && w.length >= 3 && !/^\d+$/.test(w); });
-      if (!hit.keys.length) {
+      function rareWay() {
         // No brand read (a logo is often misread, "Crest" as "rest"): a rare product word that only
         // one brand's alerts use is still a strong sign ("whitestrips" is used only by Crest alerts).
         var rare = {};
@@ -477,15 +477,16 @@
           if (w.length >= 8 && ids.length && ids.length <= 25 && oneBrand(ids)) ids.forEach(function (i) { rare[i] = (rare[i] || 0) + 1; });
         });
         var rids = Object.keys(rare).map(Number);
-        if (!rids.length) return showResult(candHtml(q, []));
+        if (!rids.length) return null;
         // the rare word finds the candidates; every other word read ("1 HOUR EXPRESS") ranks them
         var rs = {};
         rids.forEach(function (i) { rs[i] = rare[i] * 10; });
         all.forEach(function (w) { (names[w] || []).forEach(function (i) { if (rs[i] !== undefined) rs[i] += 1; }); });
         rids.sort(function (a, b) { return rs[b] - rs[a]; });
         var bestR = rare[rids[0]];
-        return alerts(rids.filter(function (i) { return rare[i] === bestR; }).slice(0, 8)).then(function (list) { showResult(candHtml(q, list)); });
+        return alerts(rids.filter(function (i) { return rare[i] === bestR; }).slice(0, 8)).then(function (list) { showResult(candHtml(q, list)); return true; });
       }
+      if (!hit.keys.length) return rareWay() || showResult(candHtml(q, []));
       var own = {}, ownBrand = {};
       hit.keys.forEach(function (k) { brandIdx[k].forEach(function (i) { own[i] = 1; (ownBrand[i] = ownBrand[i] || []).push(k); }); });
       var ownIds = Object.keys(own).map(Number);
@@ -511,6 +512,10 @@
         pick = pick.filter(function (i) { return score[i] > top - 2; }).slice(0, 8);
         return alerts(pick).then(function (list) { showResult(candHtml(q, list)); });
       }
+      // a word read as a brand ("EXPRESS") found nothing for that brand: a rare product word may still
+      // point to the real product (its brand misread: "rest" for "Crest")
+      var viaRare = rareWay();
+      if (viaRare) return viaRare;
       // the brand was flagged, but for other products
       return alerts(ownIds.slice(-10).reverse()).then(function (list) {
         var name = (list[0] && (list[0].brand || [])[0]) || hit.keys[0];
