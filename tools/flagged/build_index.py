@@ -202,6 +202,11 @@ def main():
     if len(en) < 40000:
         raise SystemExit(f"only {len(en)} alerts read - refusing to publish a short index")
     en = {c: drop_placeholders(r, r) for c, r in en.items()}
+    prev = os.path.join(site, "assets", "flagged", "data", "meta.json")
+    if os.path.exists(prev):
+        had = json.load(open(prev, encoding="utf-8")).get("alerts", 0)
+        if len(en) < had - 50:   # alerts are almost never withdrawn: a drop means a broken download
+            raise SystemExit(f"only {len(en)} alerts read, the published index has {had} - refusing")
     # Oldest first, so the numbering is stable: a weekly run only appends to the last shard
     # instead of rewriting every file (keeps the site repository small).
     order = sorted(en, key=lambda c: (date_key(en[c]["date"]), c))

@@ -1,0 +1,53 @@
+# Weekly refresh of horaxis.com/flagged: new EU Safety Gate alerts (published weekly) and the
+# EU cosmetics ingredient lists (CosIng). Builds the data files and commits them to main;
+# Cloudflare Pages then publishes the site as usual. Nothing is committed when nothing changed,
+# and both builders refuse to publish a short or shrunken data set.
+name: flagged data refresh
+
+on:
+  schedule:
+    - cron: "15 5 * * 6"      # Saturdays 05:15 UTC
+  workflow_dispatch: {}       # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flagged-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The ~4,500 weekly EU files are kept between runs, so a normal week fetches only the newest.
+      - name: Restore downloaded EU files
+        uses: actions/cache@v4
+        with:
+          path: ~/flagged-cache
+          key: flagged-cache-${{ github.run_id }}
+          restore-keys: flagged-cache-
+
+      - name: Build the alert index (EN/RO/DE/FR)
+        run: python -I tools/flagged/build_index.py ~/flagged-cache/sg . --download
+
+      - name: Build the ingredient rules
+        run: python -I tools/flagged/build_ingredients.py ~/flagged-cache/cosing . --download
+
+      - name: Commit when the data changed
+        run: |
+          git add assets/flagged/data
+          if git diff --cached --quiet; then
+            echo "No change in the data."
+            exit 0
+          fi
+          git -c user.name="horaxis-data-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "flagged: weekly data refresh $(date -u +%Y-%m-%d)"
+          git push
