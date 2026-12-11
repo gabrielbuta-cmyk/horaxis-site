@@ -36,6 +36,7 @@
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
       gallery: "or choose a saved photo",
       pickCam: "Take a photo", pickGal: "Choose from gallery", pickX: "Cancel",
+      editRead: "correct it if something was misread",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
       noCode: "No barcode found in the photo. Hold the phone closer, keep the barcode flat and in focus, or type the numbers under it.",
@@ -80,6 +81,7 @@
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
       gallery: "sau alege o poză salvată",
       pickCam: "Fă o poză", pickGal: "Alege din galerie", pickX: "Renunță",
+      editRead: "corectează dacă s-a citit greșit",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
       noCode: "Nu am găsit niciun cod de bare în poză. Ține telefonul mai aproape, codul drept și clar, sau scrie cifrele de sub el.",
@@ -124,6 +126,7 @@
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
       gallery: "oder ein gespeichertes Foto wählen",
       pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickX: "Abbrechen",
+      editRead: "korrigiere, falls etwas falsch gelesen wurde",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
       noCode: "Kein Barcode im Foto gefunden. Halte das Handy näher, den Barcode gerade und scharf, oder tippe die Zahlen darunter ein.",
@@ -168,6 +171,7 @@
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
       gallery: "ou choisir une photo enregistrée",
       pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickX: "Annuler",
+      editRead: "corrigez si quelque chose a été mal lu",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
       noCode: "Aucun code-barres trouvé sur la photo. Approchez le téléphone, gardez le code bien à plat et net, ou tapez les chiffres en dessous.",
@@ -700,7 +704,8 @@
           $("inText").value = clean.slice(0, 120);
           return checkName(clean.slice(0, 300)).then(function () {
             var body = $("resultBody");
-            body.insertAdjacentHTML("afterbegin", "<h3>" + esc(t("readH")) + '</h3><div class="read">' + esc(text.trim()) + '</div><p class="note">' + esc(t("editAgain")) + "</p>");
+            body.insertAdjacentHTML("afterbegin", readForm(text.trim()));
+            bindReadForm(checkName);
           });
         });
       });
@@ -1164,6 +1169,25 @@
     return h;
   }
 
+  // What the photo reader saw, in a box the user can correct, with a button to check it again.
+  function readForm(text) {
+    return '<form class="again" id="readAgain"><label for="readText">' + esc(t("readH")) + " - " + esc(t("editRead")) +
+      '</label><textarea id="readText" rows="4">' + esc(text) + '</textarea><button class="btn go small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
+  }
+  function bindReadForm(run) {
+    $("readAgain").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = $("readText").value.trim();
+      if (!v) return;
+      $("inText").value = v.replace(/\s+/g, " ").slice(0, 120);
+      var p = /^[\d\s\-]{8,}$/.test(v) ? checkCode(v) : run(v);
+      Promise.resolve(p).then(function () {
+        if ($("readAgain")) return;
+        $("resultBody").insertAdjacentHTML("afterbegin", readForm(v));
+        bindReadForm(run);
+      }).catch(fail);
+    });
+  }
   function againForm(text) {
     return '<form class="again" id="ingrAgain"><label for="ingrText">' + esc(t("editIngr")) + '</label><textarea id="ingrText" rows="5">' + esc(text) + "</textarea>" +
       '<button class="btn go small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
@@ -1184,7 +1208,11 @@
     busy("busyIngr");
     imageToCanvas(file, 2400).then(function (c) { return ocr(c); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
-      if (splitIngredients(clean).length < 2) return showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? '<div class="read">' + esc(clean) + "</div>" : ""));
+      if (splitIngredients(clean).length < 2) {
+        showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
+        if (clean) bindReadForm(function (v) { return runIngredients(v); });
+        return;
+      }
       return runIngredients(clean);
     }).catch(fail);
   }
