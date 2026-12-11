@@ -354,7 +354,7 @@
   function askDb(db, code) {
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
-    return fetch(db[1] + "/api/v2/product/" + code + ".json?fields=product_name,product_name_" + lang + ",brands,categories_tags,nutrition_grades,nutriments", ctl ? { signal: ctl.signal } : {})
+    return fetch(db[1] + "/api/v2/product/" + code + ".json?fields=product_name,product_name_" + lang + ",brands,categories_tags,nutrition_grades,nutriments,ingredients_text,ingredients_text_" + lang + ",ingredients_text_en", ctl ? { signal: ctl.signal } : {})
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         clearTimeout(timer);
@@ -365,9 +365,33 @@
         // anyone can add a product to Open Food Facts, also a shampoo: count it as food only when the
         // entry has real food details (food categories or nutrition values)
         var cats = (p.categories_tags || []).length, nut = p.nutriments && Object.keys(p.nutriments).some(function (k) { return /^(energy|fat|sugars|proteins|salt|carbohydrates)/.test(k); });
-        return { name: name.trim(), brand: brand, src: db[0], url: db[1] + "/product/" + code, food: db[0] === "Open Food Facts" && (cats > 0 || !!nut || /^[a-e]$/.test(p.nutrition_grades || "")) };
+        var ing = (p["ingredients_text_" + lang] || p.ingredients_text || p.ingredients_text_en || "").trim();
+        return { name: name.trim(), brand: brand, src: db[0], url: db[1] + "/product/" + code, ing: ing.length >= 15 ? ing : "", food: db[0] === "Open Food Facts" && (cats > 0 || !!nut || /^[a-e]$/.test(p.nutrition_grades || "")) };
       })
       .catch(function () { clearTimeout(timer); return null; });
+  }
+  // The open database also has the ingredient list of many products: check it straight away, so one
+  // barcode scan gives the alert check and the ingredient check. The list was typed in by volunteers.
+  function ingFromDb(g, food) {
+    if (!g || !g.ing) return;
+    var sec = ingrSection(g.ing), mode = food ? "food" : detectKind(sec);
+    if (splitIngredients(sec).length < 2) return;
+    var job = mode === "food" ? checkFood(sec).then(function (list) { return list.map(function (x) { return { item: x.k, level: x.level === 3 ? 3 : x.level === 2 ? 2 : 1 }; }); })
+      : checkIngredients(sec, false).then(function (out) { return out.res; });
+    job.then(function (res) {
+      var box = document.getElementById("idBox");
+      if (!box || location.pathname !== "/flagged/result") return;
+      var bad = res.filter(function (r) { return r.level === 3; }), chk = res.filter(function (r) { return r.level === 2; });
+      var names = function (l) { return l.slice(0, 4).map(function (r) { return r.item; }).join(", ") + (l.length > 4 ? " …" : ""); };
+      var cls = bad.length ? "red" : chk.length ? "amber" : "grey";
+      var line = bad.length ? t("iaBan", { x: names(bad) }) : chk.length ? t("iaChk", { n: chk.length, x: names(chk) }) : t("iaOk");
+      var d = document.createElement("div");
+      d.className = "ingauto " + cls;
+      d.innerHTML = "<h3>" + esc(t("iaH")) + '</h3><p class="iasum">' + esc(line) + '</p><p class="note">' + esc(t("iaSrc", { s: g.src })) +
+        '</p><button class="btn small" type="button" id="iaBtn">' + esc(t("iaBtn")) + "</button>";
+      box.appendChild(d);
+      $("iaBtn").addEventListener("click", function () { runIngredients(g.ing, mode).catch(fail); });
+    }).catch(function () {});
   }
   function lookupName(code) {
     return Promise.all(OPEN_DB.map(function (db) { return askDb(db, code); })).then(function (all) {
@@ -381,6 +405,7 @@
         '<button class="btn go small" id="idCheck">' + esc(t("idBtn")) + '</button>';
       box.hidden = false;
       document.getElementById("idCheck").addEventListener("click", function () { checkName(full); });
+      ingFromDb(f.ing ? f : got.filter(function (x) { return x.ing; })[0], f.food);
       if (f.food) {
         // the alerts are non-food only: "not on the list" would read like a safety answer
         var v = document.querySelector("#resultBody .verdict.grey");
@@ -905,6 +930,12 @@
       addH: "Part of the list cut off (curved bottle)? Photograph the rest, held straight on, and it is added to this list:",
       addCam: "Take another photo",
       addGal: "From gallery",
+      iaH: "Ingredient check",
+      iaBan: "Banned ingredient on the list: {x}",
+      iaChk: "Nothing banned; {n} allowed only with limits or conditions: {x}",
+      iaOk: "No banned or restricted ingredient on this list.",
+      iaSrc: "Ingredient list from {s}, typed in by volunteers: compare it with the label on your product.",
+      iaBtn: "See the full ingredient check",
       dropNote: "{n} piece(s) of text that are no ingredient name (directions, warnings, slogans) were left out.",
       ingOkWarn: "This checks the EU ingredient rules only. It cannot tell the amounts, test the product, or know whether the list on the box is true.",
       ingShortH: "This does not look like a full ingredient list",
@@ -942,6 +973,12 @@
       addH: "O parte din listă lipsește (sticlă rotundă)? Fotografiază restul, ținut drept, și se adaugă la această listă:",
       addCam: "Mai fă o poză",
       addGal: "Din galerie",
+      iaH: "Verificarea ingredientelor",
+      iaBan: "Ingredient interzis pe listă: {x}",
+      iaChk: "Nimic interzis; {n} permise doar cu limite sau condiții: {x}",
+      iaOk: "Niciun ingredient interzis sau restricționat pe această listă.",
+      iaSrc: "Lista de ingrediente vine din {s}, introdusă de voluntari: compar-o cu eticheta produsului tău.",
+      iaBtn: "Vezi verificarea completă",
       dropNote: "{n} bucăți de text care nu sunt nume de ingrediente (instrucțiuni, avertismente, sloganuri) au fost lăsate deoparte.",
       ingOkWarn: "Verificăm doar regulile UE pentru ingrediente. Nu putem ști cantitățile, nu testăm produsul și nu știm dacă lista de pe cutie e adevărată.",
       ingShortH: "Nu pare o listă completă de ingrediente",
@@ -979,6 +1016,12 @@
       addH: "Ein Teil der Liste fehlt (runde Flasche)? Fotografiere den Rest gerade von vorn, er wird zu dieser Liste hinzugefügt:",
       addCam: "Weiteres Foto aufnehmen",
       addGal: "Aus der Galerie",
+      iaH: "Prüfung der Inhaltsstoffe",
+      iaBan: "Verbotener Inhaltsstoff auf der Liste: {x}",
+      iaChk: "Nichts verboten; {n} nur mit Grenzen oder Bedingungen erlaubt: {x}",
+      iaOk: "Kein verbotener oder beschränkter Inhaltsstoff auf dieser Liste.",
+      iaSrc: "Inhaltsstoffliste aus {s}, von Freiwilligen eingegeben: vergleiche sie mit dem Etikett deines Produkts.",
+      iaBtn: "Vollständige Prüfung ansehen",
       dropNote: "{n} Textstück(e) ohne Inhaltsstoffnamen (Anwendung, Warnhinweise, Werbesätze) wurden weggelassen.",
       ingOkWarn: "Geprüft werden nur die EU-Regeln für Inhaltsstoffe. Mengen, Produkttests und ob die Liste auf der Packung stimmt, können wir nicht prüfen.",
       ingShortH: "Das sieht nicht nach einer vollständigen Inhaltsstoffliste aus",
@@ -1016,6 +1059,12 @@
       addH: "Une partie de la liste manque (flacon rond) ? Photographiez le reste bien de face, il est ajouté à cette liste :",
       addCam: "Prendre une autre photo",
       addGal: "Depuis la galerie",
+      iaH: "Contrôle des ingrédients",
+      iaBan: "Ingrédient interdit dans la liste : {x}",
+      iaChk: "Rien d'interdit ; {n} autorisé(s) seulement avec limites ou conditions : {x}",
+      iaOk: "Aucun ingrédient interdit ou restreint dans cette liste.",
+      iaSrc: "Liste d'ingrédients issue de {s}, saisie par des bénévoles : comparez-la avec l'étiquette de votre produit.",
+      iaBtn: "Voir le contrôle complet",
       dropNote: "{n} morceau(x) de texte qui ne sont pas des noms d’ingrédients (mode d’emploi, avertissements, slogans) ont été écartés.",
       ingOkWarn: "Nous vérifions seulement les règles de l'UE sur les ingrédients. Nous ne connaissons pas les quantités, ne testons pas le produit et ne savons pas si la liste de la boîte est exacte.",
       ingShortH: "Cela ne ressemble pas à une liste complète d'ingrédients",
