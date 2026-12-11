@@ -657,7 +657,7 @@ nuclear facility.
 == Tesseract language data eng/ron/deu/fra 4.0.0_best_int (Apache-2.0), via @tesseract.js-data (MIT) ==
 
 
-== PaddleOCR PP-OCR models (Apache-2.0), PaddlePaddle authors, https://github.com/PaddlePaddle/PaddleOCR ==
+== PaddleOCR PP-OCR models and the UVDoc text-image unwarping model (Apache-2.0), PaddlePaddle authors, https://github.com/PaddlePaddle/PaddleOCR (UVDoc ONNX conversion: huggingface.co/monkt/paddleocr-onnx, Apache-2.0) ==
 Converted to ONNX and distributed by eSearch-OCR (https://github.com/xushengfeng/eSearch-OCR, release 4.0.0).
 Files: lib/paddle/ppocr6_tiny_det.onnx, ppocr6_tiny_rec.onnx, tiny_dic.txt, ppocr6_small_det.onnx, ppocr6_small_rec.onnx, small_dic.txt.
 == eSearch-OCR 8.5.2 (Apache-2.0), xushengfeng == full text: lib/paddle/esearch-ocr-LICENSE.txt

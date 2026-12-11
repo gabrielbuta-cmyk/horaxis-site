@@ -721,7 +721,7 @@
   var ocrW = null, ocrSeq = 0, ocrWait = {}, ocrIdle = null;
   function worker() {
     if (ocrW) return ocrW;
-    ocrW = new Worker(BASE + "ocr-worker.js?v=1");
+    ocrW = new Worker(BASE + "ocr-worker.js?v=2");
     ocrW.onmessage = function (e) { var cb = ocrWait[e.data.id]; delete ocrWait[e.data.id]; if (cb) cb(e.data); };
     ocrW.onerror = function () { Object.keys(ocrWait).forEach(function (k) { ocrWait[k]({ error: "worker" }); }); ocrWait = {}; closeWorker(); };
     return ocrW;
@@ -1757,7 +1757,7 @@
       if (k >= files.length) return Promise.resolve();
       var f = files[k++];
       $("busyText") && ($("busyText").textContent = t("vidRead", { i: k, n: files.length }));
-      return readIngrPhoto(f).then(function (tx) { texts.push(tx); return next(); }, function () { return next(); });
+      return readIngrPhoto(f, true).then(function (tx) { texts.push(tx); return next(); }, function () { return next(); });
     }
     next().then(function () {
       var merged = photoItems([].concat.apply([], texts));
@@ -1778,10 +1778,33 @@
     o.getContext("2d").drawImage(c, x0, 0, w, c.height, 0, 0, w, c.height);
     return o;
   }
-  function readIngrPhoto(file) {
+  // flatten a photo of a round bottle in the worker (UVDoc); resolves to a canvas, or null if it fails
+  function workerFlatten(canvas) {
+    clearTimeout(ocrIdle);
+    var im = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), id = ++ocrSeq;
+    return new Promise(function (ok) {
+      var timer = setTimeout(function () { delete ocrWait[id]; ok(null); }, 90000);
+      ocrWait[id] = function (d) {
+        clearTimeout(timer);
+        if (d.error || !d.buf) { if (window.console) console.warn("flatten failed", d.error); return ok(null); }
+        var c = document.createElement("canvas"); c.width = d.w; c.height = d.h;
+        c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d.buf), d.w, d.h), 0, 0);
+        ok(c);
+      };
+      try {
+        worker().postMessage({ op: "flatten", id: id, base: new URL(BASE, location.href).href, buf: im.data.buffer, w: im.width, h: im.height }, [im.data.buffer]);
+      } catch (e) { delete ocrWait[id]; clearTimeout(timer); ok(null); }
+    });
+  }
+  function readIngrPhoto(file, flat) {
     return imageToCanvas(file, 1600).then(function (c) {
       var bc = bestChannel(c), W = bc.width, w = Math.round(W * 0.6), texts = [];
-      return ocr(bc, null, false, "small").then(function (tx) {
+      var first = !flat ? Promise.resolve() : workerFlatten(c).then(function (fc) {
+        if (!fc) return;
+        if (location.hostname === "localhost") window.__flat = (window.__flat || 0) + 1;
+        return ocr(bestChannel(fc), null, false, "small").then(function (tx) { texts.push(tx || ""); }, function () {});
+      });
+      return first.then(function () { return ocr(bc, null, false, "small"); }).then(function (tx) {
         texts.push(tx || "");
         return readFrame(cropCanvas(bc, 0, w), true, false).catch(function () { return ""; });
       }).then(function (tx) {
