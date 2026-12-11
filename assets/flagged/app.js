@@ -1198,7 +1198,9 @@
       // line that did not end with a comma, is other text ("FOLLOW US", warnings, directions)
       var ls = sec.split("\n"), keep = [];
       for (var q = 0; q < ls.length; q++) {
-        if (q > 0 && !/[,;]/.test(ls[q]) && !/[,;]\s*$/.test(ls[q - 1])) break;
+        // a line without a separator ends the list only when the next line has none either: a name
+        // printed with wide gaps ("Bis-PEG/PPG-16/16   PEG/PPG-16/16   Dimethicone;") is read in pieces
+        if (q > 0 && !/[,;]/.test(ls[q]) && !/[,;]\s*$/.test(ls[q - 1]) && !/[,;]/.test(ls[q + 1] || "")) break;
         keep.push(ls[q]);
       }
       sec = keep.join("\n").trim();
