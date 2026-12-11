@@ -1979,7 +1979,14 @@
     // the same three checks from a photo already on the phone
     $("inBarcodeG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBarcodePhoto(f); });
     $("inBoxG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBoxPhoto(f); });
-    $("inIngrG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onIngrPhoto(f); });
+    // "Choose from gallery" for an ingredient list: one photo is checked as before; several photos picked
+    // at once are one list (round bottle), read and joined like "Several photos"
+    $("inIngrG").addEventListener("change", function (e) {
+      var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = "";
+      if (!fs.length) return;
+      if (fs.length === 1 || multi) { fs.forEach(function (f) { onIngrPhoto(f); }); return; }
+      multi = fs.slice(); runMulti();
+    });
     $("typeForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var q = $("inText").value.trim();
