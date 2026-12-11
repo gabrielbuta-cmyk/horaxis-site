@@ -1084,6 +1084,16 @@
       }
       if (!got) dropped++;
     });
+    // a word left over from a name split over two lines or two video frames ("BETAINE" after
+    // "COCAMIDOPROPYL BETAINE", "ACETATE" after "TOCOPHERYL ACETATE") is not a second ingredient
+    var full = out.map(function (n) { return normName(n); });
+    out = out.filter(function (n, i) {
+      var k = full[i];
+      if (k.indexOf(" ") >= 0) return true;
+      var rest = full.some(function (o, j) { return j !== i && o.indexOf(" ") > 0 && (o.slice(-k.length - 1) === " " + k || o.indexOf(k + " ") === 0); });
+      if (rest) dropped++;
+      return !rest;
+    });
     return { items: out, dropped: dropped };
   }
 

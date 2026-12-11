@@ -59,11 +59,18 @@ def norm(name):
     return n
 
 
+GENERIC = re.compile(r"(ACETATES?|CHLORIDES?|SULPHATES?|SULFATES?|NITRATES?|SALTS?|ESTERS?|HYDROCHLORIDES?|ETHERS?|OXIDES?|HYDROXIDES?|ACIDS?|BROMIDES?|IODIDES?|PHOSPHATES?|CARBONATES?|DERIVATIVES?|MIXTURES?|ISOMERS?|COMPOUNDS?|SOLUTIONS?|POLYMERS?|MONOHYDRATE|DIHYDRATE|HYDRATE|ANHYDROUS|AND ITS SALTS|ITS SALTS|AND ITS ESTERS)")
+
+
 def names_of(cell):
     """CosIng puts several names in one cell: 'A / B / C,D,E'."""
     out = []
-    for part in re.split(r",|\s/\s|;", cell or ""):
+    # a comma before a digit is part of a chemical name ("toluene-2,6-diamine"), not a separator;
+    # a part that is only a generic word ("..., acetate", "..., salts") is no name of its own
+    for part in re.split(r",(?!\d)|\s/\s|;", cell or ""):
         n = norm(part)
+        if GENERIC.fullmatch(n):
+            continue
         if 2 < len(n) <= 80 and not re.fullmatch(r"[\d\-/ ]+", n):
             out.append(n)
     return out
