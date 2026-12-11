@@ -63,3 +63,5 @@ details.plain summary{cursor:pointer;font-weight:700}.muted{color:var(--muted);f
 .again textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--border);background:#0B1222;color:var(--text);font:15px/1.4 system-ui,sans-serif;padding:10px 12px}
 .again .btn{align-self:flex-start}
 @media (max-width:640px){.rule dl{grid-template-columns:1fr}}
+.mode{color:var(--muted);font-size:14px;margin:0 0 12px}.linkbtn{background:none;border:0;color:var(--orange);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
+.alert.ing .eu{margin-top:8px;font-size:15px;padding:9px}

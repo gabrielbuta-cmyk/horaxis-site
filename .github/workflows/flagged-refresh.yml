@@ -1,5 +1,5 @@
 # Weekly refresh of horaxis.com/flagged: new EU Safety Gate alerts (published weekly) and the
-# EU cosmetics ingredient lists (CosIng). Builds the data files and commits them to main;
+# EU cosmetics ingredient lists (CosIng) and the EU food additives list. Builds the data files and commits them to main;
 # Cloudflare Pages then publishes the site as usual. Nothing is committed when nothing changed,
 # and both builders refuse to publish a short or shrunken data set.
 name: flagged data refresh
@@ -40,6 +40,9 @@ jobs:
 
       - name: Build the ingredient rules
         run: python -I tools/flagged/build_ingredients.py ~/flagged-cache/cosing . --download
+
+      - name: Build the food additive rules
+        run: python -I tools/flagged/build_food.py ~/flagged-cache/food . --download
 
       - name: Commit when the data changed
         run: |

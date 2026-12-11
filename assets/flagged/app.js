@@ -418,17 +418,30 @@
       });
     });
   }
+  // The text reader downloads ~10 MB the first time. If that fails (weak signal), its worker
+  // reports the error outside the promise, so a time limit and an error hook end the wait.
   function ocr(canvas, only) {
     var want = only || (lang === "en" ? "eng" : "eng+" + OCR_LANG[lang]);
-    return loadScript(BASE + "lib/tesseract.min.js").then(function () {
+    var failNow = null;
+    var guard = new Promise(function (_, bad) {
+      failNow = bad;
+      setTimeout(function () { bad(new Error("ocr timeout")); }, 120000);
+    });
+    var job = loadScript(BASE + "lib/tesseract.min.js").then(function () {
       if (ocrWorker && ocrWorkerLang === want) return ocrWorker;
       var old = ocrWorker; ocrWorker = null;
       return (old ? old.terminate() : Promise.resolve()).then(function () {
         return window.Tesseract.createWorker(want.split("+"), 1, {
-          workerPath: BASE + "lib/worker.min.js" + VER, corePath: BASE + "lib/core", langPath: BASE + "lib/lang", workerBlobURL: false
+          workerPath: BASE + "lib/worker.min.js" + VER, corePath: BASE + "lib/core", langPath: BASE + "lib/lang", workerBlobURL: false,
+          errorHandler: function (e) { if (failNow) failNow(e); }
         });
       }).then(function (w) { ocrWorker = w; ocrWorkerLang = want; return w; });
     }).then(function (w) { return w.recognize(canvas); }).then(function (r) { return (r.data && r.data.text) || ""; });
+    return Promise.race([job, guard]).catch(function (e) {
+      var w = ocrWorker; ocrWorker = null; ocrWorkerLang = "";   // start clean next time
+      if (w) w.terminate().catch(function () {});
+      throw e;
+    });
   }
 
   function onBarcodePhoto(file) {
@@ -656,7 +669,7 @@
   var ingr = null;
   function loadIngr() { return ingr ? Promise.resolve(ingr) : getJSON(DATA + "ingr.json").then(function (d) { ingr = d; return d; }); }
 
-  function looksLikeIngredients(q) { return (q.match(/,/g) || []).length >= 3 && /[a-z]{3}/i.test(q); }
+  function looksLikeIngredients(q) { return ((q.match(/,/g) || []).length >= 3 && /[a-z]{3}/i.test(q)) || /\bE\s?-?\d{3}/i.test(q); }
 
   function normName(s) {
     return s.toUpperCase().replace(/\u00a0/g, " ").replace(/[*†‡°º]+/g, "").replace(/\s+/g, " ").replace(/^[\s.;:•·\-]+|[\s.;:•·\-]+$/g, "");
@@ -771,21 +784,152 @@
       h += '<details class="plain"><summary>' + esc(t("plainH", { n: plain.length })) + "</summary><p class=\"muted\">" + esc(t("plainP")) + "</p><p>" +
         plain.map(function (r) { return esc(r.item); }).join(", ") + "</p></details>";
     }
-    h += '<form class="again" id="ingrAgain"><label for="ingrText">' + esc(t("editIngr")) + '</label><textarea id="ingrText" rows="5">' + esc(text) + "</textarea>" +
-      '<button class="btn small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
     return h;
   }
-  function runIngredients(text) {
+
+  // --- food labels: EU food additives ---------------------------------------
+  var FT = {
+    en: {
+      asCosm: "Checked as a cosmetic ingredient list.", asFood: "Checked as a food or drink label.",
+      toFood: "Check as food instead", toCosm: "Check as cosmetic instead",
+      fBanH: "Additive not allowed in EU food", fBanP: "{n} additive(s) on this label are no longer allowed in food in the EU.",
+      fChkH: "Check these additives", fChkP: "Nothing on this label is banned in EU food, but {n} additive(s) need a closer look.",
+      fOkH: "No banned additive found", fOkP: "All {n} additive(s) found are authorised in EU food.",
+      fNoneH: "No additives found", fNoneP: "No E-number or additive name was found on this label. Ordinary ingredients (sugar, flour, milk…) need no EU approval.",
+      fWarn: "This checks food additives (E-numbers) only - not recalls, contamination, allergens or nutrition. Each additive is allowed only in certain foods and amounts; the official page shows which.",
+      fWithdrawn: "Not allowed in EU food since {d}", fWithdrawnP: "Removed from the EU list of food additives by {a}.",
+      fChild: "Authorised, but needs a warning", fChildP: "Food with this colour must carry the warning \"may have an adverse effect on activity and attention in children\" (Regulation (EC) 1333/2008, Annex V).",
+      fOk: "Authorised food additive in the EU", fOkCats: "Allowed in {n} food categories, each with its own limits.",
+      fUnknown: "Not in the EU list of additives allowed in foods", fUnknownP: "It may be allowed only in flavourings, enzymes or as a carrier, it may be misread, or it may not be allowed at all. Check the number on the label and the official EU list.",
+      fOfficial: "Official EU page",
+      foodSrc: "Food additive rules: EU food additives database, Regulation (EC) 1333/2008 (European Commission, CC BY 4.0), reshaped by Horaxis."
+    },
+    ro: {
+      asCosm: "Verificată ca listă de ingrediente cosmetice.", asFood: "Verificată ca etichetă de aliment sau băutură.",
+      toFood: "Verifică drept aliment", toCosm: "Verifică drept cosmetic",
+      fBanH: "Aditiv interzis în alimentele din UE", fBanP: "{n} aditiv(i) de pe această etichetă nu mai sunt permiși în alimente în UE.",
+      fChkH: "Verifică acești aditivi", fChkP: "Nimic de pe etichetă nu e interzis în alimentele din UE, dar {n} aditiv(i) merită o privire mai atentă.",
+      fOkH: "Niciun aditiv interzis", fOkP: "Toți cei {n} aditivi găsiți sunt autorizați în alimentele din UE.",
+      fNoneH: "Niciun aditiv găsit", fNoneP: "Nu am găsit niciun cod E sau nume de aditiv pe etichetă. Ingredientele obișnuite (zahăr, făină, lapte…) nu au nevoie de aprobare UE.",
+      fWarn: "Verificăm doar aditivii alimentari (codurile E) - nu retrageri, contaminări, alergeni sau valori nutritive. Fiecare aditiv e permis doar în anumite alimente și cantități; pagina oficială arată care.",
+      fWithdrawn: "Interzis în alimentele din UE din {d}", fWithdrawnP: "Scos de pe lista UE a aditivilor alimentari prin {a}.",
+      fChild: "Autorizat, dar cere un avertisment", fChildP: "Alimentele cu acest colorant trebuie să poarte avertismentul „poate avea efecte negative asupra activității și atenției copiilor” (Regulamentul (CE) 1333/2008, Anexa V).",
+      fOk: "Aditiv alimentar autorizat în UE", fOkCats: "Permis în {n} categorii de alimente, fiecare cu limitele ei.",
+      fUnknown: "Nu e pe lista UE a aditivilor permiși în alimente", fUnknownP: "Poate fi permis doar în arome, enzime sau ca suport, poate fi citit greșit sau poate să nu fie permis deloc. Verifică numărul de pe etichetă și lista oficială a UE.",
+      fOfficial: "Pagina oficială UE",
+      foodSrc: "Regulile pentru aditivi alimentari: baza de date UE a aditivilor alimentari, Regulamentul (CE) 1333/2008 (Comisia Europeană, CC BY 4.0), prelucrate de Horaxis."
+    },
+    de: {
+      asCosm: "Als kosmetische Inhaltsstoffliste geprüft.", asFood: "Als Etikett eines Lebensmittels oder Getränks geprüft.",
+      toFood: "Stattdessen als Lebensmittel prüfen", toCosm: "Stattdessen als Kosmetik prüfen",
+      fBanH: "Zusatzstoff in EU-Lebensmitteln nicht erlaubt", fBanP: "{n} Zusatzstoff(e) auf diesem Etikett sind in Lebensmitteln in der EU nicht mehr erlaubt.",
+      fChkH: "Diese Zusatzstoffe prüfen", fChkP: "Nichts auf diesem Etikett ist in EU-Lebensmitteln verboten, aber {n} Zusatzstoff(e) verdienen einen genaueren Blick.",
+      fOkH: "Kein verbotener Zusatzstoff gefunden", fOkP: "Alle {n} gefundenen Zusatzstoffe sind in EU-Lebensmitteln zugelassen.",
+      fNoneH: "Keine Zusatzstoffe gefunden", fNoneP: "Auf diesem Etikett wurde keine E-Nummer und kein Zusatzstoffname gefunden. Gewöhnliche Zutaten (Zucker, Mehl, Milch…) brauchen keine EU-Zulassung.",
+      fWarn: "Geprüft werden nur Lebensmittelzusatzstoffe (E-Nummern) - keine Rückrufe, Verunreinigungen, Allergene oder Nährwerte. Jeder Zusatzstoff ist nur in bestimmten Lebensmitteln und Mengen erlaubt; die offizielle Seite zeigt, in welchen.",
+      fWithdrawn: "In EU-Lebensmitteln nicht erlaubt seit {d}", fWithdrawnP: "Von der EU-Liste der Lebensmittelzusatzstoffe gestrichen durch {a}.",
+      fChild: "Zugelassen, aber mit Warnhinweis", fChildP: "Lebensmittel mit diesem Farbstoff müssen den Hinweis \"kann Aktivität und Aufmerksamkeit bei Kindern beeinträchtigen\" tragen (Verordnung (EG) 1333/2008, Anhang V).",
+      fOk: "In der EU zugelassener Lebensmittelzusatzstoff", fOkCats: "Erlaubt in {n} Lebensmittelkategorien, jeweils mit eigenen Grenzen.",
+      fUnknown: "Nicht auf der EU-Liste der in Lebensmitteln erlaubten Zusatzstoffe", fUnknownP: "Er ist vielleicht nur in Aromen, Enzymen oder als Trägerstoff erlaubt, wurde falsch gelesen oder ist gar nicht erlaubt. Prüfe die Nummer auf dem Etikett und die offizielle EU-Liste.",
+      fOfficial: "Offizielle EU-Seite",
+      foodSrc: "Regeln für Lebensmittelzusatzstoffe: EU-Datenbank für Lebensmittelzusatzstoffe, Verordnung (EG) 1333/2008 (Europäische Kommission, CC BY 4.0), von Horaxis aufbereitet."
+    },
+    fr: {
+      asCosm: "Vérifiée comme liste d'ingrédients cosmétiques.", asFood: "Vérifiée comme étiquette d'aliment ou de boisson.",
+      toFood: "Vérifier comme aliment", toCosm: "Vérifier comme cosmétique",
+      fBanH: "Additif non autorisé dans les aliments de l'UE", fBanP: "{n} additif(s) de cette étiquette ne sont plus autorisés dans les aliments dans l'UE.",
+      fChkH: "Vérifiez ces additifs", fChkP: "Rien sur cette étiquette n'est interdit dans les aliments de l'UE, mais {n} additif(s) méritent un examen plus attentif.",
+      fOkH: "Aucun additif interdit trouvé", fOkP: "Les {n} additif(s) trouvés sont autorisés dans les aliments de l'UE.",
+      fNoneH: "Aucun additif trouvé", fNoneP: "Aucun numéro E ni nom d'additif n'a été trouvé sur cette étiquette. Les ingrédients ordinaires (sucre, farine, lait…) n'ont pas besoin d'autorisation de l'UE.",
+      fWarn: "Nous vérifions seulement les additifs alimentaires (numéros E) - pas les rappels, contaminations, allergènes ni la nutrition. Chaque additif n'est autorisé que dans certains aliments et quantités ; la page officielle indique lesquels.",
+      fWithdrawn: "Interdit dans les aliments de l'UE depuis {d}", fWithdrawnP: "Retiré de la liste des additifs alimentaires de l'UE par {a}.",
+      fChild: "Autorisé, mais avec un avertissement", fChildP: "Les aliments contenant ce colorant doivent porter la mention « peut avoir des effets indésirables sur l'activité et l'attention chez les enfants » (règlement (CE) 1333/2008, annexe V).",
+      fOk: "Additif alimentaire autorisé dans l'UE", fOkCats: "Autorisé dans {n} catégories d'aliments, chacune avec ses limites.",
+      fUnknown: "Absent de la liste des additifs autorisés dans les aliments de l'UE", fUnknownP: "Il peut n'être autorisé que dans les arômes, les enzymes ou comme support, avoir été mal lu, ou ne pas être autorisé du tout. Vérifiez le numéro sur l'étiquette et la liste officielle de l'UE.",
+      fOfficial: "Page officielle de l'UE",
+      foodSrc: "Règles sur les additifs alimentaires : base de données de l'UE des additifs alimentaires, règlement (CE) 1333/2008 (Commission européenne, CC BY 4.0), remaniées par Horaxis."
+    }
+  };
+  LANGS.forEach(function (l) { for (var k in FT[l]) T[l][k] = FT[l][k]; });
+
+  var food = null;
+  function loadFood() { return food ? Promise.resolve(food) : getJSON(DATA + "food.json").then(function (d) { food = d; return d; }); }
+
+  // Food or cosmetics? E-numbers and food words against INCI words.
+  function detectKind(text) {
+    var s = " " + text.toLowerCase() + " ", f = 0, c = 0;
+    f += 2 * (s.match(/\be\s?-?\d{3,4}[a-z]?\b/g) || []).length;
+    f += 2 * (s.match(/\b(sugar|zah[aă]r|zucker|sucre|salt|sare|salz|sel|flour|f[aă]in[aă]|mehl|farine|milk|lapte|milch|lait|cocoa|cacao|kakao|wheat|gr[aâ]u|weizen|bl[eé]|egg|ou[aă]?|eier|oeuf|starch|amidon|st[aä]rke|emulsifier|emulgator|emulsifiant|preservative|conservant|konservierungsstoff|conservateur|sweetener|[iî]ndulcitor|s[uü][sß]ungsmittel|[eé]dulcorant|acidity regulator|regulator de aciditate|s[aä]ureregulator|correcteur d.acidit[eé]|traces|urme|spuren)\b/g) || []).length;
+    c += 3 * (s.match(/\b(aqua|parfum|fragrance|dimethicone|cetearyl|laureth|lauryl sulfate|phenoxyethanol|butylene glycol|propylene glycol|tocopheryl acetate|peg-\d+|ci \d{5}|carbomer|polysorbate-?\d*|caprylic)/g) || []).length;
+    return f > c ? "food" : "cosm";
+  }
+
+  function checkFood(text) {
+    return loadFood().then(function (d) {
+      var up = " " + text.toUpperCase().replace(/[\r\n]+/g, " ") + " ", found = {}, order = [];
+      function add(k, how) { if (!found[k]) { found[k] = how; order.push(k); } }
+      var re = /\bE\s?-?(\d{3,4})\s?([A-Z])?(\s?\(\s?[IVX]+\s?\))?(?![\dA-Z])/g, m;
+      while ((m = re.exec(up))) {
+        var k = "E" + m[1] + (m[2] || "");
+        if (!d.codes[k] && !d.withdrawn[k] && m[2] && (d.codes["E" + m[1]] || d.withdrawn["E" + m[1]])) k = "E" + m[1];
+        add(k, m[0].trim());
+      }
+      Object.keys(d.names).forEach(function (n) {
+        var i = up.indexOf(n);
+        while (i >= 0) {
+          var before = up.charAt(i - 1), after = up.charAt(i + n.length);
+          if (!/[A-Z0-9]/.test(before) && !/[A-Z0-9]/.test(after)) { add(d.names[n], n.charAt(0) + n.slice(1).toLowerCase()); break; }
+          i = up.indexOf(n, i + 1);
+        }
+      });
+      return order.map(function (k) {
+        var w = d.withdrawn[k], c = d.codes[k], child = d.child.indexOf(k) >= 0;
+        return { k: k, seen: found[k], w: w, c: c, child: child, level: w ? 3 : (!c || child) ? 2 : 1 };
+      });
+    });
+  }
+  function foodHtml(list) {
+    var bad = list.filter(function (x) { return x.level === 3; }), chk = list.filter(function (x) { return x.level === 2; });
+    var h = "";
+    if (!list.length) h += '<div class="verdict grey"><h2>' + esc(t("fNoneH")) + "</h2><p>" + esc(t("fNoneP")) + "</p></div>";
+    else if (bad.length) h += '<div class="verdict red"><h2>' + esc(t("fBanH")) + "</h2><p>" + esc(t("fBanP", { n: bad.length })) + "</p></div>";
+    else if (chk.length) h += '<div class="verdict amber"><h2>' + esc(t("fChkH")) + "</h2><p>" + esc(t("fChkP", { n: chk.length })) + "</p></div>";
+    else h += '<div class="verdict grey"><h2>' + esc(t("fOkH")) + "</h2><p>" + esc(t("fOkP", { n: list.length })) + "</p></div>";
+    h += '<p class="note">' + esc(t("fWarn")) + "</p>";
+    list.slice().sort(function (a, b) { return b.level - a.level; }).forEach(function (x) {
+      var name = x.c ? x.c.n : x.w ? x.w.n : "";
+      h += '<div class="alert ing"><h3>' + esc(x.k) + (name ? " · " + esc(name) : "") + "</h3>";
+      if (x.w) h += '<div class="rule r-ban"><b>' + esc(t("fWithdrawn", { d: x.w.since })) + "</b><p>" + esc(t("fWithdrawnP", { a: x.w.act })) + "</p></div>";
+      else if (!x.c) h += '<div class="rule r-lim"><b>' + esc(t("fUnknown")) + "</b><p>" + esc(t("fUnknownP")) + "</p></div>";
+      else {
+        if (x.child) h += '<div class="rule r-lim"><b>' + esc(t("fChild")) + "</b><p>" + esc(t("fChildP")) + "</p></div>";
+        h += '<div class="rule r-ok"><b>' + esc(t("fOk")) + "</b><p>" + esc(t("fOkCats", { n: x.c.c })) + "</p></div>";
+      }
+      if (x.c && x.c.u) h += '<a class="eu" href="' + esc(x.c.u) + '" target="_blank" rel="noopener">' + esc(t("fOfficial")) + "</a>";
+      h += "</div>";
+    });
+    return h;
+  }
+
+  function againForm(text) {
+    return '<form class="again" id="ingrAgain"><label for="ingrText">' + esc(t("editIngr")) + '</label><textarea id="ingrText" rows="5">' + esc(text) + "</textarea>" +
+      '<button class="btn small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
+  }
+  function runIngredients(text, mode) {
+    mode = mode || detectKind(text);
     busy("busyData");
-    return checkIngredients(text).then(function (out) {
-      showResult(ingrHtml(text, out));
-      var f = $("ingrAgain");
-      if (f) f.addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v).catch(fail); });
+    var job = mode === "food" ? checkFood(text).then(foodHtml) : checkIngredients(text).then(function (out) { return ingrHtml(text, out); });
+    return job.then(function (html) {
+      var other = mode === "food" ? "cosm" : "food";
+      var bar = '<p class="mode">' + esc(t(mode === "food" ? "asFood" : "asCosm")) + ' <button class="linkbtn" id="modeSwitch">' + esc(t(mode === "food" ? "toCosm" : "toFood")) + "</button></p>";
+      showResult(bar + html + againForm(text));
+      $("modeSwitch").addEventListener("click", function () { runIngredients($("ingrText").value.trim() || text, other).catch(fail); });
+      $("ingrAgain").addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v, mode).catch(fail); });
     });
   }
   function onIngrPhoto(file) {
     busy("busyIngr");
-    imageToCanvas(file, 2400).then(function (c) { return ocr(c, "eng"); }).then(function (text) {
+    imageToCanvas(file, 2400).then(function (c) { return ocr(c); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
       if (splitIngredients(clean).length < 2) return showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? '<div class="read">' + esc(clean) + "</div>" : ""));
       return runIngredients(clean);
