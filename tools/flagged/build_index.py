@@ -101,10 +101,12 @@ def clean_text(s):
     """Some EU texts carry web code: "&amp;", "&amp;micro;", <br>, <i>, <font ...>, <a href=...>.
     Turn line breaks into new lines, drop the other tags, decode the entities (twice: some are doubled)."""
     s = s or ""
+    if "#13;" in s:
+        s = re.sub(r"(?:&amp;|&)?\s*#\s*#?\s*13;", "\n", s)
     if "<" in s or "&" in s:
         s = html.unescape(html.unescape(s))
         # the machine translation breaks some entities: "& #13;" (line break), "&l;" / "&g;" (< and >)
-        s = re.sub(r"& ?#13;", "\n", s).replace("&l;", "<").replace("&g;", ">")
+        s = re.sub(r"(?:&amp;|&)?\s*#\s*#?\s*13;", "\n", s).replace("&l;", "<").replace("&g;", ">")
         s = re.sub(r"(?i)<br\s*/?>|</p>|</li>", "\n", s)
         s = re.sub(r"<[a-zA-Z/!][^>]*>", "", s)
         s = re.sub(r"[ \t]+\n", "\n", s)
@@ -136,13 +138,45 @@ def parse(dirpath):
             m = re.search(r"alertDetail/(\d+)", ref)
             recs[case] = {
                 "case": case, "id": m.group(1) if m else "", "date": one("publicationDate"),
-                "cat": one("category"), "product": one("product"), "brand": g("brand"), "name": fix_name(one("name")),
-                "barcode": g("barcode"), "model": g("type_numberOfModel"), "batch": g("batchNumber"),
-                "risk": g("riskType"), "danger": one("danger"), "measures": split_labels(one("measures")),
+                "cat": one("category"), "product": fix_cut(one("product")), "brand": g("brand"), "name": fix_name(one("name")),
+                "barcode": g("barcode"), "model": [m.strip().rstrip(",").strip() for m in g("type_numberOfModel") if m.strip().rstrip(",").strip()], "batch": g("batchNumber"),
+                "risk": g("riskType"), "danger": fix_danger(one("danger")), "measures": fix_measures(split_labels(one("measures"))),
                 "notifying": one("notifyingCountry"), "origin": one("countryOfOrigin"), "level": one("level"),
                 "online": bool(g("onlineTrader")),
             }
     return recs
+
+
+def fix_danger(d):
+    """About 13,000 older alerts start with the word "null" (an empty field glued in front by the EU export).
+    Broken line breaks also leave lone "&" signs at line ends: drop them."""
+    d = re.sub(r"^\s*null\b[\s.:]*", "", d or "")
+    d = re.sub(r"[ \t]*&[ \t]*(?=\n|$)", "", d)
+    d = re.sub(r"(?m)^[ \t]*&[ \t]*", "", d)
+    d = re.sub(r"[ \t]+\n", "\n", d)
+    return re.sub(r"\n{3,}", "\n\n", d).strip()
+
+
+def fix_measures(m):
+    """Several measures are glued at the date: '...: 23/06/2018Type of economic operator...'."""
+    m = re.sub(r"(\d{2}/\d{2}/\d{4})(?=[^\s\d.,;)])", r"\1\n", m or "")
+    m = re.sub(r"[ \t]*&[ \t]*(?=\n|$)", "", m)
+    m = re.sub(r"(?m)^[ \t]*&[ \t]*", "", m)
+    return m.strip()
+
+
+def fix_cut(p):
+    """Some old product texts were cut short by the EU system ('"3D White Whitestrips – Ge').
+    An opening quote with no closing one shows the cut: mark it with '…'."""
+    p = (p or "").strip()
+    if p.count('"') % 2 == 1 or p.count("«") > p.count("»"):
+        return p + "…"
+    if "„" in p:                                   # German/Romanian: „ … “ or „ … ”
+        if p.count("„") > p.count("“") + p.count("”"):
+            return p + "…"
+    elif p.count("“") > p.count("”"):
+        return p + "…"
+    return p
 
 
 def fix_name(n):
