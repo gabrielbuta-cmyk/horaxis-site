@@ -187,6 +187,8 @@ def date_key(d):
 
 # words that say nothing about the product: never let them make a match
 NO_SEARCH = {"unknown", "necunoscut", "necunoscuta", "unbekannt", "inconnu", "inconnue", "origin", "brand", "model", "type"}
+BRAND_NOT = {"none", "nobrand", "noname", "generic", "unbranded", "notknown", "without", "fara", "ohne", "sans",
+             "toys", "toy", "baby", "kids", "home", "fashion", "beauty", "china", "made", "unknownbrand"}
 PLACEHOLDERS = {"unknown", "unknown.", "not known", "n/a", "na", "-", "--", "none", "not available", "no", "/"}
 BLANKABLE = ("brand", "name", "barcode", "model", "batch")   # "Made in: Unknown" stays: it is real information
 
@@ -245,6 +247,23 @@ def main():
             if w not in NO_SEARCH:
                 words[w].add(i)
     json.dump({w: sorted(ids) for w, ids in words.items()}, open(os.path.join(out, "words.json"), "w"), separators=(",", ":"))
+
+    # Brand index: brand written without spaces or signs ("lucabossi") -> alert numbers. Results for a
+    # typed or photographed name are shown only for alerts whose brand is in that text.
+    brands = collections.defaultdict(set)
+    for i, c in enumerate(order):
+        for b in en[c]["brand"]:
+            for part in re.split(r"[,;/]|\b\d\)\s*|\(", b):
+                toks = [w for w in tokens(part) if w not in NO_SEARCH]
+                key = "".join(toks)
+                if 4 <= len(key) <= 30 and len(toks) <= 4 and not key.isdigit():
+                    brands[key].add(i)
+    # a "brand" that is also an everyday word on many other alerts ("baby", "home", "kids") is no brand
+    generic = {k for k, ids in brands.items() if k in words and len(words[k]) > max(40, 5 * len(ids))}
+    generic |= BRAND_NOT
+    json.dump({k: sorted(ids) for k, ids in brands.items() if k not in generic},
+              open(os.path.join(out, "brands.json"), "w"), separators=(",", ":"))
+    print(f"brands: {len(brands) - len(generic & set(brands))} kept, {len(generic & set(brands))} too common")
 
     # Alert details per language, in shards of SHARD alerts
     fields = ["case", "id", "date", "cat", "product", "brand", "name", "barcode", "model", "batch", "risk", "danger", "measures", "notifying", "origin", "level", "online"]

@@ -33,6 +33,7 @@
       greyH: "Not on the EU list", greyP: "Barcode {c} is not in any of the {n} EU alerts since 2005.",
       greyWarn: "This does not mean it is safe: the list only holds products that an authority tested and found dangerous. Many dangerous products have no barcode in their alert - try a photo of the box or type the brand and name.",
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
+      brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
       noCode: "No barcode found in the photo. Hold the phone closer, keep the barcode flat and in focus, or type the numbers under it.",
@@ -74,6 +75,7 @@
       greyH: "Nu e pe lista UE", greyP: "Codul {c} nu apare în niciuna dintre cele {n} alerte UE din 2005.",
       greyWarn: "Asta nu înseamnă că e sigur: lista conține doar produse testate de o autoritate și găsite periculoase. Multe produse periculoase nu au cod de bare în alertă - încearcă o poză a cutiei sau scrie marca și numele.",
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
+      brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
       noCode: "Nu am găsit niciun cod de bare în poză. Ține telefonul mai aproape, codul drept și clar, sau scrie cifrele de sub el.",
@@ -115,6 +117,7 @@
       greyH: "Nicht auf der EU-Liste", greyP: "Barcode {c} steht in keiner der {n} EU-Meldungen seit 2005.",
       greyWarn: "Das heißt nicht, dass es sicher ist: Die Liste enthält nur Produkte, die eine Behörde geprüft und als gefährlich eingestuft hat. Viele gefährliche Produkte haben keinen Barcode in ihrer Meldung - versuche ein Foto der Verpackung oder gib Marke und Namen ein.",
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
+      brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
       noCode: "Kein Barcode im Foto gefunden. Halte das Handy näher, den Barcode gerade und scharf, oder tippe die Zahlen darunter ein.",
@@ -156,6 +159,7 @@
       greyH: "Absent de la liste de l'UE", greyP: "Le code {c} ne figure dans aucune des {n} alertes de l'UE depuis 2005.",
       greyWarn: "Cela ne veut pas dire qu'il est sûr : la liste ne contient que les produits testés par une autorité et jugés dangereux. Beaucoup de produits dangereux n'ont pas de code-barres dans leur alerte - essayez une photo de la boîte ou tapez la marque et le nom.",
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
+      brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
       noCode: "Aucun code-barres trouvé sur la photo. Approchez le téléphone, gardez le code bien à plat et net, ou tapez les chiffres en dessous.",
@@ -370,12 +374,83 @@
     });
   }
 
+  // Brands in the alerts, written without spaces or signs: "lucabossi" -> alert numbers.
+  var brandIdx = null, brandByLen = null;
+  function loadBrands() {
+    if (brandIdx) return Promise.resolve(brandIdx);
+    return getJSON(DATA + "brands.json").then(function (b) {
+      brandIdx = b; brandByLen = {};
+      Object.keys(b).forEach(function (k) { (brandByLen[k.length] = brandByLen[k.length] || []).push(k); });
+      return b;
+    });
+  }
+  function within1(a, b) {   // true when a and b differ by at most one letter (changed, missing or extra)
+    if (a === b) return true;
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    var i = 0, j = 0, d = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++d > 1) return false;
+      if (la > lb) i++; else if (lb > la) j++; else { i++; j++; }
+    }
+    return d + (la - i) + (lb - j) <= 1;
+  }
+  // Which alert brands are in the text: one to three words joined ("GE ROVI TAL" -> "gerovital"),
+  // exactly, or with one letter misread when the brand was split into pieces.
+  function brandsIn(q) {
+    var toks = tokens(q), found = {}, used = {};
+    for (var n = 3; n >= 1; n--) {
+      for (var i = 0; i + n <= toks.length; i++) {
+        var key = toks.slice(i, i + n).join(""), hit = null;
+        if (key.length < 4) continue;
+        if (brandIdx[key]) hit = key;
+        else if (key.length >= 7 && n > 1) {   // one letter off only for a brand split by the photo ("GE ROVI TAL"): a single misread word could be an ordinary word ("clearing" vs "Clearine")
+          [key.length - 1, key.length, key.length + 1].some(function (L) {
+            return (brandByLen[L] || []).some(function (k) { if (within1(key, k)) { hit = k; return true; } return false; });
+          });
+        }
+        if (hit) { found[hit] = 1; for (var j = i; j < i + n; j++) used[toks[j]] = 1; }
+      }
+    }
+    return { keys: Object.keys(found), used: used };
+  }
+  // Words that name a kind of product, not a product: never enough on their own.
+  var KIND = { cream: 1, crema: 1, creme: 1, lotion: 1, lotiune: 1, treatment: 1, tratament: 1, soin: 1, solution: 1, solutions: 1,
+    foam: 1, spuma: 1, mousse: 1, gel: 1, spray: 1, set: 1, kit: 1, toy: 1, toys: 1, jucarie: 1, spielzeug: 1, jouet: 1,
+    product: 1, produs: 1, produit: 1, care: 1, anti: 1, step: 1, etape: 1, oil: 1, ulei: 1, huile: 1, face: 1, visage: 1,
+    fata: 1, skin: 1, piele: 1, peau: 1, haut: 1, hair: 1, par: 1, cheveux: 1, body: 1, corp: 1, corps: 1, plus: 1, pro: 1,
+    original: 1, classic: 1, eau: 1, parfum: 1, perfume: 1, toilette: 1, cologne: 1, edp: 1, edt: 1, edition: 1, collection: 1, black: 1, white: 1, red: 1, blue: 1, mini: 1, max: 1, spf: 1 };
   function checkName(q) {
     busy("busyData");
-    return Promise.all([loadMeta(), loadWords()]).then(function () {
-      var pick = searchWords(q).map(function (r) { return r.id; });
-      if (!pick.length) return showResult(candHtml(q, []));
-      return alerts(pick).then(function (list) { showResult(candHtml(q, list)); });
+    return Promise.all([loadMeta(), loadWords(), loadBrands()]).then(function () {
+      var hit = brandsIn(q);
+      if (!hit.keys.length) return showResult(candHtml(q, []));      // no flagged brand in the text
+      var own = {};
+      hit.keys.forEach(function (k) { brandIdx[k].forEach(function (i) { own[i] = 1; }); });
+      var words = tokens(q).filter(function (w) { return !hit.used[w] && !STOP[w] && !KIND[w] && w.length >= 3 && !/^\d+$/.test(w); });
+      var ownIds = Object.keys(own).map(Number);
+      if (!words.length) return alerts(ownIds.slice(-20).reverse()).then(function (list) { showResult(candHtml(q, list)); });
+      // same brand: the product must share a word with the text too
+      var score = {};
+      words.forEach(function (w) {
+        var ids = names[w] || [];
+        if (!ids.length && w.length >= 5) mini.forEach(function (k) { if (k.indexOf(w) === 0) ids = ids.concat(names[k]); });
+        var once = {};
+        ids.forEach(function (i) { if (own[i] && !once[i]) { once[i] = 1; score[i] = (score[i] || 0) + 1; } });
+      });
+      var pick = Object.keys(score).map(Number).sort(function (a, b) { return score[b] - score[a]; });
+      if (pick.length) {
+        var top = score[pick[0]];
+        pick = pick.filter(function (i) { return score[i] > top - 2; }).slice(0, 8);
+        return alerts(pick).then(function (list) { showResult(candHtml(q, list)); });
+      }
+      // the brand was flagged, but for other products
+      return alerts(ownIds.slice(-10).reverse()).then(function (list) {
+        var name = (list[0] && (list[0].brand || [])[0]) || hit.keys[0];
+        showResult(candHtml(q, []) + '<details class="brandother"><summary>' + esc(t("brandOther", { b: name, n: ownIds.length })) +
+          '</summary><div class="cands">' + list.map(card).join("") + "</div></details>");
+      });
     });
   }
 
@@ -413,21 +488,62 @@
     var x = r.getContext("2d"); x.translate(r.width / 2, r.height / 2); x.rotate(Math.PI / 2); x.drawImage(c, -c.width / 2, -c.height / 2);
     return r;
   }
+  // A picture turned by any angle (degrees), on a canvas big enough to hold it.
+  function turn(c, deg, max) {
+    var k = Math.min(1, (max || 99999) / Math.max(c.width, c.height)), a = deg * Math.PI / 180;
+    var w = c.width * k, h = c.height * k, cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+    var r = document.createElement("canvas"); r.width = Math.round(w * cs + h * sn); r.height = Math.round(w * sn + h * cs);
+    var x = r.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, r.width, r.height);
+    x.translate(r.width / 2, r.height / 2); x.rotate(a); x.drawImage(c, -w / 2, -h / 2, w, h);
+    return r;
+  }
+  // The product's barcode number inside what a code holds: plain digits (striped barcodes),
+  // GS1 square codes ("(01)" + 14 digits, often after a hidden separator) or a GS1 web link (".../01/...").
+  function gtinIn(v) {
+    if (!v) return null;
+    var s = String(v).replace(/[\x1d\u001d]/g, "|").replace(/^\][A-Za-z]\d/, "");
+    if (/^\d{8,14}$/.test(s)) return s;
+    var m = s.match(/\/01\/(\d{14}|\d{13}|\d{12}|\d{8})(?!\d)/) || s.match(/^\|?\(?01\)?(\d{14})/) || s.match(/\|\(?01\)?(\d{14})/);
+    if (m) { var d = m[1].replace(/^0(?=\d{13}$)/, ""); return d; }
+    return null;
+  }
+  var STRIPES = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "itf"], SQUARES = ["data_matrix", "qr_code"];
   function decodeBarcode(canvas) {
-    var native = ("BarcodeDetector" in window) ? new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "itf"] }).detect(canvas).then(function (r) { return r.length ? r[0].rawValue : null; }).catch(function () { return null; }) : Promise.resolve(null);
+    var formats = STRIPES.concat(SQUARES), native = Promise.resolve(null);
+    if ("BarcodeDetector" in window) {
+      native = window.BarcodeDetector.getSupportedFormats().then(function (sup) {
+        return new window.BarcodeDetector({ formats: formats.filter(function (f) { return sup.indexOf(f) >= 0; }) }).detect(canvas);
+      }).then(function (r) {
+        for (var i = 0; i < r.length; i++) { var g = gtinIn(r[i].rawValue); if (g) return g; }
+        return null;
+      }).catch(function () { return null; });
+    }
     return native.then(function (v) {
       if (v) return v;
       return loadScript(BASE + "lib/zxing.min.js").then(function () {
-        var Z = window.ZXing, hints = new Map();
-        hints.set(Z.DecodeHintType.TRY_HARDER, true);
-        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.ITF]);
-        var tries = [canvas, rotate(canvas)];
-        for (var i = 0; i < tries.length; i++) {
+        var Z = window.ZXing, F = Z.BarcodeFormat;
+        function read(c, fmts) {
+          var hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, fmts);
           try {
             var reader = new Z.MultiFormatReader(); reader.setHints(hints);
-            var bmp = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(tries[i])));
-            return reader.decode(bmp).getText();
-          } catch (e) { /* try the next orientation */ }
+            return gtinIn(reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText());
+          } catch (e) { return null; }
+        }
+        var stripes = [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.ITF], squares = [F.DATA_MATRIX, F.QR_CODE];
+        // striped codes: straight, then turned a quarter; square codes read in any direction,
+        // but a small one in a big photo is found more easily on a smaller copy
+        var tries = [[canvas, stripes], [rotate(canvas), stripes], [canvas, squares]];
+        for (var i = 0; i < tries.length; i++) { var g = read(tries[i][0], tries[i][1]); if (g) return g; }
+        // This reader finds a square code only near the middle of the picture: look at overlapping
+        // pieces of a smaller copy, so a small code anywhere on a lid or label is found.
+        var small = turn(canvas, 0, 1200), T = 360, step = 120;
+        for (var y = 0; y + T <= small.height + step - 1; y += step) {
+          for (var x = 0; x + T <= small.width + step - 1; x += step) {
+            var p = document.createElement("canvas"); p.width = T; p.height = T;
+            var px = p.getContext("2d"); px.fillStyle = "#fff"; px.fillRect(0, 0, T, T);
+            px.drawImage(small, x, y, T, T, 0, 0, T, T);
+            var g2 = read(p, squares); if (g2) return g2;
+          }
         }
         return null;
       });
@@ -435,7 +551,7 @@
   }
   // The text reader downloads ~10 MB the first time. If that fails (weak signal), its worker
   // reports the error outside the promise, so a time limit and an error hook end the wait.
-  function ocr(canvas, only) {
+  function ocr(canvas, only, raw) {
     var want = only || (lang === "en" ? "eng" : "eng+" + OCR_LANG[lang]);
     var failNow = null;
     var guard = new Promise(function (_, bad) {
@@ -451,11 +567,38 @@
           errorHandler: function (e) { if (failNow) failNow(e); }
         });
       }).then(function (w) { ocrWorker = w; ocrWorkerLang = want; return w; });
-    }).then(function (w) { return w.recognize(canvas); }).then(function (r) { return (r.data && r.data.text) || ""; });
+    }).then(function (w) { return w.recognize(canvas); }).then(function (r) { return raw ? (r.data || {}) : (r.data && r.data.text) || ""; });
     return Promise.race([job, guard]).catch(function (e) {
       var w = ocrWorker; ocrWorker = null; ocrWorkerLang = "";   // start clean next time
       if (w) w.terminate().catch(function () {});
       throw e;
+    });
+  }
+
+  // How much real text a reading holds: letters in words of 3+ letters, weighted by the reader's confidence.
+  function textScore(d) {
+    var words = ((d && d.text) || "").match(/\p{L}{3,}/gu) || [];
+    var letters = words.reduce(function (n, w) { return n + (/[aeiouyăâîäöüéèàAEIOUYĂÂÎÄÖÜÉÈÀ]/.test(w) ? w.length : 0); }, 0);
+    return letters * Math.max(0, (d && d.confidence) || 0) / 100;
+  }
+  // Box fronts often carry the name turned or slanted (a logo across a lid). Read the photo straight
+  // first; if little real text comes back, try it turned, on a smaller copy to keep it quick,
+  // and keep the best reading.
+  function ocrTurned(c) {
+    var angles = [90, -90, 60, -60, 180], best = null;
+    return ocr(c, null, true).then(function (d) {
+      best = { d: d, s: textScore(d) };
+      var i = 0;
+      function next() {
+        if (best.s >= 12 || i >= angles.length) return best.d.text || "";
+        var a = angles[i++];
+        return ocr(turn(c, a, 1200), null, true).then(function (d2) {
+          var s2 = textScore(d2);
+          if (s2 > best.s) best = { d: d2, s: s2 };
+          return next();
+        });
+      }
+      return next();
     });
   }
 
@@ -472,7 +615,7 @@
     imageToCanvas(file, 1800).then(function (c) {
       return decodeBarcode(c).then(function (code) {
         if (code) { $("inText").value = code; return checkCode(code); }
-        return ocr(c).then(function (text) {
+        return ocrTurned(c).then(function (text) {
           var clean = text.replace(/[^\p{L}\p{N}\s\-]/gu, " ").replace(/\s+/g, " ").trim();
           if (clean.length < 3) return showResult('<div class="verdict grey"><p>' + esc(t("noText")) + "</p></div>");
           var digits = (clean.match(/\b\d{12,13}\b/) || [])[0];
