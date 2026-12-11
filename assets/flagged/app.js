@@ -1128,6 +1128,19 @@
       }
       return best;
     }
+    // a name cut at the photo edge ("ERGAMIA PEEL OIL", "THYLGLUCOSE DISTEARATE"): when exactly one EU
+    // name ends (or starts) with the 12+ letters that are left, that is the name
+    var allNames = null;
+    function complete(n) {
+      if (n.replace(/[^A-Z]/g, "").length < 12) return null;
+      allNames = allNames || Object.keys(inci.set);
+      var hit = null, count = 0;
+      for (var q = 0; q < allNames.length && count < 2; q++) {
+        var k = allNames[q];
+        if (k.length > n.length && (k.slice(-n.length) === n || k.indexOf(n) === 0)) { hit = k; count++; }
+      }
+      return count === 1 ? hit : null;
+    }
     function known(n) { return !!(inci.set[n] || idx[n] || inci.cmp[n.replace(/[^A-Z0-9]/g, "")]); }
     function canon(n) { return inci.set[n] || idx[n] ? n : inci.cmp[n.replace(/[^A-Z0-9]/g, "")] || n; }
     function add(n) { var k = n.replace(/[^A-Z0-9]/gi, "").toUpperCase(); if (!seen[k]) { seen[k] = 1; out.push(n); } }
@@ -1145,6 +1158,8 @@
       // names glued together where a comma was lost ("BUTANE ISOBUTANE", "SODIUM LAUROLY AOSE
       // COCAMIDOPROPYL BETAINE"): take the longest run of words that is a name (or one or two letters
       // from one), then go on after it; words that belong to no name are left out
+      var whole = complete(main);
+      if (whole) { add(whole); return; }
       var w = (main + " " + inBr.join(" ")).split(" ").filter(Boolean), got = 0;
       for (var p = 0; p < w.length;) {
         var hit = null, len;
