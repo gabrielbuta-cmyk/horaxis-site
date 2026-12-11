@@ -1117,7 +1117,9 @@
         var g = groups[gi] || [].concat.apply([], Object.keys(inci.by).filter(function (c) { return c !== n.charAt(0); }).map(function (c) { return inci.by[c]; }));
         for (var q = 0; q < g.length; q++) {
           var k = g[q];
-          if (Math.abs(k.length - n.length) > lim) continue;
+          // at most one letter more or less: a word cut at the photo edge ("ucose Distearate") must not
+          // become another, longer name ("SUCROSE DISTEARATE")
+          if (Math.abs(k.length - n.length) > 1) continue;
           // numbers are never guessed: "PEG/PPG-16/16" must not become "PEG/PPG-12/16"
           if (k.replace(/\D/g, "") !== n.replace(/\D/g, "")) continue;
           var dd = editDist(n, k, lim);
@@ -1253,7 +1255,13 @@
     var out = [], depth = 0, cur = "";
     for (var i = 0; i < s.length; i++) {
       var ch = s.charAt(i);
-      if (ch === "(" || ch === "[") depth++;
+      if (ch === "(" || ch === "[") {
+        // a bracket counts only when it closes soon, with no ";" inside: a misread ")" must not swallow
+        // the rest of the list into one name ("Parfum (Fragane propanolamine; Benzyl Alcohol; ...")
+        var close = s.slice(i + 1, i + 42).search(ch === "(" ? /\)/ : /\]/);
+        if (close >= 0 && !/;/.test(s.substr(i + 1, close))) depth++;
+        else { cur += ch; continue; }
+      }
       if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
       if (depth === 0 && /[,;•·]/.test(ch)) { if (cur.trim()) out.push(cur.trim()); cur = ""; continue; }
       cur += ch;
