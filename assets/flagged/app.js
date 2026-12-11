@@ -671,33 +671,33 @@
   // Much better than the old reader on real photos (coloured labels, curved tubes, logos).
   // The old reader (Tesseract) stays as the fallback if the new one cannot load.
   var PADDLE = { det: "ppocr6_tiny_det.onnx", rec: "ppocr6_tiny_rec.onnx", dic: "tiny_dic.txt" };
-  var paddles = {};
   // ingredient lists: the bigger "small" model (reads small print far better on real labels);
   // box fronts: the tiny one (big letters, faster)
   var SMALL = { det: "ppocr6_small_det.onnx", rec: "ppocr6_small_rec.onnx", dic: "small_dic.txt" };
-  function loadPaddle(want) {
-    var key = want || "tiny";
-    if (paddles[key]) return paddles[key];
-    // test switch for comparing readers on a phone: ?reader=small | tiny
-    var R = { small: SMALL, tiny: PADDLE };
+  // The reader runs in a worker; the worker is closed a few seconds after the last read of a photo,
+  // so the phone has its memory back before the camera opens again.
+  var ocrW = null, ocrSeq = 0, ocrWait = {}, ocrIdle = null;
+  function worker() {
+    if (ocrW) return ocrW;
+    ocrW = new Worker(BASE + "ocr-worker.js?v=1");
+    ocrW.onmessage = function (e) { var cb = ocrWait[e.data.id]; delete ocrWait[e.data.id]; if (cb) cb(e.data); };
+    ocrW.onerror = function () { Object.keys(ocrWait).forEach(function (k) { ocrWait[k]({ error: "worker" }); }); ocrWait = {}; closeWorker(); };
+    return ocrW;
+  }
+  function closeWorker() { if (ocrW) { ocrW.terminate(); ocrW = null; } }
+  function workerRead(canvas, want) {
+    clearTimeout(ocrIdle);
     var pick = (location.search.match(/[?&]reader=(\w+)/) || [])[1];
-    var m = window.__paddleModels || R[pick] || (key === "small" ? SMALL : PADDLE), P = BASE + "lib/paddle/";
-    var p0 = loadScript(BASE + "lib/ort/ort.wasm.min.js").then(function () {
-      var ort = window.ort;
-      ort.env.wasm.wasmPaths = BASE + "lib/ort/";
-      ort.env.wasm.numThreads = 1;
-      return Promise.all([import(P + "esearch-ocr.js"), fetch(P + m.dic).then(function (r) { if (!r.ok) throw new Error("dic"); return r.text(); })])
-        .then(function (x) {
-          return x[0].init({ ort: ort, det: { input: P + m.det }, rec: { input: P + m.rec, decodeDic: x[1], optimize: { space: true } } });
-        });
-    });
-    paddles[key] = p0;
-    p0.catch(function () { delete paddles[key]; });
-    return p0;
+    var models = window.__paddleModels || { small: SMALL, tiny: PADDLE }[pick] || (want === "small" ? SMALL : PADDLE);
+    var im = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), id = ++ocrSeq;
+    return new Promise(function (ok, bad) {
+      var timer = setTimeout(function () { delete ocrWait[id]; closeWorker(); bad(new Error("paddle timeout")); }, 120000);
+      ocrWait[id] = function (d) { clearTimeout(timer); if (d.error) bad(new Error(d.error)); else ok({ src: d.src }); };
+      worker().postMessage({ id: id, base: new URL(BASE, location.href).href, models: models, buf: im.data.buffer, w: im.width, h: im.height }, [im.data.buffer]);
+    }).then(function (r) { ocrIdle = setTimeout(closeWorker, 4000); return r; }, function (e) { ocrIdle = setTimeout(closeWorker, 4000); throw e; });
   }
   function paddleRead(canvas, want) {
-    var guard = new Promise(function (_, bad) { setTimeout(function () { bad(new Error("paddle timeout")); }, 120000); });
-    return Promise.race([loadPaddle(want).then(function (p) { return p.ocr(canvas); }), guard]).then(function (r) {
+    return workerRead(canvas, want).then(function (r) {
       // the model's dictionary also has Chinese/Japanese signs; labels in our four languages never need them
       (r.src || []).forEach(function (l) { if (l.text) l.text = l.text.replace(/[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]/g, "").replace(/\s{2,}/g, " "); });
       var lines = (r.src || []).filter(function (l) { return l.text && l.text.trim(); });
@@ -784,7 +784,7 @@
   }
   function onBoxPhoto(file) {
     busy("busyOcr");
-    imageToCanvas(file, 1800).then(function (c) {
+    imageToCanvas(file, 1600).then(function (c) {
       return decodeBarcode(c).then(function (code) {
         if (code) { $("inText").value = code; return checkCode(code); }
         return ocrTurned(c).then(function (text) {
@@ -1315,7 +1315,7 @@
   }
   function onIngrPhoto(file) {
     busy("busyIngr");
-    imageToCanvas(file, 2400).then(function (c) { return ocr(c, null, false, "small"); }).then(function (text) {
+    imageToCanvas(file, 1600).then(function (c) { return ocr(c, null, false, "small"); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
       if (splitIngredients(clean).length < 2) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
