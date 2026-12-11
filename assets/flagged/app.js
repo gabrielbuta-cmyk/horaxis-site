@@ -1147,6 +1147,7 @@
     // a separator lost after a bracket at a line end: "Parfum (Fragrance) Triethanolamine" is two names
     items = [].concat.apply([], items.map(function (x) { return x.split(/\)\s+(?=[A-Za-z])/).map(function (p, i, all) { return i < all.length - 1 ? p + ")" : p; }); }));
     items.forEach(function (x) {
+      if (/^\s*[\(\[][^\)\]]*[\)\]]?\s*$/.test(x)) { dropped++; return; }
       if (/CI\s?\d{5}/i.test(x)) { add(x); return; }
       var main = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " ")), inBr = (x.match(/[\(\[]([^\)\]]*)[\)\]]/g) || []).map(function (b) { return normName(b.replace(/[\(\)\[\]]/g, " ")); });
       // the name itself, or a short name with a known name in brackets ("FRAGRANCE (PARFUM)")
@@ -1731,8 +1732,12 @@
         if (ok) { bestOv = ov; break; }
       }
       for (var q = bestOv; q < L.length; q++) {
-        if (!lk[q] || ks.some(function (k) { return same(k, lk[q]); })) continue;
-        out.push(L[q]); ks.push(lk[q]);
+        if (!lk[q]) continue;
+        var at = -1;
+        for (var z = 0; z < ks.length; z++) if (same(ks[z], lk[q])) { at = z; break; }
+        if (at < 0) { out.push(L[q]); ks.push(lk[q]); continue; }
+        // a misreading ("Vnilin") read first must not hide the clean reading ("Vanillin") of another photo
+        if (inci && !inci.cmp[ks[at]] && inci.cmp[lk[q]]) { out[at] = L[q]; ks[at] = lk[q]; }
       }
     });
     return out;
@@ -1763,8 +1768,10 @@
       step("stepFlat");
       return readIngrPhoto(f, true, step).then(function (tx) { texts.push(tx); return next(); }, function () { return next(); });
     }
-    next().then(function () {
-      var merged = photoItems([].concat.apply([], texts));
+    next().then(loadInci).then(function () {
+      var all = [].concat.apply([], texts);
+      var base = photoItems(all);
+      var merged = base.concat(wrapJoins(all, base));
       if (merged.length < 2) {
         var all = texts.map(function (p) { return p[0]; }).join("\n").trim();
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (all ? readForm(all) : ""));
@@ -1817,7 +1824,56 @@
       }).then(function (tx) { texts.push(tx || ""); if (location.hostname === "localhost") (window.__allTexts = window.__allTexts || []).push(texts); return texts; });
     });
   }
-  if (location.hostname === "localhost") window.__dbg = function () { return { ingrSection: ingrSection, splitIngredients: splitIngredients, mergeLists: mergeLists, cleanItems: cleanItems, loadInci: loadInci, loadIngr: typeof loadIngr === "function" ? loadIngr : null }; };
+  if (location.hostname === "localhost") window.__dbg = function () { return { ingrSection: ingrSection, splitIngredients: splitIngredients, mergeLists: mergeLists, wrapJoins: wrapJoins, photoItems: photoItems, cleanItems: cleanItems, loadInci: loadInci, loadIngr: typeof loadIngr === "function" ? loadIngr : null }; };
+  // A name that wraps onto the next line ("…; Cetyl" | "Ricinoleate; …", "Tetramethyl" |
+  // "Acetyloctahydronaphthalenes;"): the end of one line plus the start of the next is tried as one
+  // name, within each reading of each photo; only real EU names are kept
+  function wrapJoins(texts, found) {
+    var got = [];
+    if (!inci) return got;
+    function known(n) { return inci.set[n] ? n : inci.cmp[n.replace(/[^A-Z0-9]/g, "")]; }
+    // words that already end a name that was read whole ("ALCOHOL" of "CETYL ALCOHOL") do not start a
+    // wrapped name
+    var lastWords = {};
+    (found || []).forEach(function (n) { if (!known(normName(n)) || normName(n).indexOf(" ") < 0) return; var w = normName(n).split(" "); lastWords[w[w.length - 1]] = 1; lastWords[normName(n)] = 1; });
+    var lines = texts.map(function (tx) { return (tx || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean); });
+    function endsOf(l) {
+      if (/[;,.]$/.test(l)) return [];
+      var ew = l.split(/[;,]/).pop().trim().split(/\s+/).filter(Boolean), r = [];
+      for (var k = 1; k <= Math.min(3, ew.length); k++) r.push(ew.slice(-k).join(" "));
+      return r.filter(function (e) { return /[A-Za-z]{3}/.test(e); });
+    }
+    function startOf(l) { var st = l.split(/[;,.]/)[0].trim(); return st && /[;,.]/.test(l) && /[A-Za-z]{4}/.test(st) ? st : ""; }
+    var usedEnd = {}, usedStart = {};
+    // 1. the next line in the same reading: the surest case
+    lines.forEach(function (ls) {
+      for (var i = 0; i + 1 < ls.length; i++) {
+        var st = startOf(ls[i + 1]); if (!st) continue;
+        endsOf(ls[i]).some(function (e) {
+          var hit = known(normName(e + " " + st));
+          if (!hit) return false;
+          usedEnd[normName(e)] = 1; usedStart[normName(st)] = 1;
+          if (got.indexOf(hit) < 0) got.push(hit);
+          return true;
+        });
+      }
+    });
+    // 2. the end of a line in one photo with the start of a line in another photo; a start that is a
+    // name by itself, or the last word of a name already read, is not the rest of a wrapped name;
+    // every end and every start is used once
+    var E = [], S = [];
+    lines.forEach(function (ls) { ls.forEach(function (l) { endsOf(l).forEach(function (e) { if (E.indexOf(e) < 0) E.push(e); }); var st = startOf(l); if (st && S.indexOf(st) < 0) S.push(st); }); });
+    S = S.filter(function (st) { var n = normName(st); return !usedStart[n] && !known(n) && !lastWords[n]; });
+    E.forEach(function (e) {
+      if (usedEnd[normName(e)] || usedEnd[normName(e).split(" ").pop()]) return;
+      for (var q = 0; q < S.length; q++) {
+        var n = normName(S[q]); if (usedStart[n]) continue;
+        var hit = known(normName(e + " " + S[q]));
+        if (hit) { usedStart[n] = 1; usedEnd[normName(e)] = 1; if (got.indexOf(hit) < 0) got.push(hit); return; }
+      }
+    });
+    return got;
+  }
   function photoItems(texts) {
     return mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " "))); }));
   }
