@@ -17,7 +17,8 @@
   <link rel="canonical" href="https://horaxis.com/flagged"/>
   <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml"/>
   <meta name="theme-color" content="#0F172A"/>
-  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=5"/>
+  <link rel="preload" href="/assets/flagged/lib/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=8"/>
 </head>
 <body>
 <header class="top">
@@ -29,29 +30,60 @@
 
 <main id="app">
   <section id="start" class="view">
-    <h1 data-t="h1">Was it flagged?</h1>
-    <p class="lead" data-t="lead">Check a toy, charger, cosmetic or any other product against <b id="nAlerts">47,904</b> official EU alerts for dangerous products since 2005.</p>
-
-    <div class="actions">
-      <label class="btn primary">
-        <input type="file" accept="image/*" capture="environment" id="inBarcode" hidden/>
-        <span class="ico" aria-hidden="true">▥</span><span data-t="btnBarcode">Photo of the barcode</span>
-      </label>
-      <label class="btn">
-        <input type="file" accept="image/*" capture="environment" id="inBox" hidden/>
-        <span class="ico" aria-hidden="true">◫</span><span data-t="btnBox">Photo of the box (brand and name)</span>
-      </label>
-      <label class="btn">
-        <input type="file" accept="image/*" capture="environment" id="inIngr" hidden/>
-        <span class="ico" aria-hidden="true">☰</span><span data-t="btnIngr">Photo of the ingredient list</span>
-      </label>
-      <form id="typeForm" class="typebox" autocomplete="off">
-        <input id="inText" type="search" inputmode="search" data-tp="phType" placeholder="Barcode, name or ingredients"/>
-        <button class="btn small" type="submit" data-t="btnSearch">Check</button>
-      </form>
+    <div class="hero">
+      <p class="pill"><span class="dot" aria-hidden="true"></span><span data-t="live">Official EU data · updated every week</span></p>
+      <h1 data-t="h1">Was it flagged?</h1>
+      <p class="lead" data-t="lead">Check a toy, charger, cosmetic or any other product against <b id="nAlerts">48,004</b> official EU alerts for dangerous products since 2005.</p>
     </div>
 
-    <p class="privacy" data-t="privacy">Your photo stays on your phone: the page reads it on the device and uploads nothing.</p>
+    <div class="panel">
+      <form id="typeForm" class="typebox" autocomplete="off" role="search">
+        <svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="inText" type="search" inputmode="search" data-tp="phType" placeholder="Barcode, name or ingredients"/>
+        <button class="btn go" type="submit" data-t="btnSearch">Check</button>
+      </form>
+
+      <p class="or"><span data-t="orScan">or use your camera</span></p>
+
+      <div class="tiles">
+        <label class="tile">
+          <input type="file" accept="image/*" capture="environment" id="inBarcode" hidden/>
+          <span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></span>
+          <span class="tt" data-t="tBar">Barcode</span>
+          <span class="tp" data-t="tBarP">Fastest. Point at the bars under the product.</span>
+        </label>
+        <label class="tile">
+          <input type="file" accept="image/*" capture="environment" id="inBox" hidden/>
+          <span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+          <span class="tt" data-t="tBox">Box front</span>
+          <span class="tp" data-t="tBoxP">No barcode? Brand and product name.</span>
+        </label>
+        <label class="tile">
+          <input type="file" accept="image/*" capture="environment" id="inIngr" hidden/>
+          <span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 15h9"/></svg></span>
+          <span class="tt" data-t="tIngr">Ingredient list</span>
+          <span class="tp" data-t="tIngrP">Cosmetics or food. Banned substances and additives.</span>
+        </label>
+      </div>
+
+      <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="privacy">Your photo stays on your phone: the page reads it on the device and uploads nothing.</span></p>
+    </div>
+
+    <ul class="stats">
+      <li><b id="nAlerts2">48,004</b><span data-t="sAlerts">EU dangerous-product alerts</span></li>
+      <li><b>1,700+</b><span data-t="sBanned">substances banned in cosmetics</span></li>
+      <li><b>320+</b><span data-t="sFood">food additives with EU rules</span></li>
+      <li><b>0</b><span data-t="sUpload">photos uploaded</span></li>
+    </ul>
+
+    <section class="how">
+      <h2 data-t="howH">How it works</h2>
+      <ol>
+        <li><span class="n">1</span><b data-t="how1H">Scan or type</b><p data-t="how1P">Barcode, product name, or the ingredient list from the label.</p></li>
+        <li><span class="n">2</span><b data-t="how2H">We check the official EU lists</b><p data-t="how2P">Safety Gate alerts since 2005, the EU cosmetics ingredient rules and the EU food additive rules.</p></li>
+        <li><span class="n">3</span><b data-t="how3H">See the verdict and the source</b><p data-t="how3P">Red, amber or clear, with the legal text and a link to the official EU page.</p></li>
+      </ol>
+    </section>
 
     <div class="why">
       <h2 data-t="whyH">Why check?</h2>
@@ -60,7 +92,7 @@
   </section>
 
   <section id="busy" class="view" hidden>
-    <div class="spinner" aria-hidden="true"></div>
+    <div class="scan" aria-hidden="true"><span></span></div>
     <p id="busyText" data-t="busy">Reading the photo…</p>
   </section>
 
@@ -76,10 +108,10 @@
   <p class="src" data-t="foodSrc">Food additive rules: EU food additives database, Regulation (EC) 1333/2008 (European Commission, CC BY 4.0), reshaped by Horaxis.</p>
   <p class="src" data-t="ingrSrc">Ingredient rules: CosIng, the EU cosmetics ingredient database, Annexes II-VI of Regulation (EC) 1223/2009 (European Commission, CC BY 4.0), reshaped by Horaxis.</p>
   <p class="src">Product names for barcodes that are in no alert come live from <a href="https://openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, Open Beauty Facts and Open Products Facts (Open Database License); only the barcode number is sent to them.</p>
-  <p class="src"><span data-t="libs">Software used:</span> <a href="/assets/flagged/lib/LICENSES.txt" target="_blank" rel="noopener">ZXing, Tesseract.js (Apache-2.0)</a></p>
+  <p class="src"><span data-t="libs">Software used:</span> <a href="/assets/flagged/lib/LICENSES.txt" target="_blank" rel="noopener">ZXing, Tesseract.js (Apache-2.0)</a>, <a href="/assets/flagged/lib/fonts/Inter-LICENSE.txt" target="_blank" rel="noopener">Inter (SIL OFL 1.1)</a></p>
   <p class="by"><a href="/" target="_blank" rel="noopener" data-t="by">Built by Horaxis - we track where things come from and what can go wrong on the way.</a></p>
 </footer>
 
-<script src="/assets/flagged/app.js?v=15" defer></script>
+<script src="/assets/flagged/app.js?v=16" defer></script>
 </body>
 </html>

@@ -194,12 +194,13 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-t]").forEach(function (el) {
       var k = el.getAttribute("data-t");
-      if (k === "lead") el.innerHTML = t("lead", { n: fmt(meta ? meta.alerts : 47904) });
+      if (k === "lead") el.innerHTML = t("lead", { n: fmt(meta ? meta.alerts : 48004) });
       else el.textContent = t(k);
     });
     document.querySelectorAll("[data-tp]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-tp")); });
     document.querySelectorAll(".langs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
     if (meta) $("dataDate").textContent = t("dataDate", { d: meta.newest });
+    if (meta && $("nAlerts2")) $("nAlerts2").textContent = fmt(meta.alerts);
   }
 
   function show(view) {
@@ -342,13 +343,16 @@
       var full = (f.brand && f.name.toLowerCase().indexOf(f.brand.toLowerCase()) < 0 ? f.brand + " " : "") + f.name;
       box.innerHTML = '<h3>' + esc(t("idH")) + '</h3><p class="idname">' + esc(full) + '</p><p class="note">' +
         esc(t("idSrc", { s: f.src })) + ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.src) + '</a></p>' +
-        '<button class="btn small" id="idCheck">' + esc(t("idBtn")) + '</button>';
+        '<button class="btn go small" id="idCheck">' + esc(t("idBtn")) + '</button>';
       box.hidden = false;
       document.getElementById("idCheck").addEventListener("click", function () { checkName(full); });
       if (f.food) {
         // the alerts are non-food only: "not on the list" would read like a safety answer
         var v = document.querySelector("#resultBody .verdict.grey");
-        if (v) v.innerHTML = "<h2>" + esc(t("foodH")) + "</h2><p>" + esc(t("foodP")) + "</p>";
+        if (v) {
+          v.innerHTML = "<h2>" + esc(t("foodH")) + "</h2><p>" + esc(t("foodP")) + '</p><button class="btn go small" type="button" id="foodIngr">' + esc(t("foodBtn")) + "</button>";
+          $("foodIngr").addEventListener("click", function () { $("inIngr").click(); });
+        }
         var b = document.getElementById("idCheck"); if (b) b.remove();
         document.querySelectorAll("#resultBody > .note, #resultBody > h3, #resultBody > .tips, #resultBody > .share").forEach(function (x) { x.remove(); });
       }
@@ -913,7 +917,7 @@
 
   function againForm(text) {
     return '<form class="again" id="ingrAgain"><label for="ingrText">' + esc(t("editIngr")) + '</label><textarea id="ingrText" rows="5">' + esc(text) + "</textarea>" +
-      '<button class="btn small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
+      '<button class="btn go small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
   }
   function runIngredients(text, mode) {
     mode = mode || detectKind(text);
@@ -935,6 +939,107 @@
       return runIngredients(clean);
     }).catch(fail);
   }
+
+  // --- page texts of the 2026-12 design ---
+  var UI = {
+ "en": {
+  "foodH": "This is a food product",
+  "foodBtn": "Photograph the ingredient list",
+  "live": "Official EU data · updated every week",
+  "orScan": "or use your camera",
+  "tBar": "Barcode",
+  "tBarP": "Fastest. Point at the bars under the product.",
+  "tBox": "Box front",
+  "tBoxP": "No barcode? Brand and product name.",
+  "tIngr": "Ingredient list",
+  "tIngrP": "Cosmetics or food. Banned substances and additives.",
+  "sAlerts": "EU dangerous-product alerts",
+  "sBanned": "substances banned in cosmetics",
+  "sFood": "food additives with EU rules",
+  "sUpload": "photos uploaded",
+  "howH": "How it works",
+  "how1H": "Scan or type",
+  "how1P": "Barcode, product name, or the ingredient list from the label.",
+  "how2H": "We check the official EU lists",
+  "how2P": "Safety Gate alerts since 2005, the EU cosmetics ingredient rules and the EU food additive rules.",
+  "how3H": "See the verdict and the source",
+  "how3P": "Red, amber or clear, with the legal text and a link to the official EU page.",
+  "foodP": "The EU dangerous-product alerts cover non-food products only, so this barcode cannot be checked against them. To check the additives in this food, photograph its ingredient list."
+ },
+ "ro": {
+  "foodH": "Acesta este un aliment",
+  "foodBtn": "Fotografiază lista de ingrediente",
+  "live": "Date oficiale UE · actualizate în fiecare săptămână",
+  "orScan": "sau folosește camera",
+  "tBar": "Cod de bare",
+  "tBarP": "Cel mai rapid. Fotografiază barele de pe produs.",
+  "tBox": "Fața cutiei",
+  "tBoxP": "Fără cod de bare? Marca și numele produsului.",
+  "tIngr": "Lista de ingrediente",
+  "tIngrP": "Cosmetice sau alimente. Substanțe interzise și aditivi.",
+  "sAlerts": "alerte UE pentru produse periculoase",
+  "sBanned": "substanțe interzise în cosmetice",
+  "sFood": "aditivi alimentari cu reguli UE",
+  "sUpload": "poze încărcate",
+  "howH": "Cum funcționează",
+  "how1H": "Fotografiază sau scrie",
+  "how1P": "Codul de bare, numele produsului sau lista de ingrediente de pe etichetă.",
+  "how2H": "Verificăm listele oficiale ale UE",
+  "how2P": "Alertele Safety Gate din 2005, regulile UE pentru ingredientele cosmetice și pentru aditivii alimentari.",
+  "how3H": "Vezi verdictul și sursa",
+  "how3P": "Roșu, galben sau curat, cu textul legal și link către pagina oficială a UE.",
+  "foodP": "Alertele UE pentru produse periculoase acoperă doar produse nealimentare, deci acest cod de bare nu poate fi verificat în ele. Ca să verifici aditivii acestui aliment, fotografiază lista de ingrediente."
+ },
+ "de": {
+  "foodH": "Das ist ein Lebensmittel",
+  "foodBtn": "Zutatenliste fotografieren",
+  "live": "Offizielle EU-Daten · jede Woche aktualisiert",
+  "orScan": "oder nutze die Kamera",
+  "tBar": "Barcode",
+  "tBarP": "Am schnellsten. Fotografiere die Striche auf dem Produkt.",
+  "tBox": "Vorderseite",
+  "tBoxP": "Kein Barcode? Marke und Produktname.",
+  "tIngr": "Zutatenliste",
+  "tIngrP": "Kosmetik oder Lebensmittel. Verbotene Stoffe und Zusatzstoffe.",
+  "sAlerts": "EU-Warnmeldungen zu gefährlichen Produkten",
+  "sBanned": "in Kosmetik verbotene Stoffe",
+  "sFood": "Lebensmittelzusatzstoffe mit EU-Regeln",
+  "sUpload": "hochgeladene Fotos",
+  "howH": "So funktioniert es",
+  "how1H": "Fotografieren oder eingeben",
+  "how1P": "Barcode, Produktname oder die Zutatenliste vom Etikett.",
+  "how2H": "Wir prüfen die offiziellen EU-Listen",
+  "how2P": "Safety-Gate-Meldungen seit 2005, die EU-Regeln für kosmetische Inhaltsstoffe und für Lebensmittelzusatzstoffe.",
+  "how3H": "Ergebnis und Quelle sehen",
+  "how3P": "Rot, gelb oder unauffällig, mit dem Rechtstext und einem Link zur offiziellen EU-Seite.",
+  "foodP": "Die EU-Warnmeldungen zu gefährlichen Produkten betreffen nur Non-Food-Produkte, daher kann dieser Barcode dort nicht geprüft werden. Um die Zusatzstoffe dieses Lebensmittels zu prüfen, fotografiere die Zutatenliste."
+ },
+ "fr": {
+  "foodH": "C'est un produit alimentaire",
+  "foodBtn": "Photographier la liste d'ingrédients",
+  "live": "Données officielles de l'UE · mises à jour chaque semaine",
+  "orScan": "ou utilisez l'appareil photo",
+  "tBar": "Code-barres",
+  "tBarP": "Le plus rapide. Photographiez les barres du produit.",
+  "tBox": "Face de la boîte",
+  "tBoxP": "Pas de code-barres ? La marque et le nom.",
+  "tIngr": "Liste d'ingrédients",
+  "tIngrP": "Cosmétiques ou aliments. Substances interdites et additifs.",
+  "sAlerts": "alertes de l'UE sur des produits dangereux",
+  "sBanned": "substances interdites dans les cosmétiques",
+  "sFood": "additifs alimentaires réglementés par l'UE",
+  "sUpload": "photo envoyée",
+  "howH": "Comment ça marche",
+  "how1H": "Photographiez ou tapez",
+  "how1P": "Le code-barres, le nom du produit ou la liste d'ingrédients de l'étiquette.",
+  "how2H": "Nous vérifions les listes officielles de l'UE",
+  "how2P": "Les alertes Safety Gate depuis 2005, les règles de l'UE sur les ingrédients cosmétiques et sur les additifs alimentaires.",
+  "how3H": "Voyez le verdict et la source",
+  "how3P": "Rouge, orange ou rien à signaler, avec le texte légal et un lien vers la page officielle de l'UE.",
+  "foodP": "Les alertes de l'UE sur les produits dangereux ne couvrent que les produits non alimentaires : ce code-barres ne peut donc pas y être vérifié. Pour vérifier les additifs de cet aliment, photographiez sa liste d'ingrédients."
+ }
+};
+  LANGS.forEach(function (l) { for (var k in UI[l]) T[l][k] = UI[l][k]; });
 
   // --- wiring ---------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", function () {
