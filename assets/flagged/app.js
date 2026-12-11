@@ -1167,7 +1167,7 @@
           var c = w.slice(p, p + len).join(" ");
           if (known(c)) hit = canon(c);
         }
-        if (!hit) { for (len = Math.min(4, w.length - p); len >= 1 && !hit; len--) hit = fuzzy(w.slice(p, p + len).join(" ")); if (hit) fz[hit] = 1; }
+        if (!hit) { for (len = Math.min(4, w.length - p); len >= 1 && !hit; len--) { var raw = w.slice(p, p + len).join(" "); hit = fuzzy(raw); } if (hit) fz[normName(hit)] = raw; }
         if (hit) { add(hit); got++; p += len + 1; } else p++;
       }
       if (!got) dropped++;
@@ -1181,6 +1181,9 @@
     var full = out.map(function (n) { return normName(n); });
     out = out.filter(function (n, i) {
       var k = full[i];
+      // a guess from a misread word that is closer to a name already read correctly ("CARVONE" from a
+      // misread "Carbomer" while "Carbomer" is on the list): the word was that name, not a new one
+      if (fz[k] && full.some(function (o, j) { return j !== i && !fz[o] && editDist(fz[k], o, 2) <= 2; })) { dropped++; return false; }
       if (k.indexOf(" ") >= 0) return true;
       var rest = full.some(function (o, j) { return j !== i && o.indexOf(" ") > 0 && (o.slice(-k.length - 1) === " " + k || o.indexOf(k + " ") === 0 ||
         // a guessed correction of a word that is really the start or end of a longer name already on the list
