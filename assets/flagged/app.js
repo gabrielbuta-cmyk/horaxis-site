@@ -1963,7 +1963,12 @@
     $("pickVid").addEventListener("click", function () { closePick(); openVid(); });
     $("pickMulti").addEventListener("click", function () { closePick(); openMulti(); });
     $("mCam").addEventListener("click", function () { $("inIngr").click(); });
-    $("mGal").addEventListener("click", function () { $("inIngrG").click(); });
+    // in "several photos" the gallery lets you pick all photos at once
+    $("mGal").addEventListener("click", function () { $("inMultiG").click(); });
+    $("inMultiG").addEventListener("change", function (e) {
+      var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = "";
+      fs.forEach(function (f) { if (multi) addMulti(f); });
+    });
     $("mGo").addEventListener("click", runMulti);
     $("mX").addEventListener("click", closeMulti);
     $("vidGo").addEventListener("click", function () { if (!vidOn) startVid(); else finishVid(); });
