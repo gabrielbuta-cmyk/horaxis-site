@@ -474,7 +474,7 @@
         var rare = {};
         all.forEach(function (w) {
           var ids = names[w] || [];
-          if (w.length >= 8 && ids.length && ids.length <= 25 && oneBrand(ids)) ids.forEach(function (i) { rare[i] = (rare[i] || 0) + 1; });
+          if (!hit.used[w] && w.length >= 8 && ids.length && ids.length <= 25 && oneBrand(ids)) ids.forEach(function (i) { rare[i] = (rare[i] || 0) + 1; });
         });
         var rids = Object.keys(rare).map(Number);
         if (!rids.length) return null;
