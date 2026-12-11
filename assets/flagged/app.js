@@ -1042,33 +1042,46 @@
   // Photo text: keep only real ingredient names. A name a letter or two off a glossary name is corrected
   // to it ("CTRAL" -> CITRAL); text that is no ingredient name at all (directions, slogans) is left out.
   function cleanItems(items, idx) {
-    var dropped = 0;
-    var out = items.map(function (x) {
-      if (/CI\s?\d{5}/i.test(x)) return x;
-      var names = namesFor(x).concat([normName(x)]);
-      if (names.some(function (n) { return inci.set[n] || idx[n]; })) return x;
-      var main = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " "));
-      if (main.length >= 4) {
-        var lim = main.length >= 14 ? 2 : 1, best = null, bd = lim + 1;
-        // a misread first letter too: look in the same-letter group, then in all groups
-        var groups = [inci.by[main.charAt(0)] || []];
-        for (var gi = 0; gi < groups.length && !best; gi++) {
-          var g = groups[gi];
-          for (var q = 0; q < g.length; q++) {
-            var k = g[q];
-            if (Math.abs(k.length - main.length) > lim) continue;
-            var dd = editDist(main, k, lim);
-            if (dd < bd) { bd = dd; best = k; if (dd === 1 && lim === 1) break; }
-          }
-          if (!best && gi === 0 && main.length >= 6) groups.push([].concat.apply([], Object.keys(inci.by).filter(function (c) { return c !== main.charAt(0); }).map(function (c) { return inci.by[c]; })));
+    var dropped = 0, out = [], seen = {};
+    function fuzzy(n) {
+      if (n.length < 5) return null;
+      var lim = n.length >= 14 ? 2 : 1, best = null, bd = lim + 1, groups = [inci.by[n.charAt(0)] || []];
+      if (n.length >= 6) groups.push(null);   // a misread first letter: then all other letters
+      for (var gi = 0; gi < groups.length && !best; gi++) {
+        var g = groups[gi] || [].concat.apply([], Object.keys(inci.by).filter(function (c) { return c !== n.charAt(0); }).map(function (c) { return inci.by[c]; }));
+        for (var q = 0; q < g.length; q++) {
+          var k = g[q];
+          if (Math.abs(k.length - n.length) > lim) continue;
+          var dd = editDist(n, k, lim);
+          if (dd < bd) { bd = dd; best = k; if (dd <= 1) break; }
         }
-        if (best) return best;
       }
-      dropped++;
-      return null;
-    }).filter(Boolean);
+      return best;
+    }
+    function known(n) { return !!(inci.set[n] || idx[n]); }
+    function add(n) { if (!seen[n]) { seen[n] = 1; out.push(n); } }
+    items.forEach(function (x) {
+      if (/CI\s?\d{5}/i.test(x)) { add(x); return; }
+      var names = namesFor(x).concat([normName(x)]);
+      if (names.some(known)) { seen[normName(x)] = 1; out.push(x); return; }
+      // names glued together where a comma was lost ("BUTANE ISOBUTANE", "SODIUM LAUROLY AOSE
+      // COCAMIDOPROPYL BETAINE"): take the longest run of words that is a name (or one or two letters
+      // from one), then go on after it; words that belong to no name are left out
+      var w = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " ")).split(" ").filter(Boolean), got = 0;
+      for (var p = 0; p < w.length;) {
+        var hit = null, len;
+        for (len = Math.min(6, w.length - p); len >= 1 && !hit; len--) {
+          var c = w.slice(p, p + len).join(" ");
+          if (known(c)) hit = c;
+        }
+        if (!hit) for (len = Math.min(4, w.length - p); len >= 1 && !hit; len--) hit = fuzzy(w.slice(p, p + len).join(" "));
+        if (hit) { add(hit); got++; p += len + 1; } else p++;
+      }
+      if (!got) dropped++;
+    });
     return { items: out, dropped: dropped };
   }
+
 
   // Is the typed text an ingredient list, or a product name (which may also contain commas)?
   // Yes when it has E-numbers or an "Ingredients:" heading, or when at least 2 of its parts,
