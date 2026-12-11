@@ -31,6 +31,7 @@
       dataDate: "Data up to {d}.",
       redH: "Flagged in the EU", redP: "This barcode appears in {n} official EU alert(s) for a dangerous product.",
       greyH: "Not on the EU list", greyP: "Barcode {c} is not in any of the {n} EU alerts since 2005.",
+      greyShort: "Not on the list does not mean safe: it only holds products an authority tested.", moreH: "More: what this means, before you buy",
       greyWarn: "This does not mean it is safe: the list only holds products that an authority tested and found dangerous. Many dangerous products have no barcode in their alert - try a photo of the box or type the brand and name.",
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
@@ -76,6 +77,7 @@
       dataDate: "Date până la {d}.",
       redH: "Semnalat în UE", redP: "Acest cod de bare apare în {n} alertă(e) oficială(e) a UE pentru un produs periculos.",
       greyH: "Nu e pe lista UE", greyP: "Codul {c} nu apare în niciuna dintre cele {n} alerte UE din 2005.",
+      greyShort: "Faptul că nu e pe listă nu înseamnă că e sigur: lista are doar produse testate de o autoritate.", moreH: "Mai mult: ce înseamnă, înainte să cumperi",
       greyWarn: "Asta nu înseamnă că e sigur: lista conține doar produse testate de o autoritate și găsite periculoase. Multe produse periculoase nu au cod de bare în alertă - încearcă o poză a cutiei sau scrie marca și numele.",
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
@@ -121,6 +123,7 @@
       dataDate: "Daten bis {d}.",
       redH: "In der EU gemeldet", redP: "Dieser Barcode steht in {n} offiziellen EU-Warnmeldung(en) zu einem gefährlichen Produkt.",
       greyH: "Nicht auf der EU-Liste", greyP: "Barcode {c} steht in keiner der {n} EU-Meldungen seit 2005.",
+      greyShort: "Nicht auf der Liste heißt nicht sicher: Sie enthält nur von Behörden geprüfte Produkte.", moreH: "Mehr: was das heißt, vor dem Kauf",
       greyWarn: "Das heißt nicht, dass es sicher ist: Die Liste enthält nur Produkte, die eine Behörde geprüft und als gefährlich eingestuft hat. Viele gefährliche Produkte haben keinen Barcode in ihrer Meldung - versuche ein Foto der Verpackung oder gib Marke und Namen ein.",
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
@@ -166,6 +169,7 @@
       dataDate: "Données jusqu'au {d}.",
       redH: "Signalé dans l'UE", redP: "Ce code-barres figure dans {n} alerte(s) officielle(s) de l'UE sur un produit dangereux.",
       greyH: "Absent de la liste de l'UE", greyP: "Le code {c} ne figure dans aucune des {n} alertes de l'UE depuis 2005.",
+      greyShort: "Absent de la liste ne veut pas dire sûr : elle ne contient que des produits testés par une autorité.", moreH: "Plus : ce que cela veut dire, avant d’acheter",
       greyWarn: "Cela ne veut pas dire qu'il est sûr : la liste ne contient que les produits testés par une autorité et jugés dangereux. Beaucoup de produits dangereux n'ont pas de code-barres dans leur alerte - essayez une photo de la boîte ou tapez la marque et le nom.",
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
@@ -385,7 +389,7 @@
           $("foodIngr").addEventListener("click", function () { $("inIngr").click(); });
         }
         var b = document.getElementById("idCheck"); if (b) b.remove();
-        document.querySelectorAll("#resultBody > .note, #resultBody > h3, #resultBody > .tips, #resultBody > .share").forEach(function (x) { x.remove(); });
+        document.querySelectorAll("#resultBody > .note, #resultBody > h3, #resultBody > .tips, #resultBody > .share, #resultBody > .more, #resultBody .acts .share").forEach(function (x) { x.remove(); });
       }
     });
   }
@@ -519,8 +523,10 @@
       // the brand was flagged, but for other products
       return alerts(ownIds.slice(-10).reverse()).then(function (list) {
         var name = (list[0] && (list[0].brand || [])[0]) || hit.keys[0];
-        showResult(candHtml(q, []) + '<details class="brandother"><summary>' + esc(t("brandOther", { b: name, n: ownIds.length })) +
-          '</summary><div class="cands">' + list.map(card).join("") + "</div></details>");
+        var bo = '<details class="brandother"><summary>' + esc(t("brandOther", { b: name, n: ownIds.length })) +
+          '</summary><div class="cands">' + list.map(card).join("") + "</div></details>";
+        var base = candHtml(q, []), cut = base.indexOf('<div class="acts">');
+        showResult(cut >= 0 ? base.slice(0, cut) + bo + base.slice(cut) : base + bo);
       });
     });
   }
@@ -853,16 +859,21 @@
     return '<div class="web"><a class="btn go small" href="https://www.google.com/search?q=' + encodeURIComponent(code) +
       '" target="_blank" rel="noopener noreferrer">' + esc(t("webH")) + '</a><p class="webp">' + esc(t("webP")) + "</p></div>";
   }
-  function tipsHtml() {
-    return "<h3>" + esc(t("tipsH")) + '</h3><ul class="tips">' + t("tips").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
-      '<button class="btn small share" data-share="">' + esc(t("share")) + "</button>";
+  // "Not on the list": one calm card, two small buttons, the rest folded away
+  function tipsHtml(code) {
+    var acts = '<div class="acts">' + (code ? '<a class="btn ghost small" href="https://www.google.com/search?q=' + encodeURIComponent(code) +
+      '" target="_blank" rel="noopener noreferrer" title="' + esc(t("webP")) + '">' + esc(t("webH")) + "</a>" : "") +
+      '<button class="btn ghost small share" data-share="">' + esc(t("share")) + "</button></div>";
+    return acts + '<details class="more"><summary>' + esc(t("moreH")) + "</summary><p>" + esc(t("greyWarn")) + "</p><h4>" + esc(t("tipsH")) +
+      '</h4><ul class="tips">' + t("tips").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+      (code ? '<p class="small">' + esc(t("webP")) + "</p>" : "") + "</details>";
   }
   function greyHtml(c) {
-    return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("greyP", { c: c, n: fmt(meta.alerts) })) + '</p></div><div class="idbox" id="idBox" hidden></div>' + webHtml(c) + '<p class="note">' + esc(t("greyWarn")) + "</p>" + tipsHtml();
+    return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("greyP", { c: c, n: fmt(meta.alerts) })) + '</p><p class="vsub">' + esc(t("greyShort")) + '</p></div><div class="idbox" id="idBox" hidden></div>' + tipsHtml(c);
   }
   function candHtml(q, list) {
     var short = q.length > 60 ? q.slice(0, 60) + "…" : q;
-    if (!list.length) return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("candNone", { q: short })) + '</p></div><p class="note">' + esc(t("greyWarn")) + "</p>" + tipsHtml();
+    if (!list.length) return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("candNone", { q: short })) + '</p><p class="vsub">' + esc(t("greyShort")) + "</p></div>" + tipsHtml();
     return '<div class="verdict amber"><h2>' + esc(t("candH")) + "</h2><p>" + esc(t("candP", { q: short })) + '</p></div><div class="cands">' + list.map(card).join("") + "</div>";
   }
 
@@ -1460,7 +1471,7 @@
     function next() {
       if (i2 >= good.length) return Promise.resolve();
       $("busyText") && ($("busyText").textContent = t("vidRead", { i: i2 + 1, n: good.length }));
-      return ocr(good[i2++].c, null, false, "small").then(function (tx) { texts.push(tx || ""); return next(); });
+      return readFrame(good[i2++].c).then(function (tx) { texts.push(tx || ""); return next(); }, function () { return next(); });
     }
     next().then(function () {
       var merged = mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " "))); }));
@@ -1472,6 +1483,22 @@
       }
       return runIngredients(merged.join(", "));
     }).catch(fail);
+  }
+  // One picture of a turning bottle: each line is cut at the left and right edge of the picture, so the
+  // piece before the first comma (and after the last) touching an edge is a cut word: drop it.
+  function readFrame(c) {
+    return workerRead(c, "small").then(function (r) {
+      var W = c.width;
+      return (r.src || []).map(function (l) {
+        var tx = (l.text || "").replace(/[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F]/g, "").trim();
+        var xs = l.box.map(function (p) { return p[0]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+        var y = (l.box[0][1] + l.box[2][1]) / 2;
+        if (x0 < 0.04 * W) tx = tx.indexOf(",") >= 0 ? tx.slice(tx.indexOf(",") + 1) : "";
+        if (x1 > 0.96 * W) tx = tx.lastIndexOf(",") >= 0 ? tx.slice(0, tx.lastIndexOf(",")) : "";
+        return { y: y, x: x0, t: tx.trim() };
+      }).filter(function (l) { return l.t; }).sort(function (a, b) { return Math.abs(a.y - b.y) > 12 ? a.y - b.y : a.x - b.x; })
+        .map(function (l) { return l.t; }).join(",\n");
+    });
   }
   // join the lists read from several pictures: where the end of one overlaps the start of the next,
   // the overlap counts once; a name already in the list (or one or two letters from it) is not added again

@@ -209,3 +209,16 @@ details.plain summary{cursor:pointer;font-weight:600}
 .vidhint{margin:0;color:#cbd5e1;font-size:.95rem;line-height:1.4}
 .vidbar{min-height:1.2em;color:#94a3b8;font-size:.9rem;text-align:center}
 .vidbox .btn{width:100%;padding:14px;font-size:1rem}
+.verdict .vsub{margin-top:8px;font-size:13.5px;color:var(--muted,#94a3b8)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.acts .btn{flex:1 1 180px;margin:0;width:auto;text-align:center;text-decoration:none}
+.btn.small.ghost{padding:11px 14px;font-size:14.5px}
+details.more{border:1px solid var(--border2);border-radius:12px;padding:0 14px;background:transparent}
+details.more summary{cursor:pointer;padding:12px 0;color:var(--soft);font-size:14.5px;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-block;width:18px;color:var(--muted)}
+details.more[open] summary::before{content:"−"}
+details.more p{color:var(--soft);font-size:14px;margin:0 0 10px}
+details.more h4{margin:4px 0 6px;font-size:14px;color:var(--text,#e2e8f0)}
+details.more .tips{font-size:14px}
+details.more .small{font-size:12.5px;color:var(--muted)}
