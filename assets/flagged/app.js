@@ -1135,7 +1135,7 @@
       // the name itself, or a short name with a known name in brackets ("FRAGRANCE (PARFUM)")
       if (known(main) || known(normName(x))) {
         var key = (known(main) ? canon(main) : canon(normName(x))).replace(/[^A-Z0-9]/g, "");
-        if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "")); }
+        if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "").replace(/\(\s*\(+/g, "(").replace(/\)\s*\)+/g, ")")); }
         return;
       }
       // names glued together where a comma was lost ("BUTANE ISOBUTANE", "SODIUM LAUROLY AOSE
