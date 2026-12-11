@@ -1337,7 +1337,7 @@
       fChkH: "Check these additives", fChkP: "Nothing on this label is banned in EU food, but {n} additive(s) need a closer look.",
       fOkH: "No banned additive found", fOkP: "All {n} additive(s) found are authorised in EU food.",
       fNoneH: "No additives recognised", fNoneP: "We found no E-number and no additive name we know on this label. Ordinary ingredients (sugar, flour, milk…) need no EU approval. If the photo was blurry or an additive is spelled differently, check the label for E-numbers.",
-      fWarn: "This checks food additives (E-numbers) only - not recalls, contamination, allergens or nutrition. Each additive is allowed only in certain foods and amounts; the official page shows which.",
+      foodWarn: "This checks food additives (E-numbers) only - not recalls, contamination, allergens or nutrition. Each additive is allowed only in certain foods and amounts; the official page shows which.",
       fWithdrawn: "Not allowed in EU food since {d}", fWithdrawnP: "Removed from the EU list of food additives by {a}.",
       fChild: "Authorised, but needs a warning", fChildP: "Food with this colour must carry the warning \"may have an adverse effect on activity and attention in children\" (Regulation (EC) 1333/2008, Annex V).",
       fOk: "Authorised food additive in the EU", fOkCats: "Allowed in {n} food categories, each with its own limits.",
@@ -1352,7 +1352,7 @@
       fChkH: "Verifică acești aditivi", fChkP: "Nimic de pe etichetă nu e interzis în alimentele din UE, dar {n} aditiv(i) merită o privire mai atentă.",
       fOkH: "Niciun aditiv interzis", fOkP: "Toți cei {n} aditivi găsiți sunt autorizați în alimentele din UE.",
       fNoneH: "Niciun aditiv recunoscut", fNoneP: "Nu am găsit pe etichetă niciun cod E și niciun nume de aditiv cunoscut. Ingredientele obișnuite (zahăr, făină, lapte…) nu au nevoie de aprobare UE. Dacă poza e neclară sau un aditiv e scris altfel, caută pe etichetă codurile E.",
-      fWarn: "Verificăm doar aditivii alimentari (codurile E) - nu retrageri, contaminări, alergeni sau valori nutritive. Fiecare aditiv e permis doar în anumite alimente și cantități; pagina oficială arată care.",
+      foodWarn: "Verificăm doar aditivii alimentari (codurile E) - nu retrageri, contaminări, alergeni sau valori nutritive. Fiecare aditiv e permis doar în anumite alimente și cantități; pagina oficială arată care.",
       fWithdrawn: "Interzis în alimentele din UE din {d}", fWithdrawnP: "Scos de pe lista UE a aditivilor alimentari prin {a}.",
       fChild: "Autorizat, dar cere un avertisment", fChildP: "Alimentele cu acest colorant trebuie să poarte avertismentul „poate avea efecte negative asupra activității și atenției copiilor” (Regulamentul (CE) 1333/2008, Anexa V).",
       fOk: "Aditiv alimentar autorizat în UE", fOkCats: "Permis în {n} categorii de alimente, fiecare cu limitele ei.",
@@ -1367,7 +1367,7 @@
       fChkH: "Diese Zusatzstoffe prüfen", fChkP: "Nichts auf diesem Etikett ist in EU-Lebensmitteln verboten, aber {n} Zusatzstoff(e) verdienen einen genaueren Blick.",
       fOkH: "Kein verbotener Zusatzstoff gefunden", fOkP: "Alle {n} gefundenen Zusatzstoffe sind in EU-Lebensmitteln zugelassen.",
       fNoneH: "Keine Zusatzstoffe erkannt", fNoneP: "Auf diesem Etikett haben wir keine E-Nummer und keinen bekannten Zusatzstoffnamen gefunden. Gewöhnliche Zutaten (Zucker, Mehl, Milch…) brauchen keine EU-Zulassung. Wenn das Foto unscharf ist oder ein Zusatzstoff anders geschrieben ist, suche auf dem Etikett nach E-Nummern.",
-      fWarn: "Geprüft werden nur Lebensmittelzusatzstoffe (E-Nummern) - keine Rückrufe, Verunreinigungen, Allergene oder Nährwerte. Jeder Zusatzstoff ist nur in bestimmten Lebensmitteln und Mengen erlaubt; die offizielle Seite zeigt, in welchen.",
+      foodWarn: "Geprüft werden nur Lebensmittelzusatzstoffe (E-Nummern) - keine Rückrufe, Verunreinigungen, Allergene oder Nährwerte. Jeder Zusatzstoff ist nur in bestimmten Lebensmitteln und Mengen erlaubt; die offizielle Seite zeigt, in welchen.",
       fWithdrawn: "In EU-Lebensmitteln nicht erlaubt seit {d}", fWithdrawnP: "Von der EU-Liste der Lebensmittelzusatzstoffe gestrichen durch {a}.",
       fChild: "Zugelassen, aber mit Warnhinweis", fChildP: "Lebensmittel mit diesem Farbstoff müssen den Hinweis \"kann Aktivität und Aufmerksamkeit bei Kindern beeinträchtigen\" tragen (Verordnung (EG) 1333/2008, Anhang V).",
       fOk: "In der EU zugelassener Lebensmittelzusatzstoff", fOkCats: "Erlaubt in {n} Lebensmittelkategorien, jeweils mit eigenen Grenzen.",
@@ -1382,7 +1382,7 @@
       fChkH: "Vérifiez ces additifs", fChkP: "Rien sur cette étiquette n'est interdit dans les aliments de l'UE, mais {n} additif(s) méritent un examen plus attentif.",
       fOkH: "Aucun additif interdit trouvé", fOkP: "Les {n} additif(s) trouvés sont autorisés dans les aliments de l'UE.",
       fNoneH: "Aucun additif reconnu", fNoneP: "Nous n'avons trouvé sur cette étiquette aucun numéro E ni aucun nom d'additif connu. Les ingrédients ordinaires (sucre, farine, lait…) n'ont pas besoin d'autorisation de l'UE. Si la photo est floue ou si un additif est écrit autrement, cherchez les numéros E sur l'étiquette.",
-      fWarn: "Nous vérifions seulement les additifs alimentaires (numéros E) - pas les rappels, contaminations, allergènes ni la nutrition. Chaque additif n'est autorisé que dans certains aliments et quantités ; la page officielle indique lesquels.",
+      foodWarn: "Nous vérifions seulement les additifs alimentaires (numéros E) - pas les rappels, contaminations, allergènes ni la nutrition. Chaque additif n'est autorisé que dans certains aliments et quantités ; la page officielle indique lesquels.",
       fWithdrawn: "Interdit dans les aliments de l'UE depuis {d}", fWithdrawnP: "Retiré de la liste des additifs alimentaires de l'UE par {a}.",
       fChild: "Autorisé, mais avec un avertissement", fChildP: "Les aliments contenant ce colorant doivent porter la mention « peut avoir des effets indésirables sur l'activité et l'attention chez les enfants » (règlement (CE) 1333/2008, annexe V).",
       fOk: "Additif alimentaire autorisé dans l'UE", fOkCats: "Autorisé dans {n} catégories d'aliments, chacune avec ses limites.",
@@ -1449,7 +1449,7 @@
     else if (bad.length) h += '<div class="verdict red"><h2>' + esc(t("fBanH")) + "</h2><p>" + esc(t("fBanP", { n: bad.length })) + "</p></div>";
     else if (chk.length) h += '<div class="verdict amber"><h2>' + esc(t("fChkH")) + "</h2><p>" + esc(t("fChkP", { n: chk.length })) + "</p></div>";
     else h += '<div class="verdict grey"><h2>' + esc(t("fOkH")) + "</h2><p>" + esc(t("fOkP", { n: list.length })) + "</p></div>";
-    h += '<p class="note">' + esc(t("fWarn")) + "</p>";
+    h += '<p class="note">' + esc(t("foodWarn")) + "</p>";
     list.slice().sort(function (a, b) { return b.level - a.level; }).forEach(function (x) {
       var name = x.c ? ((x.c.l && x.c.l[lang]) || x.c.n) : x.w ? ((x.w.l && x.w.l[lang]) || x.w.n) : "";
       h += '<div class="alert ing"><h3>' + esc(x.k) + (name ? " · " + esc(name) : "") + "</h3>";
