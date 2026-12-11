@@ -13,3 +13,7 @@
 /roi        /how-it-works   301
 /pricing    /contact        301
 /legal      /privacy        301
+
+# horaxis.com/flagged shows each result under /flagged/result, so the cookie-free
+# visitor counter counts checks as page views. A reload there serves the page itself.
+/flagged/result   /flagged   200

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Was it flagged? Check any product against EU dangerous-product alerts | Horaxis</title>
+  <meta name="description" content="Scan a barcode or photograph the box: see if the product was found dangerous anywhere in the EU - choking hazards, banned chemicals, electric shock. 47,000+ official EU alerts since 2005. Free, nothing is uploaded."/>
+  <meta property="og:title" content="Was it flagged? Check your product against 47,000+ EU alerts"/>
+  <meta property="og:description" content="Scan the barcode or photograph the box. Found dangerous in one EU country? Your country may not have acted."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://horaxis.com/flagged"/>
+  <meta property="og:image" content="https://horaxis.com/assets/flagged/og.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="canonical" href="https://horaxis.com/flagged"/>
+  <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml"/>
+  <meta name="theme-color" content="#0F172A"/>
+  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=4"/>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" target="_blank" rel="noopener" aria-label="Horaxis home"><img src="/assets/img/horaxis-logo.png" alt="Horaxis" width="130" height="40"/></a>
+  <nav class="langs" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="ro">RO</button><button data-lang="de">DE</button><button data-lang="fr">FR</button>
+  </nav>
+</header>
+
+<main id="app">
+  <section id="start" class="view">
+    <h1 data-t="h1">Was it flagged?</h1>
+    <p class="lead" data-t="lead">Check a toy, charger, cosmetic or any other product against <b id="nAlerts">47,904</b> official EU alerts for dangerous products since 2005.</p>
+
+    <div class="actions">
+      <label class="btn primary">
+        <input type="file" accept="image/*" capture="environment" id="inBarcode" hidden/>
+        <span class="ico" aria-hidden="true">▥</span><span data-t="btnBarcode">Photo of the barcode</span>
+      </label>
+      <label class="btn">
+        <input type="file" accept="image/*" capture="environment" id="inBox" hidden/>
+        <span class="ico" aria-hidden="true">◫</span><span data-t="btnBox">Photo of the box (brand and name)</span>
+      </label>
+      <label class="btn">
+        <input type="file" accept="image/*" capture="environment" id="inIngr" hidden/>
+        <span class="ico" aria-hidden="true">☰</span><span data-t="btnIngr">Photo of the ingredient list</span>
+      </label>
+      <form id="typeForm" class="typebox" autocomplete="off">
+        <input id="inText" type="search" inputmode="search" data-tp="phType" placeholder="Barcode, name or ingredients"/>
+        <button class="btn small" type="submit" data-t="btnSearch">Check</button>
+      </form>
+    </div>
+
+    <p class="privacy" data-t="privacy">Your photo stays on your phone: the page reads it on the device and uploads nothing.</p>
+
+    <div class="why">
+      <h2 data-t="whyH">Why check?</h2>
+      <p data-t="why1">When an EU country finds a product dangerous, it acts on its own market and reports it to the others. In most alerts no other country reports acting on the same product, so it can still be on sale - or already in your home.</p>
+    </div>
+  </section>
+
+  <section id="busy" class="view" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="busyText" data-t="busy">Reading the photo…</p>
+  </section>
+
+  <section id="result" class="view" hidden>
+    <button class="back" id="backBtn" data-t="back">← New check</button>
+    <div id="resultBody"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-t="disclaimer">We show what EU authorities published. We do not test products. "Not on the list" does not mean a product is safe.</p>
+  <p class="src">Alerts from the Rapid Alert System for dangerous non-food products, published free of charge on the Safety Gate website (<a href="https://ec.europa.eu/safety-gate-alerts" rel="noopener" target="_blank">https://ec.europa.eu/safety-gate-alerts</a>) © European Union, 2005 – 2026. <span data-t="mt"></span> <span id="dataDate"></span></p>
+  <p class="src" data-t="ingrSrc">Ingredient rules: CosIng, the EU cosmetics ingredient database, Annexes II-VI of Regulation (EC) 1223/2009 (European Commission, CC BY 4.0), reshaped by Horaxis.</p>
+  <p class="src">Product names for barcodes that are in no alert come live from <a href="https://openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, Open Beauty Facts and Open Products Facts (Open Database License); only the barcode number is sent to them.</p>
+  <p class="src"><span data-t="libs">Software used:</span> <a href="/assets/flagged/lib/LICENSES.txt" target="_blank" rel="noopener">ZXing, Tesseract.js (Apache-2.0)</a></p>
+  <p class="by"><a href="/" target="_blank" rel="noopener" data-t="by">Built by Horaxis - we track where things come from and what can go wrong on the way.</a></p>
+</footer>
+
+<script src="/assets/flagged/app.js?v=13" defer></script>
+</body>
+</html>

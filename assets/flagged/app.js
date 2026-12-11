@@ -1,0 +1,819 @@
+/* horaxis.com/flagged - checks a product against the EU Safety Gate alerts.
+   Everything runs in the browser: photos are read on the device and never uploaded. */
+(function () {
+  "use strict";
+  var BASE = "/assets/flagged/";
+  var DATA = BASE + "data/";
+  var LANGS = ["en", "ro", "de", "fr"];
+  var OCR_LANG = { en: "eng", ro: "ron", de: "deu", fr: "fra" };
+
+  var T = {
+    en: {
+      foodH: "Food is not checked here",
+      foodP: "These EU alerts cover non-food products only (toys, cosmetics, electrical goods, clothes and more). This barcode belongs to a food product, so the alerts cannot say anything about it.",
+      badH: "Not a valid barcode",
+      badP: "The number {c} does not add up as a barcode: a digit is probably missing or wrong. Check the digits under the bars (most barcodes have 13) or take a photo of the barcode.",
+      idH: "This barcode is",
+      idSrc: "Name from {s}, an open product database (ODbL). It knows only part of the market.",
+      idBtn: "Check this name in the alerts too",
+      h1: "Was it flagged?",
+      lead: "Check a toy, charger, cosmetic or any other product against <b id=\"nAlerts\">{n}</b> official EU alerts for dangerous products since 2005.",
+      btnBarcode: "Photo of the barcode", btnBox: "Photo of the box (brand and name)", btnSearch: "Check",
+      phType: "Barcode, name or ingredients",
+      privacy: "Your photo stays on your phone: the page reads it on the device and uploads nothing.",
+      whyH: "Why check?",
+      why1: "When an EU country finds a product dangerous, it acts on its own market and reports it to the others. In most alerts no other country reports acting on the same product, so it can still be on sale - or already in your home.",
+      busy: "Reading the photo…", busyData: "Loading the EU alert list…", busyOcr: "Reading the text on the box… (the first time takes a few seconds)",
+      back: "← New check",
+      disclaimer: "We show what EU authorities published. We do not test products. \"Not on the list\" does not mean a product is safe.",
+      mt: "", libs: "Software used:",
+      by: "Built by Horaxis - we track where things come from and what can go wrong on the way.",
+      dataDate: "Data up to {d}.",
+      redH: "Flagged in the EU", redP: "This barcode appears in {n} official EU alert(s) for a dangerous product.",
+      greyH: "Not on the EU list", greyP: "Barcode {c} is not in any of the {n} EU alerts since 2005.",
+      greyWarn: "This does not mean it is safe: the list only holds products that an authority tested and found dangerous. Many dangerous products have no barcode in their alert - try a photo of the box or type the brand and name.",
+      tipsH: "Before you buy, check:",
+      tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
+      noCode: "No barcode found in the photo. Hold the phone closer, keep the barcode flat and in focus, or type the numbers under it.",
+      noText: "No readable text found in the photo. Try a sharper photo of the front of the box, or type the brand and name.",
+      candH: "Possible matches", candP: "These alerts share words with \"{q}\". Compare the brand, model and barcode with your product - a similar name is not proof it is the same product.",
+      candNone: "No alert matches \"{q}\".",
+      readH: "Text read from the photo",
+      editAgain: "Edit the text above in the search box and check again.",
+      reported: "Reported by", madeIn: "Made in", action: "Action taken", level: "Level", barcode: "Barcode", model: "Model / type", batch: "Batch", published: "Published",
+      notOthers: "Found dangerous in {c}. Your country may not have acted - check whether it is still sold where you live.",
+      euBtn: "See the photo and the full alert on the official EU page", share: "Share",
+      shareText: "This product was flagged as dangerous in the EU: {p}. Check yours:",
+      shareNone: "Check your products against 47,000+ EU dangerous-product alerts:",
+      copied: "Link copied", online: "Also sold online",
+      err: "Something went wrong. Please try again."
+    },
+    ro: {
+      foodH: "Alimentele nu sunt verificate aici",
+      foodP: "Aceste alerte UE acoperă doar produse nealimentare (jucării, cosmetice, aparate electrice, haine și altele). Acest cod de bare aparține unui aliment, deci alertele nu pot spune nimic despre el.",
+      badH: "Nu e un cod de bare valid",
+      badP: "Numărul {c} nu se potrivește ca un cod de bare: probabil lipsește o cifră sau una e greșită. Verifică cifrele de sub bare (cele mai multe coduri au 13) sau fă o poză codului de bare.",
+      idH: "Acest cod de bare este",
+      idSrc: "Numele vine din {s}, o bază de date deschisă de produse (ODbL). Ea cunoaște doar o parte din piață.",
+      idBtn: "Verifică și acest nume în alerte",
+      h1: "A fost semnalat?",
+      lead: "Verifică o jucărie, un încărcător, un cosmetic sau orice alt produs în cele <b id=\"nAlerts\">{n}</b> alerte oficiale ale UE pentru produse periculoase, din 2005 încoace.",
+      btnBarcode: "Poza codului de bare", btnBox: "Poza cutiei (marcă și nume)", btnSearch: "Verifică",
+      phType: "Cod, nume sau ingrediente",
+      privacy: "Poza rămâne pe telefonul tău: pagina o citește pe dispozitiv și nu încarcă nimic.",
+      whyH: "De ce să verifici?",
+      why1: "Când o țară din UE găsește un produs periculos, ia măsuri pe propria piață și le anunță pe celelalte. La cele mai multe alerte nicio altă țară nu raportează măsuri pentru același produs, așa că poate fi încă la vânzare - sau deja la tine acasă.",
+      busy: "Citesc poza…", busyData: "Încarc lista alertelor UE…", busyOcr: "Citesc textul de pe cutie… (prima dată durează câteva secunde)",
+      back: "← Verificare nouă",
+      disclaimer: "Arătăm ce au publicat autoritățile UE. Nu testăm produse. „Nu e pe listă” nu înseamnă că produsul e sigur.",
+      mt: "Textele alertelor în română sunt traducerea automată a UE; versiunea în engleză prevalează.", libs: "Programe folosite:",
+      by: "Realizat de Horaxis - urmărim de unde vin lucrurile și ce poate merge prost pe drum.",
+      dataDate: "Date până la {d}.",
+      redH: "Semnalat în UE", redP: "Acest cod de bare apare în {n} alertă(e) oficială(e) a UE pentru un produs periculos.",
+      greyH: "Nu e pe lista UE", greyP: "Codul {c} nu apare în niciuna dintre cele {n} alerte UE din 2005.",
+      greyWarn: "Asta nu înseamnă că e sigur: lista conține doar produse testate de o autoritate și găsite periculoase. Multe produse periculoase nu au cod de bare în alertă - încearcă o poză a cutiei sau scrie marca și numele.",
+      tipsH: "Înainte să cumperi, verifică:",
+      tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
+      noCode: "Nu am găsit niciun cod de bare în poză. Ține telefonul mai aproape, codul drept și clar, sau scrie cifrele de sub el.",
+      noText: "Nu am găsit text lizibil în poză. Încearcă o poză mai clară a feței cutiei sau scrie marca și numele.",
+      candH: "Potriviri posibile", candP: "Aceste alerte au cuvinte comune cu „{q}”. Compară marca, modelul și codul de bare cu produsul tău - un nume asemănător nu dovedește că e același produs.",
+      candNone: "Nicio alertă nu se potrivește cu „{q}”.",
+      readH: "Text citit din poză",
+      editAgain: "Corectează textul în căsuța de căutare și verifică din nou.",
+      reported: "Raportat de", madeIn: "Fabricat în", action: "Măsuri luate", level: "Nivel", barcode: "Cod de bare", model: "Model / tip", batch: "Lot", published: "Publicat",
+      notOthers: "Găsit periculos în {c}. Țara ta poate nu a luat măsuri - verifică dacă se mai vinde unde locuiești.",
+      euBtn: "Vezi poza și alerta completă pe pagina oficială a UE", share: "Distribuie",
+      shareText: "Acest produs a fost semnalat ca periculos în UE: {p}. Verifică-le pe ale tale:",
+      shareNone: "Verifică-ți produsele în peste 47.000 de alerte UE pentru produse periculoase:",
+      copied: "Link copiat", online: "Vândut și online",
+      err: "Ceva n-a mers. Te rog încearcă din nou."
+    },
+    de: {
+      foodH: "Lebensmittel werden hier nicht geprüft",
+      foodP: "Diese EU-Warnungen betreffen nur Non-Food-Produkte (Spielzeug, Kosmetik, Elektrogeräte, Kleidung und mehr). Dieser Barcode gehört zu einem Lebensmittel, daher sagen die Warnungen nichts darüber.",
+      badH: "Kein gültiger Barcode",
+      badP: "Die Nummer {c} ergibt keinen gültigen Barcode: Wahrscheinlich fehlt eine Ziffer oder eine ist falsch. Prüfe die Ziffern unter den Strichen (die meisten Barcodes haben 13) oder fotografiere den Barcode.",
+      idH: "Dieser Barcode ist",
+      idSrc: "Name aus {s}, einer offenen Produktdatenbank (ODbL). Sie kennt nur einen Teil des Marktes.",
+      idBtn: "Diesen Namen auch in den Warnungen prüfen",
+      h1: "Wurde es gemeldet?",
+      lead: "Prüfe ein Spielzeug, ein Ladegerät, ein Kosmetikprodukt oder jedes andere Produkt gegen <b id=\"nAlerts\">{n}</b> offizielle EU-Warnmeldungen zu gefährlichen Produkten seit 2005.",
+      btnBarcode: "Foto vom Barcode", btnBox: "Foto der Verpackung (Marke und Name)", btnSearch: "Prüfen",
+      phType: "Barcode, Name oder Inhaltsstoffe",
+      privacy: "Dein Foto bleibt auf deinem Handy: Die Seite liest es auf dem Gerät und lädt nichts hoch.",
+      whyH: "Warum prüfen?",
+      why1: "Wenn ein EU-Land ein Produkt als gefährlich einstuft, handelt es auf dem eigenen Markt und meldet es den anderen. Bei den meisten Meldungen berichtet kein anderes Land von Maßnahmen zum selben Produkt - es kann also noch verkauft werden oder schon bei dir zu Hause sein.",
+      busy: "Foto wird gelesen…", busyData: "EU-Warnliste wird geladen…", busyOcr: "Text auf der Verpackung wird gelesen… (beim ersten Mal dauert es einige Sekunden)",
+      back: "← Neue Prüfung",
+      disclaimer: "Wir zeigen, was EU-Behörden veröffentlicht haben. Wir testen keine Produkte. „Nicht auf der Liste“ heißt nicht, dass ein Produkt sicher ist.",
+      mt: "Die Texte der Meldungen auf Deutsch sind die maschinelle Übersetzung der EU; die englische Fassung ist maßgeblich.", libs: "Verwendete Software:",
+      by: "Erstellt von Horaxis - wir verfolgen, woher Dinge kommen und was unterwegs schiefgehen kann.",
+      dataDate: "Daten bis {d}.",
+      redH: "In der EU gemeldet", redP: "Dieser Barcode steht in {n} offiziellen EU-Warnmeldung(en) zu einem gefährlichen Produkt.",
+      greyH: "Nicht auf der EU-Liste", greyP: "Barcode {c} steht in keiner der {n} EU-Meldungen seit 2005.",
+      greyWarn: "Das heißt nicht, dass es sicher ist: Die Liste enthält nur Produkte, die eine Behörde geprüft und als gefährlich eingestuft hat. Viele gefährliche Produkte haben keinen Barcode in ihrer Meldung - versuche ein Foto der Verpackung oder gib Marke und Namen ein.",
+      tipsH: "Vor dem Kauf prüfen:",
+      tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
+      noCode: "Kein Barcode im Foto gefunden. Halte das Handy näher, den Barcode gerade und scharf, oder tippe die Zahlen darunter ein.",
+      noText: "Kein lesbarer Text im Foto. Versuche ein schärferes Foto der Vorderseite oder gib Marke und Namen ein.",
+      candH: "Mögliche Treffer", candP: "Diese Meldungen teilen Wörter mit „{q}“. Vergleiche Marke, Modell und Barcode mit deinem Produkt - ein ähnlicher Name beweist nicht, dass es dasselbe Produkt ist.",
+      candNone: "Keine Meldung passt zu „{q}“.",
+      readH: "Aus dem Foto gelesener Text",
+      editAgain: "Korrigiere den Text im Suchfeld und prüfe erneut.",
+      reported: "Gemeldet von", madeIn: "Hergestellt in", action: "Maßnahmen", level: "Stufe", barcode: "Barcode", model: "Modell / Typ", batch: "Charge", published: "Veröffentlicht",
+      notOthers: "In {c} als gefährlich eingestuft. Dein Land hat vielleicht nicht gehandelt - prüfe, ob es bei dir noch verkauft wird.",
+      euBtn: "Foto und vollständige Meldung auf der offiziellen EU-Seite ansehen", share: "Teilen",
+      shareText: "Dieses Produkt wurde in der EU als gefährlich gemeldet: {p}. Prüfe deine:",
+      shareNone: "Prüfe deine Produkte gegen über 47.000 EU-Warnmeldungen zu gefährlichen Produkten:",
+      copied: "Link kopiert", online: "Auch online verkauft",
+      err: "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    fr: {
+      foodH: "Les aliments ne sont pas vérifiés ici",
+      foodP: "Ces alertes de l'UE ne concernent que les produits non alimentaires (jouets, cosmétiques, appareils électriques, vêtements, etc.). Ce code-barres correspond à un aliment : les alertes ne peuvent donc rien en dire.",
+      badH: "Code-barres non valide",
+      badP: "Le numéro {c} ne correspond pas à un code-barres valide : il manque probablement un chiffre ou l'un d'eux est faux. Vérifiez les chiffres sous les barres (la plupart en ont 13) ou prenez le code-barres en photo.",
+      idH: "Ce code-barres est",
+      idSrc: "Nom issu de {s}, une base de produits ouverte (ODbL). Elle ne connaît qu'une partie du marché.",
+      idBtn: "Vérifier aussi ce nom dans les alertes",
+      h1: "A-t-il été signalé ?",
+      lead: "Vérifiez un jouet, un chargeur, un cosmétique ou tout autre produit parmi les <b id=\"nAlerts\">{n}</b> alertes officielles de l'UE sur les produits dangereux depuis 2005.",
+      btnBarcode: "Photo du code-barres", btnBox: "Photo de la boîte (marque et nom)", btnSearch: "Vérifier",
+      phType: "Code, nom ou ingrédients",
+      privacy: "Votre photo reste sur votre téléphone : la page la lit sur l'appareil et n'envoie rien.",
+      whyH: "Pourquoi vérifier ?",
+      why1: "Quand un pays de l'UE juge un produit dangereux, il agit sur son propre marché et le signale aux autres. Pour la plupart des alertes, aucun autre pays ne signale de mesure sur le même produit : il peut donc être encore en vente - ou déjà chez vous.",
+      busy: "Lecture de la photo…", busyData: "Chargement de la liste des alertes de l'UE…", busyOcr: "Lecture du texte de la boîte… (la première fois prend quelques secondes)",
+      back: "← Nouvelle vérification",
+      disclaimer: "Nous montrons ce que les autorités de l'UE ont publié. Nous ne testons pas les produits. « Absent de la liste » ne veut pas dire qu'un produit est sûr.",
+      mt: "Les textes des alertes en français sont la traduction automatique de l'UE ; la version anglaise fait foi.", libs: "Logiciels utilisés :",
+      by: "Réalisé par Horaxis - nous suivons d'où viennent les choses et ce qui peut mal tourner en route.",
+      dataDate: "Données jusqu'au {d}.",
+      redH: "Signalé dans l'UE", redP: "Ce code-barres figure dans {n} alerte(s) officielle(s) de l'UE sur un produit dangereux.",
+      greyH: "Absent de la liste de l'UE", greyP: "Le code {c} ne figure dans aucune des {n} alertes de l'UE depuis 2005.",
+      greyWarn: "Cela ne veut pas dire qu'il est sûr : la liste ne contient que les produits testés par une autorité et jugés dangereux. Beaucoup de produits dangereux n'ont pas de code-barres dans leur alerte - essayez une photo de la boîte ou tapez la marque et le nom.",
+      tipsH: "Avant d'acheter, vérifiez :",
+      tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
+      noCode: "Aucun code-barres trouvé sur la photo. Approchez le téléphone, gardez le code bien à plat et net, ou tapez les chiffres en dessous.",
+      noText: "Aucun texte lisible sur la photo. Essayez une photo plus nette de la face de la boîte, ou tapez la marque et le nom.",
+      candH: "Correspondances possibles", candP: "Ces alertes ont des mots en commun avec « {q} ». Comparez la marque, le modèle et le code-barres avec votre produit - un nom proche ne prouve pas qu'il s'agit du même produit.",
+      candNone: "Aucune alerte ne correspond à « {q} ».",
+      readH: "Texte lu sur la photo",
+      editAgain: "Corrigez le texte dans le champ de recherche et vérifiez à nouveau.",
+      reported: "Signalé par", madeIn: "Fabriqué en", action: "Mesures prises", level: "Niveau", barcode: "Code-barres", model: "Modèle / type", batch: "Lot", published: "Publié",
+      notOthers: "Jugé dangereux en/au {c}. Votre pays n'a peut-être pas agi - vérifiez s'il est encore vendu chez vous.",
+      euBtn: "Voir la photo et l'alerte complète sur la page officielle de l'UE", share: "Partager",
+      shareText: "Ce produit a été signalé comme dangereux dans l'UE : {p}. Vérifiez les vôtres :",
+      shareNone: "Vérifiez vos produits parmi plus de 47 000 alertes de l'UE sur les produits dangereux :",
+      copied: "Lien copié", online: "Vendu aussi en ligne",
+      err: "Une erreur s'est produite. Veuillez réessayer."
+    }
+  };
+
+  var lang = pickLang();
+  var meta = null, bc = null, names = null, mini = null, ocrWorker = null, ocrWorkerLang = null;
+  var shards = {};
+
+  function pickLang() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q && LANGS.indexOf(q) >= 0) return q;
+    try { var s = localStorage.getItem("flagged_lang"); if (s && LANGS.indexOf(s) >= 0) return s; } catch (e) {}
+    var n = (navigator.language || "en").slice(0, 2).toLowerCase();
+    return LANGS.indexOf(n) >= 0 ? n : "en";
+  }
+  function t(k, v) {
+    var s = (T[lang] && T[lang][k] !== undefined) ? T[lang][k] : T.en[k];
+    if (typeof s !== "string") return s;
+    return s.replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] !== undefined ? v[x] : ""; });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n) { return Number(n).toLocaleString(lang === "en" ? "en-GB" : lang); }
+  function $(id) { return document.getElementById(id); }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var k = el.getAttribute("data-t");
+      if (k === "lead") el.innerHTML = t("lead", { n: fmt(meta ? meta.alerts : 47904) });
+      else el.textContent = t(k);
+    });
+    document.querySelectorAll("[data-tp]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-tp")); });
+    document.querySelectorAll(".langs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
+    if (meta) $("dataDate").textContent = t("dataDate", { d: meta.newest });
+  }
+
+  function show(view) {
+    ["start", "busy", "result"].forEach(function (v) { $(v).hidden = v !== view; });
+    window.scrollTo(0, 0);
+  }
+  function busy(key) { $("busyText").textContent = t(key); show("busy"); }
+
+  // One page view per check: the result is shown under /flagged/result, which the
+  // cookie-free visitor counter records as its own page. Back returns to the start.
+  function showResult(html) {
+    $("resultBody").innerHTML = html;
+    show("result");
+    if (location.pathname !== "/flagged/result") history.pushState({ v: "result" }, "", "/flagged/result" + (location.search || ""));
+    else history.replaceState({ v: "result" }, "", location.href);
+    bindResult();
+  }
+  window.addEventListener("popstate", function () { show("start"); });
+
+  // one retry: shop Wi-Fi and mobile data drop requests now and then
+  function getJSON(u, again) {
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); })
+      .catch(function (e) {
+        if (again) throw e;
+        return new Promise(function (ok) { setTimeout(ok, 700); }).then(function () { return getJSON(u, true); });
+      });
+  }
+  function loadMeta() { return meta ? Promise.resolve(meta) : getJSON(DATA + "meta.json").then(function (m) { meta = m; applyLang(); return m; }); }
+  function loadBc() { return bc ? Promise.resolve(bc) : getJSON(DATA + "bc.json").then(function (b) { bc = b; return b; }); }
+  // Word index built on the server side: word -> alert numbers (same splitting as build_index.tokens)
+  function loadWords() {
+    if (names) return Promise.resolve(names);
+    return getJSON(DATA + "words.json").then(function (w) { names = w; mini = Object.keys(w); return w; });
+  }
+  function tokens(text) {
+    return text.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 2; });
+  }
+  var STOP = { the: 1, and: 1, for: 1, with: 1, de: 1, la: 1, le: 1, les: 1, des: 1, du: 1, et: 1, und: 1, der: 1, die: 1, das: 1, mit: 1, si: 1, cu: 1, pentru: 1, din: 1, ce: 1, made: 1, in: 1, ml: 1, cm: 1, kg: 1, pcs: 1, new: 1, ages: 1, age: 1, years: 1, ans: 1, ani: 1, jahre: 1, warning: 1, attention: 1, atentie: 1, achtung: 1 };
+  function searchWords(q) {
+    var N = meta.alerts, score = {}, seen = {};
+    tokens(q).forEach(function (w) {
+      if (STOP[w] || seen[w] || (w.length < 3 && !/\d/.test(w))) return;
+      seen[w] = 1;
+      var ids = names[w];
+      if (!ids && w.length >= 4) {
+        // prefix match for words cut short by the photo or by typing
+        var keys = mini.filter(function (k) { return k.indexOf(w) === 0; }).slice(0, 20);
+        var one = {};  // an alert counts once per typed word, even if several longer words match it
+        keys.forEach(function (k) { names[k].forEach(function (i) { one[i] = 1; }); });
+        ids = Object.keys(one).map(Number);
+      }
+      if (!ids || !ids.length || ids.length > 3000) return;
+      var idf = Math.log(N / ids.length);
+      ids.forEach(function (i) { score[i] = score[i] || { s: 0, n: 0 }; score[i].s += idf; score[i].n += 1; });
+    });
+    var nq = Object.keys(seen).length;
+    return Object.keys(score).map(function (i) { return { id: +i, s: score[i].s, n: score[i].n }; })
+      // 3 or more words typed: an alert must share at least 2 of them (one shared word like "tint" is no match)
+      .filter(function (r) { return nq >= 3 ? r.n >= 2 : (r.n >= Math.min(2, nq) || r.s >= 7); })
+      .sort(function (a, b) { return b.n - a.n || b.s - a.s; })
+      // when some alerts share several words with the text, drop those that share only one
+      .filter(function (r, _, all) { return r.n >= Math.min(all[0].n, 2); })
+      // a clear best match (3+ shared words) hides alerts that share 2 or more words fewer
+      .filter(function (r, _, all) { return all[0].n < 3 || r.n > all[0].n - 2; }).slice(0, 5);
+  }
+  function alerts(idx) {
+    var need = {};
+    idx.forEach(function (i) { need[Math.floor(i / meta.shard)] = 1; });
+    return Promise.all(Object.keys(need).map(function (k) {
+      var key = lang + "/" + k;
+      if (shards[key]) return shards[key];
+      shards[key] = getJSON(DATA + lang + "/" + k + ".json").catch(function () { return getJSON(DATA + "en/" + k + ".json"); });
+      return shards[key];
+    })).then(function () {
+      return Promise.all(idx.map(function (i) {
+        return shards[lang + "/" + Math.floor(i / meta.shard)].then(function (rows) {
+          var r = rows[i % meta.shard], o = {};
+          meta.fields.forEach(function (f, j) { o[f] = r[j]; });
+          return o;
+        });
+      }));
+    });
+  }
+
+  function normCode(s) {
+    var d = String(s).replace(/\D/g, "");
+    if (d.length === 12) d = "0" + d;
+    if (d.length === 14 && d.charAt(0) === "0") d = d.slice(1);
+    return d;
+  }
+
+  // GTIN check digit (EAN-8, UPC-12 padded to 13, EAN-13, GTIN-14)
+  function gtinOk(c) {
+    if (!/^(\d{8}|\d{13}|\d{14})$/.test(c)) return false;
+    var s = 0, n = c.length;
+    for (var i = 0; i < n - 1; i++) s += +c.charAt(i) * ((n - 1 - i) % 2 ? 3 : 1);
+    return (10 - s % 10) % 10 === +c.charAt(n - 1);
+  }
+  function checkCode(raw) {
+    var c = normCode(raw);
+    if (!gtinOk(c)) {
+      var typed = String(raw).replace(/\D/g, "");
+      return Promise.resolve(showResult('<div class="verdict amber"><h2>' + esc(t("badH")) + "</h2><p>" + esc(t("badP", { c: typed })) + "</p></div>"));
+    }
+    busy("busyData");
+    return Promise.all([loadMeta(), loadBc()]).then(function () {
+      var hit = bc[c] || [];
+      if (!hit.length) { showResult(greyHtml(c)); return lookupName(c); }
+      return alerts(hit).then(function (list) { showResult(redHtml(list)); });
+    });
+  }
+
+  // Name of a barcode that is in no alert: asked live from the open product databases
+  // (Open Food Facts family, ODbL). Only the barcode number is sent, nothing else.
+  var OPEN_DB = [
+    ["Open Food Facts", "https://world.openfoodfacts.org"],
+    ["Open Beauty Facts", "https://world.openbeautyfacts.org"],
+    ["Open Products Facts", "https://world.openproductsfacts.org"]
+  ];
+  function askDb(db, code) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    return fetch(db[1] + "/api/v2/product/" + code + ".json?fields=product_name,product_name_" + lang + ",brands", ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        clearTimeout(timer);
+        var p = j && j.status === 1 && j.product;
+        var name = p && (p["product_name_" + lang] || p.product_name);
+        if (!name) return null;
+        var brand = (p.brands || "").split(",")[0].trim();
+        return { name: name.trim(), brand: brand, src: db[0], url: db[1] + "/product/" + code, food: db[0] === "Open Food Facts" };
+      })
+      .catch(function () { clearTimeout(timer); return null; });
+  }
+  function lookupName(code) {
+    return Promise.all(OPEN_DB.map(function (db) { return askDb(db, code); })).then(function (all) {
+      var f = all.filter(Boolean)[0];
+      var box = document.getElementById("idBox");
+      if (!f || !box || location.pathname !== "/flagged/result") return;
+      var full = (f.brand && f.name.toLowerCase().indexOf(f.brand.toLowerCase()) < 0 ? f.brand + " " : "") + f.name;
+      box.innerHTML = '<h3>' + esc(t("idH")) + '</h3><p class="idname">' + esc(full) + '</p><p class="note">' +
+        esc(t("idSrc", { s: f.src })) + ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.src) + '</a></p>' +
+        '<button class="btn small" id="idCheck">' + esc(t("idBtn")) + '</button>';
+      box.hidden = false;
+      document.getElementById("idCheck").addEventListener("click", function () { checkName(full); });
+      if (f.food) {
+        // the alerts are non-food only: "not on the list" would read like a safety answer
+        var v = document.querySelector("#resultBody .verdict.grey");
+        if (v) v.innerHTML = "<h2>" + esc(t("foodH")) + "</h2><p>" + esc(t("foodP")) + "</p>";
+        var b = document.getElementById("idCheck"); if (b) b.remove();
+        document.querySelectorAll("#resultBody > .note, #resultBody > h3, #resultBody > .tips, #resultBody > .share").forEach(function (x) { x.remove(); });
+      }
+    });
+  }
+
+  function checkName(q) {
+    busy("busyData");
+    return Promise.all([loadMeta(), loadWords()]).then(function () {
+      var pick = searchWords(q).map(function (r) { return r.id; });
+      if (!pick.length) return showResult(candHtml(q, []));
+      return alerts(pick).then(function (list) { showResult(candHtml(q, list)); });
+    });
+  }
+
+  // --- photos -------------------------------------------------------------
+  function imageToCanvas(file, max) {
+    return new Promise(function (ok, bad) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); ok(c);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); bad(new Error("image")); };
+      img.src = url;
+    });
+  }
+  var VER = "?v=2";
+  var loaded = {};
+  function loadScript(src) {
+    src += VER;
+    if (loaded[src]) return loaded[src];
+    loaded[src] = new Promise(function (ok, bad) {
+      var s = document.createElement("script"); s.src = src;
+      var timer = setTimeout(function () { delete loaded[src]; s.remove(); bad(new Error("timeout " + src)); }, 30000);
+      s.onload = function () { clearTimeout(timer); ok(); };
+      s.onerror = function () { clearTimeout(timer); delete loaded[src]; s.remove(); bad(new Error("load " + src)); };
+      document.head.appendChild(s);
+    });
+    return loaded[src];
+  }
+  function rotate(c) {
+    var r = document.createElement("canvas"); r.width = c.height; r.height = c.width;
+    var x = r.getContext("2d"); x.translate(r.width / 2, r.height / 2); x.rotate(Math.PI / 2); x.drawImage(c, -c.width / 2, -c.height / 2);
+    return r;
+  }
+  function decodeBarcode(canvas) {
+    var native = ("BarcodeDetector" in window) ? new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "itf"] }).detect(canvas).then(function (r) { return r.length ? r[0].rawValue : null; }).catch(function () { return null; }) : Promise.resolve(null);
+    return native.then(function (v) {
+      if (v) return v;
+      return loadScript(BASE + "lib/zxing.min.js").then(function () {
+        var Z = window.ZXing, hints = new Map();
+        hints.set(Z.DecodeHintType.TRY_HARDER, true);
+        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.ITF]);
+        var tries = [canvas, rotate(canvas)];
+        for (var i = 0; i < tries.length; i++) {
+          try {
+            var reader = new Z.MultiFormatReader(); reader.setHints(hints);
+            var bmp = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(tries[i])));
+            return reader.decode(bmp).getText();
+          } catch (e) { /* try the next orientation */ }
+        }
+        return null;
+      });
+    });
+  }
+  function ocr(canvas, only) {
+    var want = only || (lang === "en" ? "eng" : "eng+" + OCR_LANG[lang]);
+    return loadScript(BASE + "lib/tesseract.min.js").then(function () {
+      if (ocrWorker && ocrWorkerLang === want) return ocrWorker;
+      var old = ocrWorker; ocrWorker = null;
+      return (old ? old.terminate() : Promise.resolve()).then(function () {
+        return window.Tesseract.createWorker(want.split("+"), 1, {
+          workerPath: BASE + "lib/worker.min.js" + VER, corePath: BASE + "lib/core", langPath: BASE + "lib/lang", workerBlobURL: false
+        });
+      }).then(function (w) { ocrWorker = w; ocrWorkerLang = want; return w; });
+    }).then(function (w) { return w.recognize(canvas); }).then(function (r) { return (r.data && r.data.text) || ""; });
+  }
+
+  function onBarcodePhoto(file) {
+    busy("busy");
+    imageToCanvas(file, 1600).then(decodeBarcode).then(function (code) {
+      if (!code) return showResult('<div class="verdict grey"><p>' + esc(t("noCode")) + "</p></div>");
+      $("inText").value = code;
+      return checkCode(code);
+    }).catch(fail);
+  }
+  function onBoxPhoto(file) {
+    busy("busyOcr");
+    imageToCanvas(file, 1800).then(function (c) {
+      return decodeBarcode(c).then(function (code) {
+        if (code) { $("inText").value = code; return checkCode(code); }
+        return ocr(c).then(function (text) {
+          var clean = text.replace(/[^\p{L}\p{N}\s\-]/gu, " ").replace(/\s+/g, " ").trim();
+          if (clean.length < 3) return showResult('<div class="verdict grey"><p>' + esc(t("noText")) + "</p></div>");
+          var digits = (clean.match(/\b\d{12,13}\b/) || [])[0];
+          if (digits) { $("inText").value = digits; return checkCode(digits); }
+          $("inText").value = clean.slice(0, 120);
+          return checkName(clean.slice(0, 300)).then(function () {
+            var body = $("resultBody");
+            body.insertAdjacentHTML("afterbegin", "<h3>" + esc(t("readH")) + '</h3><div class="read">' + esc(text.trim()) + '</div><p class="note">' + esc(t("editAgain")) + "</p>");
+          });
+        });
+      });
+    }).catch(fail);
+  }
+  function fail(e) {
+    if (window.console) console.error(e);
+    showResult('<div class="verdict grey"><p>' + esc(t("err")) + "</p></div>");
+  }
+
+  // --- result html ----------------------------------------------------------
+  function card(a) {
+    var title = a.name || a.product || "";
+    var brand = (a.brand || []).join(", ");
+    var dl = "";
+    function row(k, v) { if (v && String(v).trim()) dl += "<dt>" + esc(t(k)) + "</dt><dd>" + esc(v) + "</dd>"; }
+    row("barcode", (a.barcode || []).join(", "));
+    row("model", (a.model || []).join(", "));
+    row("batch", (a.batch || []).join(", "));
+    row("madeIn", a.origin);
+    row("reported", a.notifying);
+    row("published", a.date);
+    row("action", a.measures);
+    row("level", a.level);
+    var tags = (a.risk || []).map(function (r) { return '<span class="tag">' + esc(r) + "</span>"; }).join("");
+    if (a.online) tags += '<span class="tag">' + esc(t("online")) + "</span>";
+    var link = a.id ? "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/" + encodeURIComponent(a.id) + "?lang=" + lang : "https://ec.europa.eu/safety-gate-alerts";
+    return '<article class="alert"><h3>' + esc(title) + "</h3>" +
+      '<div class="sub">' + esc([brand, a.product !== title ? a.product : "", a.cat, a.case].filter(Boolean).join(" · ")) + "</div>" +
+      "<div>" + tags + "</div>" +
+      (a.danger ? '<p class="danger">' + esc(a.danger) + "</p>" : "") +
+      "<dl>" + dl + "</dl>" +
+      (a.notifying ? '<p class="note">' + esc(t("notOthers", { c: a.notifying })) + "</p>" : "") +
+      '<a class="eu" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(t("euBtn")) + "</a>" +
+      '<button class="btn small share" data-share="' + esc([brand, title].filter(Boolean).join(" - ")) + '">' + esc(t("share")) + "</button>" +
+      "</article>";
+  }
+  function redHtml(list) {
+    return '<div class="verdict red"><h2>' + esc(t("redH")) + "</h2><p>" + esc(t("redP", { n: list.length })) + "</p></div>" + list.map(card).join("");
+  }
+  function tipsHtml() {
+    return "<h3>" + esc(t("tipsH")) + '</h3><ul class="tips">' + t("tips").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+      '<button class="btn small share" data-share="">' + esc(t("share")) + "</button>";
+  }
+  function greyHtml(c) {
+    return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("greyP", { c: c, n: fmt(meta.alerts) })) + '</p></div><div class="idbox" id="idBox" hidden></div><p class="note">' + esc(t("greyWarn")) + "</p>" + tipsHtml();
+  }
+  function candHtml(q, list) {
+    var short = q.length > 60 ? q.slice(0, 60) + "…" : q;
+    if (!list.length) return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("candNone", { q: short })) + '</p></div><p class="note">' + esc(t("greyWarn")) + "</p>" + tipsHtml();
+    return '<div class="verdict amber"><h2>' + esc(t("candH")) + "</h2><p>" + esc(t("candP", { q: short })) + '</p></div><div class="cands">' + list.map(card).join("") + "</div>";
+  }
+
+  function bindResult() {
+    document.querySelectorAll("[data-share]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = b.getAttribute("data-share");
+        var text = p ? t("shareText", { p: p }) : t("shareNone");
+        var url = "https://horaxis.com/flagged";
+        if (navigator.share) { navigator.share({ title: t("h1"), text: text, url: url }).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { b.textContent = t("copied"); });
+      });
+    });
+  }
+
+  // --- ingredient check (cosmetics) ----------------------------------------
+  // Rules from the EU CosIng annexes (Cosmetics Regulation 1223/2009). Only whole ingredient
+  // names and CI colour numbers are compared, never parts of words.
+  var IT = {
+    en: {
+      btnIngr: "Photo of the ingredient list",
+      busyIngr: "Reading the ingredient list… (the first time takes a few seconds)",
+      ingBanH: "Banned ingredient found",
+      ingBanP: "{n} ingredient(s) on this list are banned in EU cosmetics.",
+      ingCheckH: "Check these ingredients",
+      ingCheckP: "Nothing on this list is banned outright, but {n} ingredient(s) are allowed only with limits or exceptions. The amount and the product type decide whether this product is within the rules.",
+      ingOkH: "No banned ingredient found",
+      ingOkP: "None of the {n} ingredients read is on the EU banned list, and none needs a limit check.",
+      ingOkWarn: "This checks the EU ingredient rules only. It cannot tell the amounts, test the product, or know whether the list on the box is true.",
+      ingShortH: "This does not look like a full ingredient list",
+      ingShortP: "A full list has every ingredient, separated by commas, usually starting with \"Ingredients:\" (often Water/Aqua first). Highlights such as \"key ingredients\" cannot be checked. Take a photo of the full list on the back of the box.",
+      kBan: "Banned in EU cosmetics",
+      kCond: "On the EU banned list, with exceptions",
+      kLim: "Allowed only with limits",
+      kAlg: "Fragrance allergen: allowed, must be named on the label",
+      kAlgP: "Allowed. It must be named in the list when above 0.001% in leave-on or 0.01% in rinse-off products, so people with allergies can avoid it.",
+      kPre: "Allowed preservative, with a maximum amount",
+      kUv: "Allowed UV filter, with a maximum amount",
+      kCol: "Allowed colour",
+      kColBad: "Colour not on the EU list of allowed colours",
+      kColBadP: "Only colours on the EU list (Annex IV) may be used in cosmetics sold in the EU. {c} is not on it.",
+      fType: "Product type", fMax: "Maximum", fOther: "Conditions", fWarn: "Label warning", fCmr: "Classified CMR (can cause cancer, damage genes or harm reproduction)",
+      legal: "EU legal text (English), Annex {a} entry {r}",
+      allowedH: "Allowed, with EU rules",
+      plainH: "Not on any EU list ({n})",
+      plainP: "Most ingredients need no EU list: they are allowed as long as the product is safe.",
+      editIngr: "Correct the text if the photo was misread, then check again:",
+      checkAgain: "Check again",
+      ingrSrc: "Ingredient rules: CosIng, the EU cosmetics ingredient database, Annexes II-VI of Regulation (EC) 1223/2009 (European Commission, CC BY 4.0), reshaped by Horaxis.",
+      noIngr: "No ingredient list found in the photo. Take a sharp, straight photo of the list only, in good light - or type or paste the list into the box."
+    },
+    ro: {
+      btnIngr: "Poza listei de ingrediente",
+      busyIngr: "Citesc lista de ingrediente… (prima dată durează câteva secunde)",
+      ingBanH: "Ingredient interzis găsit",
+      ingBanP: "{n} ingredient(e) din această listă sunt interzise în cosmeticele din UE.",
+      ingCheckH: "Verifică aceste ingrediente",
+      ingCheckP: "Nimic din listă nu este interzis de-a dreptul, dar {n} ingredient(e) sunt permise doar cu limite sau excepții. Cantitatea și tipul produsului decid dacă produsul respectă regulile.",
+      ingOkH: "Niciun ingredient interzis",
+      ingOkP: "Niciunul dintre cele {n} ingrediente citite nu e pe lista UE de substanțe interzise și niciunul nu cere verificarea unei limite.",
+      ingOkWarn: "Verificăm doar regulile UE pentru ingrediente. Nu putem ști cantitățile, nu testăm produsul și nu știm dacă lista de pe cutie e adevărată.",
+      ingShortH: "Nu pare o listă completă de ingrediente",
+      ingShortP: "O listă completă are toate ingredientele, separate prin virgulă, de obicei începând cu „Ingredients:” (adesea Water/Aqua primul). Textele de tip „ingrediente cheie” nu pot fi verificate. Fă o poză listei complete de pe spatele cutiei.",
+      kBan: "Interzis în cosmeticele din UE",
+      kCond: "Pe lista UE de interzise, cu excepții",
+      kLim: "Permis doar cu limite",
+      kAlg: "Alergen din parfum: permis, trebuie scris pe etichetă",
+      kAlgP: "Permis. Trebuie trecut în listă peste 0,001% în produsele care rămân pe piele sau 0,01% în cele care se clătesc, ca persoanele alergice să-l poată evita.",
+      kPre: "Conservant permis, cu cantitate maximă",
+      kUv: "Filtru UV permis, cu cantitate maximă",
+      kCol: "Colorant permis",
+      kColBad: "Colorant care nu e pe lista UE de coloranți permiși",
+      kColBadP: "În cosmeticele vândute în UE se pot folosi doar coloranții de pe lista UE (Anexa IV). {c} nu este pe ea.",
+      fType: "Tip de produs", fMax: "Maxim", fOther: "Condiții", fWarn: "Avertisment pe etichetă", fCmr: "Clasificat CMR (poate provoca cancer, afecta genele sau reproducerea)",
+      legal: "Text legal UE (în engleză), Anexa {a}, poziția {r}",
+      allowedH: "Permise, cu reguli UE",
+      plainH: "Nu sunt pe nicio listă UE ({n})",
+      plainP: "Majoritatea ingredientelor nu au nevoie de o listă UE: sunt permise atâta timp cât produsul e sigur.",
+      editIngr: "Corectează textul dacă poza a fost citită greșit, apoi verifică din nou:",
+      checkAgain: "Verifică din nou",
+      ingrSrc: "Regulile pentru ingrediente: CosIng, baza de date UE a ingredientelor cosmetice, Anexele II-VI ale Regulamentului (CE) 1223/2009 (Comisia Europeană, CC BY 4.0), prelucrate de Horaxis.",
+      noIngr: "Nu am găsit o listă de ingrediente în poză. Fă o poză clară și dreaptă doar listei, cu lumină bună - sau scrie ori lipește lista în căsuță."
+    },
+    de: {
+      btnIngr: "Foto der Inhaltsstoffliste",
+      busyIngr: "Lese die Inhaltsstoffliste… (beim ersten Mal dauert es einige Sekunden)",
+      ingBanH: "Verbotener Inhaltsstoff gefunden",
+      ingBanP: "{n} Inhaltsstoff(e) dieser Liste sind in Kosmetik in der EU verboten.",
+      ingCheckH: "Diese Inhaltsstoffe prüfen",
+      ingCheckP: "Nichts auf dieser Liste ist ganz verboten, aber {n} Inhaltsstoff(e) sind nur mit Grenzwerten oder Ausnahmen erlaubt. Menge und Produktart entscheiden, ob das Produkt die Regeln einhält.",
+      ingOkH: "Kein verbotener Inhaltsstoff gefunden",
+      ingOkP: "Keiner der {n} gelesenen Inhaltsstoffe steht auf der EU-Verbotsliste, und keiner braucht eine Grenzwertprüfung.",
+      ingOkWarn: "Geprüft werden nur die EU-Regeln für Inhaltsstoffe. Mengen, Produkttests und ob die Liste auf der Packung stimmt, können wir nicht prüfen.",
+      ingShortH: "Das sieht nicht nach einer vollständigen Inhaltsstoffliste aus",
+      ingShortP: "Eine vollständige Liste nennt alle Inhaltsstoffe, durch Kommas getrennt, meist beginnend mit \"Ingredients:\" (oft zuerst Water/Aqua). Hervorhebungen wie \"Wirkstoffe\" lassen sich nicht prüfen. Fotografiere die vollständige Liste auf der Rückseite.",
+      kBan: "In EU-Kosmetik verboten",
+      kCond: "Auf der EU-Verbotsliste, mit Ausnahmen",
+      kLim: "Nur mit Grenzwerten erlaubt",
+      kAlg: "Duftstoff-Allergen: erlaubt, muss auf dem Etikett stehen",
+      kAlgP: "Erlaubt. Muss ab 0,001 % in Produkten, die auf der Haut bleiben, oder ab 0,01 % in abzuspülenden Produkten genannt werden, damit Allergiker es meiden können.",
+      kPre: "Erlaubter Konservierungsstoff, mit Höchstmenge",
+      kUv: "Erlaubter UV-Filter, mit Höchstmenge",
+      kCol: "Erlaubter Farbstoff",
+      kColBad: "Farbstoff nicht auf der EU-Liste erlaubter Farbstoffe",
+      kColBadP: "In der EU verkaufte Kosmetik darf nur Farbstoffe der EU-Liste (Anhang IV) enthalten. {c} steht nicht darauf.",
+      fType: "Produktart", fMax: "Höchstmenge", fOther: "Bedingungen", fWarn: "Warnhinweis", fCmr: "Als CMR eingestuft (kann Krebs erzeugen, das Erbgut oder die Fortpflanzung schädigen)",
+      legal: "EU-Rechtstext (Englisch), Anhang {a}, Eintrag {r}",
+      allowedH: "Erlaubt, mit EU-Regeln",
+      plainH: "Auf keiner EU-Liste ({n})",
+      plainP: "Die meisten Inhaltsstoffe brauchen keine EU-Liste: Sie sind erlaubt, solange das Produkt sicher ist.",
+      editIngr: "Korrigiere den Text, falls das Foto falsch gelesen wurde, und prüfe erneut:",
+      checkAgain: "Erneut prüfen",
+      ingrSrc: "Regeln für Inhaltsstoffe: CosIng, die EU-Datenbank für kosmetische Inhaltsstoffe, Anhänge II-VI der Verordnung (EG) 1223/2009 (Europäische Kommission, CC BY 4.0), von Horaxis aufbereitet.",
+      noIngr: "Keine Inhaltsstoffliste im Foto gefunden. Fotografiere nur die Liste, scharf, gerade und bei gutem Licht - oder tippe oder füge die Liste in das Feld ein."
+    },
+    fr: {
+      btnIngr: "Photo de la liste des ingrédients",
+      busyIngr: "Lecture de la liste des ingrédients… (la première fois prend quelques secondes)",
+      ingBanH: "Ingrédient interdit trouvé",
+      ingBanP: "{n} ingrédient(s) de cette liste sont interdits dans les cosmétiques de l'UE.",
+      ingCheckH: "Vérifiez ces ingrédients",
+      ingCheckP: "Rien sur cette liste n'est interdit purement et simplement, mais {n} ingrédient(s) ne sont autorisés qu'avec des limites ou des exceptions. La quantité et le type de produit décident si le produit respecte les règles.",
+      ingOkH: "Aucun ingrédient interdit trouvé",
+      ingOkP: "Aucun des {n} ingrédients lus ne figure sur la liste des interdits de l'UE, et aucun ne demande de vérifier une limite.",
+      ingOkWarn: "Nous vérifions seulement les règles de l'UE sur les ingrédients. Nous ne connaissons pas les quantités, ne testons pas le produit et ne savons pas si la liste de la boîte est exacte.",
+      ingShortH: "Cela ne ressemble pas à une liste complète d'ingrédients",
+      ingShortP: "Une liste complète donne tous les ingrédients, séparés par des virgules, en général après « Ingredients: » (souvent Water/Aqua en premier). Les mises en avant comme « ingrédients clés » ne peuvent pas être vérifiées. Photographiez la liste complète au dos de la boîte.",
+      kBan: "Interdit dans les cosmétiques de l'UE",
+      kCond: "Sur la liste des interdits de l'UE, avec exceptions",
+      kLim: "Autorisé seulement avec des limites",
+      kAlg: "Allergène de parfum : autorisé, doit figurer sur l'étiquette",
+      kAlgP: "Autorisé. Il doit être indiqué dans la liste au-delà de 0,001 % dans les produits sans rinçage ou de 0,01 % dans les produits rincés, pour que les personnes allergiques puissent l'éviter.",
+      kPre: "Conservateur autorisé, avec une quantité maximale",
+      kUv: "Filtre UV autorisé, avec une quantité maximale",
+      kCol: "Colorant autorisé",
+      kColBad: "Colorant absent de la liste des colorants autorisés de l'UE",
+      kColBadP: "Seuls les colorants de la liste de l'UE (annexe IV) peuvent être utilisés dans les cosmétiques vendus dans l'UE. {c} n'y figure pas.",
+      fType: "Type de produit", fMax: "Maximum", fOther: "Conditions", fWarn: "Avertissement sur l'étiquette", fCmr: "Classé CMR (peut provoquer le cancer, altérer les gènes ou nuire à la reproduction)",
+      legal: "Texte juridique de l'UE (en anglais), annexe {a}, entrée {r}",
+      allowedH: "Autorisés, avec des règles de l'UE",
+      plainH: "Sur aucune liste de l'UE ({n})",
+      plainP: "La plupart des ingrédients n'ont pas besoin de liste de l'UE : ils sont autorisés tant que le produit est sûr.",
+      editIngr: "Corrigez le texte si la photo a été mal lue, puis vérifiez à nouveau :",
+      checkAgain: "Vérifier à nouveau",
+      ingrSrc: "Règles sur les ingrédients : CosIng, la base de données de l'UE des ingrédients cosmétiques, annexes II-VI du règlement (CE) 1223/2009 (Commission européenne, CC BY 4.0), remaniées par Horaxis.",
+      noIngr: "Aucune liste d'ingrédients trouvée sur la photo. Photographiez seulement la liste, nette, droite et bien éclairée - ou tapez ou collez la liste dans la case."
+    }
+  };
+  LANGS.forEach(function (l) { for (var k in IT[l]) T[l][k] = IT[l][k]; });
+
+  var ingr = null;
+  function loadIngr() { return ingr ? Promise.resolve(ingr) : getJSON(DATA + "ingr.json").then(function (d) { ingr = d; return d; }); }
+
+  function looksLikeIngredients(q) { return (q.match(/,/g) || []).length >= 3 && /[a-z]{3}/i.test(q); }
+
+  function normName(s) {
+    return s.toUpperCase().replace(/\u00a0/g, " ").replace(/[*†‡°º]+/g, "").replace(/\s+/g, " ").replace(/^[\s.;:•·\-]+|[\s.;:•·\-]+$/g, "");
+  }
+  // Split at commas/semicolons/bullets that are not inside brackets; keep bracket text as extra names.
+  function splitIngredients(text) {
+    // photo reading often turns "CI" into "Cl", "CJ" or "C1"
+    var s = text.replace(/\r/g, "").replace(/\b[CG][Il1|J]\s?(\d{5})\b/g, "CI $1").replace(/[ \t]*\n+[ \t]*/g, "\n");
+    var m = s.match(/(ingredients|ingr[eé]dients?|ingrediente|inhaltsstoffe|zutaten|composition|compozi[tț]ie|inci)\s*[:：]/i);
+    if (m) s = s.slice(m.index + m[0].length);
+    s = s.replace(/\b(may contain|peut contenir|kann enthalten|poate con[tț]ine)\s*[:：]?\s*/ig, ", ").replace(/\[\s*\+\/?-?\s*\]|\+\/-/g, ", ");
+    var out = [], depth = 0, cur = "";
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === "(" || ch === "[") depth++;
+      if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
+      if (depth === 0 && /[,;•·]/.test(ch)) { if (cur.trim()) out.push(cur.trim()); cur = ""; continue; }
+      cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    // a line break inside an item: one name wrapped onto two lines, or a comma the photo lost
+    var idx = (ingr && ingr.index) || {};
+    out = [].concat.apply([], out.map(function (x) {
+      if (x.indexOf("\n") < 0) return [x];
+      var joined = x.replace(/\n/g, " "), parts = x.split("\n");
+      if (idx[normName(joined)]) return [joined];
+      return parts.some(function (p) { return idx[normName(p.replace(/[\(\[][^\)\]]*[\)\]]/g, " "))]; }) ? parts : [joined];
+    }));
+    return out.filter(function (x) { return /[a-z]{2}/i.test(x) || /CI\s?\d{5}/i.test(x); }).slice(0, 120);
+  }
+  function namesFor(item) {
+    var names = [], main = item.replace(/[\(\[][^\)\]]*[\)\]]/g, " ");
+    names.push(normName(main));
+    (item.match(/[\(\[]([^\)\]]*)[\)\]]/g) || []).forEach(function (p) {
+      p.slice(1, -1).split(/[,/]/).forEach(function (x) { names.push(normName(x)); });
+    });
+    main.split(/\s\/\s|\//).forEach(function (x) { names.push(normName(x)); });   // "Aqua/Water"
+    return names.filter(function (n, i, a) { return n.length > 1 && a.indexOf(n) === i; });
+  }
+
+  function checkIngredients(text) {
+    return loadIngr().then(function (d) {
+      var items = splitIngredients(text), ciOk = {};
+      d.ci.forEach(function (c) { ciOk[c] = 1; });
+      var res = items.map(function (item) {
+        var hits = [], seen = {}, cis = [];
+        namesFor(item).forEach(function (n) {
+          (d.index[n] || []).forEach(function (i) { if (!seen[i]) { seen[i] = 1; hits.push(d.entries[i]); } });
+        });
+        (item.match(/CI\s?(\d{5})/ig) || []).forEach(function (c) {
+          var num = c.replace(/\D/g, "");
+          if (cis.indexOf(num) < 0) cis.push(num);
+          (d.index["CI " + num] || []).forEach(function (i) { if (!seen[i]) { seen[i] = 1; hits.push(d.entries[i]); } });
+        });
+        var isColour = hits.some(function (e) { return e.k === "col"; });
+        // a colour on the allowed list: its hair-dye limit (Annex III) is about hair dyes, not this product
+        if (isColour) hits = hits.filter(function (e) { return !(e.k === "lim" && /hair dye/i.test(e.t || "")); });
+        var badCi = cis.filter(function (n) { return !ciOk[n]; });
+        var level = 0;   // 0 plain, 1 allowed with rules, 2 check, 3 banned
+        // on an EU allowed list (colour, preservative, UV filter): its other limits are shown, not alarmed
+        var listed = hits.some(function (e) { return e.k === "col" || e.k === "pre" || e.k === "uv"; });
+        hits.forEach(function (e) {
+          var l = e.k === "ban" ? (e.c ? 2 : 3) : e.k === "lim" ? (listed ? 1 : 2) : 1;
+          if (l > level) level = l;
+        });
+        if (badCi.length) level = 3;
+        return { item: item, hits: hits, badCi: badCi, level: level };
+      });
+      return { items: items, res: res };
+    });
+  }
+
+  function entryHtml(e) {
+    var kind = e.k === "ban" ? (e.c ? "kCond" : "kBan") : e.k === "lim" ? "kLim" : e.k === "alg" ? "kAlg" : e.k === "pre" ? "kPre" : e.k === "uv" ? "kUv" : "kCol";
+    var h = '<div class="rule ' + (e.k === "ban" && !e.c ? "r-ban" : (e.k === "ban" || e.k === "lim") ? "r-lim" : "r-ok") + '"><b>' + esc(t(kind)) + "</b>";
+    if (e.k === "alg") return h + "<p>" + esc(t("kAlgP")) + '</p><p class="legal">' + esc(t("legal", { a: e.a, r: e.ref })) + "</p></div>";
+    h += '<p class="legal">' + esc(t("legal", { a: e.a, r: e.ref })) + ": " + esc(e.n) + "</p>";
+    var dl = "";
+    function row(k, v) { if (v) dl += "<dt>" + esc(t(k)) + "</dt><dd>" + esc(v) + "</dd>"; }
+    row("fType", e.t); row("fMax", e.m); row("fOther", e.o); row("fWarn", e.w);
+    if (dl) h += "<dl>" + dl + "</dl>";
+    if (e.cmr) h += '<p class="note">' + esc(t("fCmr")) + " (" + esc(e.cmr) + ")</p>";
+    return h + "</div>";
+  }
+  function ingCard(r) {
+    var h = '<div class="alert ing"><h3>' + esc(r.item) + "</h3>";
+    r.badCi.forEach(function (c) {
+      h += '<div class="rule r-ban"><b>' + esc(t("kColBad")) + "</b><p>" + esc(t("kColBadP", { c: "CI " + c })) + "</p></div>";
+    });
+    var order = { ban: 0, lim: 1, alg: 2, pre: 3, uv: 3, col: 4 };
+    r.hits.slice().sort(function (a, b) { return (order[a.k] - order[b.k]) || ((a.c ? 1 : 0) - (b.c ? 1 : 0)); }).forEach(function (e) { h += entryHtml(e); });
+    return h + "</div>";
+  }
+  function ingrHtml(text, out) {
+    var res = out.res;
+    var bad = res.filter(function (r) { return r.level === 3; });
+    var chk = res.filter(function (r) { return r.level === 2; });
+    var ok = res.filter(function (r) { return r.level === 1; });
+    var plain = res.filter(function (r) { return r.level === 0; });
+    var h = "";
+    if (res.length < 5) h += '<div class="verdict amber"><h2>' + esc(t("ingShortH")) + "</h2><p>" + esc(t("ingShortP")) + "</p></div>";
+    if (bad.length) h += '<div class="verdict red"><h2>' + esc(t("ingBanH")) + "</h2><p>" + esc(t("ingBanP", { n: bad.length })) + "</p></div>";
+    else if (chk.length) h += '<div class="verdict amber"><h2>' + esc(t("ingCheckH")) + "</h2><p>" + esc(t("ingCheckP", { n: chk.length })) + "</p></div>";
+    else if (res.length >= 5) h += '<div class="verdict grey"><h2>' + esc(t("ingOkH")) + "</h2><p>" + esc(t("ingOkP", { n: res.length })) + "</p></div>";
+    h += '<p class="note">' + esc(t("ingOkWarn")) + "</p>";
+    bad.concat(chk).forEach(function (r) { h += ingCard(r); });
+    if (ok.length) {
+      h += "<h3>" + esc(t("allowedH")) + " (" + ok.length + ")</h3>";
+      ok.forEach(function (r) { h += ingCard(r); });
+    }
+    if (plain.length) {
+      h += '<details class="plain"><summary>' + esc(t("plainH", { n: plain.length })) + "</summary><p class=\"muted\">" + esc(t("plainP")) + "</p><p>" +
+        plain.map(function (r) { return esc(r.item); }).join(", ") + "</p></details>";
+    }
+    h += '<form class="again" id="ingrAgain"><label for="ingrText">' + esc(t("editIngr")) + '</label><textarea id="ingrText" rows="5">' + esc(text) + "</textarea>" +
+      '<button class="btn small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
+    return h;
+  }
+  function runIngredients(text) {
+    busy("busyData");
+    return checkIngredients(text).then(function (out) {
+      showResult(ingrHtml(text, out));
+      var f = $("ingrAgain");
+      if (f) f.addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v).catch(fail); });
+    });
+  }
+  function onIngrPhoto(file) {
+    busy("busyIngr");
+    imageToCanvas(file, 2400).then(function (c) { return ocr(c, "eng"); }).then(function (text) {
+      var clean = text.replace(/[ \t]+/g, " ").trim();
+      if (splitIngredients(clean).length < 2) return showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? '<div class="read">' + esc(clean) + "</div>" : ""));
+      return runIngredients(clean);
+    }).catch(fail);
+  }
+
+  // --- wiring ---------------------------------------------------------------
+  document.addEventListener("DOMContentLoaded", function () {
+    if (location.pathname === "/flagged/result") history.replaceState(null, "", "/flagged" + location.search);
+    applyLang();
+    loadMeta().catch(function () {});
+    document.querySelectorAll(".langs button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        lang = b.getAttribute("data-lang");
+        try { localStorage.setItem("flagged_lang", lang); } catch (e) {}
+        applyLang();
+      });
+    });
+    $("inBarcode").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBarcodePhoto(f); });
+    $("inBox").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBoxPhoto(f); });
+    $("inIngr").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onIngrPhoto(f); });
+    $("typeForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = $("inText").value.trim();
+      if (!q) return;
+      var p = /^[\d\s\-]{8,}$/.test(q) ? checkCode(q) : looksLikeIngredients(q) ? runIngredients(q) : checkName(q);
+      p.catch(fail);
+    });
+    $("backBtn").addEventListener("click", function () { history.back(); });
+  });
+})();

@@ -24,3 +24,15 @@
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# horaxis.com/flagged (product check, 2026-12): the page reads photos on the device
+# with WebAssembly (Tesseract.js), so its pages and its own scripts get their own
+# policy: no Google Analytics, no third-party scripts except Cloudflare's cookie-free
+# visitor counter. "! Header" removes the site-wide value set above first.
+/flagged*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://world.openfoodfacts.org https://world.openbeautyfacts.org https://world.openproductsfacts.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+/assets/flagged/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; object-src 'none'
