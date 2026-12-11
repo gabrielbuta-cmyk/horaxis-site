@@ -1029,7 +1029,9 @@
   // Split at commas/semicolons/bullets that are not inside brackets; keep bracket text as extra names.
   function splitIngredients(text) {
     // photo reading often turns "CI" into "Cl", "CJ" or "C1"
-    var s = text.replace(/\r/g, "").replace(/\b[CG][Il1|J]\s?(\d{5})\b/g, "CI $1").replace(/[ \t]*\n+[ \t]*/g, "\n");
+    // ... and a capital I at the start of a word into a small l ("lonone" for "Ionone", "lsopropyl")
+    var s = text.replace(/\r/g, "").replace(/\b[CG][Il1|J]\s?(\d{5})\b/g, "CI $1")
+      .replace(/\b[l1|](onone|sopropyl|sobutyl|sostearyl|sohexadecane|sododecane|sononyl|ron oxides?|midazolidinyl|sopentyldiol|soceteth)/gi, "I$1").replace(/[ \t]*\n+[ \t]*/g, "\n");
     var m = s.match(/(ingredients|ingr[eé]dients?|ingrediente|inhaltsstoffe|zutaten|composition|compozi[tț]ie|inci)\s*[:：]/i);
     if (m) s = s.slice(m.index + m[0].length);
     s = s.replace(/\b(may contain|peut contenir|kann enthalten|poate con[tț]ine)\s*[:：]?\s*/ig, ", ").replace(/\[\s*\+\/?-?\s*\]|\+\/-/g, ", ");
