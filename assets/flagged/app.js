@@ -645,7 +645,12 @@
   var paddle = null;
   function loadPaddle() {
     if (paddle) return paddle;
-    var m = window.__paddleModels || PADDLE, P = BASE + "lib/paddle/";
+    // test switch for comparing readers on a phone: ?reader=small | v5 | latin (default: tiny)
+    var R = { small: { det: "ppocr6_small_det.onnx", rec: "ppocr6_small_rec.onnx", dic: "small_dic.txt" },
+      v5: { det: "ppocr_v5_mobile_det.onnx", rec: "ppocr_v5_mobile_rec.onnx", dic: "ppocrv5_dict.txt" },
+      latin: { det: "ppocr_v5_mobile_det.onnx", rec: "latin_rec.onnx", dic: "latin_dict.txt" } };
+    var pick = (location.search.match(/[?&]reader=(\w+)/) || [])[1];
+    var m = window.__paddleModels || R[pick] || PADDLE, P = BASE + "lib/paddle/";
     paddle = loadScript(BASE + "lib/ort/ort.wasm.min.js").then(function () {
       var ort = window.ort;
       ort.env.wasm.wasmPaths = BASE + "lib/ort/";
