@@ -27,13 +27,13 @@ URL = "https://api.datalake.sante.service.ec.europa.eu/food-additives/download?f
 
 WITHDRAWN = {
     "E171": {"n": "Titanium dioxide", "since": "2022-02-07", "act": "Commission Regulation (EU) 2022/63",
-             "names": ["TITANIUM DIOXIDE", "DIOXID DE TITAN", "TITANDIOXID", "DIOXYDE DE TITANE"]},
+             "names": ["TITANIUM DIOXIDE", "DIOXID DE TITAN", "TITANDIOXID", "DIOXYDE DE TITANE", "BIOXID DE TITAN"]},
     "E128": {"n": "Red 2G", "since": "2007-07-20", "act": "Commission Regulation (EC) No 884/2007",
-             "names": ["RED 2G"]},
+             "names": ["RED 2G", "ROSU 2G", "ROT 2G", "ROUGE 2G"]},
     "E216": {"n": "Propyl p-hydroxybenzoate (propylparaben)", "since": "2006", "act": "Directive 2006/52/EC",
              "names": ["PROPYLPARABEN", "PROPYL PARABEN", "PROPYL P-HYDROXYBENZOATE"]},
     "E203": {"n": "Calcium sorbate", "since": "2018", "act": "Commission Regulation (EU) 2018/98",
-             "names": ["CALCIUM SORBATE"]},
+             "names": ["CALCIUM SORBATE", "SORBAT DE CALCIU", "CALCIUMSORBAT", "SORBATE DE CALCIUM"]},
     "E217": {"n": "Sodium propyl p-hydroxybenzoate", "since": "2006", "act": "Directive 2006/52/EC",
              "names": ["SODIUM PROPYLPARABEN", "SODIUM PROPYL P-HYDROXYBENZOATE"]},
 }
@@ -75,6 +75,29 @@ def expand(code):
         else:
             out.append("E" + n1 + (l1 or "").upper())
     return out
+
+
+def fold(name):
+    """Upper case without accents, so 'Sorbat de potasiu', 'SORBAT DE POTASIU' and 'sorbat de potasiu'
+    all meet: the page folds the label text the same way."""
+    import unicodedata
+    n = name.replace("ș", "s").replace("ş", "s").replace("ț", "t").replace("ţ", "t").replace("Ș", "S").replace("Ş", "S").replace("Ț", "T").replace("Ţ", "T")
+    n = unicodedata.normalize("NFD", n.upper())
+    n = "".join(c for c in n if unicodedata.category(c) != "Mn")
+    n = n.replace("′", "'").replace("–", "-")
+    return re.sub(r"\s+", " ", n).strip(" .;,")
+
+
+def name_variants(name):
+    """'Azorubin (Carmoisin)' -> both; 'Coșenilă, acid carminic, carmine' -> each part."""
+    out = {name}
+    for m in re.findall(r"\(([^()]+)\)", name):
+        out.add(m)
+    base = re.sub(r"\([^()]*\)", "", name).strip()
+    out.add(base)
+    for part in re.split(r",|/|;", base):
+        out.add(part)
+    return {fold(v) for v in out if len(fold(v)) >= 4 and not re.fullmatch(r"[\d\s.,%-]+", v)}
 
 
 def norm(name):
@@ -121,6 +144,29 @@ def main():
                         names.setdefault(syn, k)
     if len(codes) < 250:
         raise SystemExit(f"only {len(codes)} additives read - refusing to publish")
+    # Official names in Romanian, German, French and English (EUR-Lex, Regulation (EU) No 1129/2011,
+    # Annex, Part B), so labels that name additives in words instead of E-numbers are read too.
+    # Stored in the repository: EUR-Lex refuses automated downloads, and the names rarely change.
+    lang_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "additive_names.json")
+    langs = json.load(open(lang_path, encoding="utf-8"))
+    added = 0
+    for lg in ("en", "ro", "de", "fr"):
+        if len(langs.get(lg, {})) < 300:
+            raise SystemExit(f"additive_names.json has too few {lg} names - refusing to publish")
+        for raw_code, nm in langs[lg].items():
+            k = key(raw_code)
+            if k not in codes and k not in WITHDRAWN:
+                continue
+            for v in name_variants(nm):
+                if v not in names:
+                    names[v] = k; added += 1
+    # the official name in the reader's language, for the result cards
+    loc = {}
+    for lg in ("ro", "de", "fr"):
+        for raw_code, nm in langs[lg].items():
+            k = key(raw_code)
+            if (k in codes or k in WITHDRAWN) and "(" not in raw_code:
+                loc.setdefault(k, {})[lg] = nm
     for k, w in WITHDRAWN.items():
         if k in codes:
             raise SystemExit(f"{k} is listed as authorised again - check WITHDRAWN before publishing")
@@ -128,15 +174,17 @@ def main():
             names[nm] = k
     out = {
         "built": time.strftime("%Y-%m-%d"),
-        "codes": {k: {"n": v["n"], "u": v["u"], "c": len(v["cats"])} for k, v in sorted(codes.items())},
-        "names": names,
-        "withdrawn": {k: {kk: vv for kk, vv in w.items() if kk != "names"} for k, w in WITHDRAWN.items()},
+        "codes": {k: dict({"n": v["n"], "u": v["u"], "c": len(v["cats"])},
+                          **({"l": loc[k]} if loc.get(k) else {})) for k, v in sorted(codes.items())},
+        "names": {fold(n): k for n, k in names.items() if len(fold(n)) >= 4},
+        "withdrawn": {k: dict({kk: vv for kk, vv in w.items() if kk != "names"}, **({"l": loc[k]} if loc.get(k) else {}))
+                      for k, w in WITHDRAWN.items()},
         "child": CHILD_WARNING,
     }
     d = os.path.join(site, "assets", "flagged", "data")
     os.makedirs(d, exist_ok=True)
     json.dump(out, open(os.path.join(d, "food.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"done: {len(codes)} authorised additives, {len(names)} names, {len(WITHDRAWN)} withdrawn")
+    print(f"done: {len(codes)} authorised additives, {len(out['names'])} names ({added} from RO/DE/FR/EN), {len(WITHDRAWN)} withdrawn")
 
 
 if __name__ == "__main__":
