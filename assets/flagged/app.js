@@ -921,7 +921,23 @@
   var ingr = null;
   function loadIngr() { return ingr ? Promise.resolve(ingr) : getJSON(DATA + "ingr.json").then(function (d) { ingr = d; return d; }); }
 
-  function looksLikeIngredients(q) { return ((q.match(/,/g) || []).length >= 3 && /[a-z]{3}/i.test(q)) || /\bE\s?-?\d{3}/i.test(q); }
+  // Is the typed text an ingredient list, or a product name (which may also contain commas)?
+  // Yes when it has E-numbers or an "Ingredients:" heading, or when at least 2 of its parts,
+  // and at least 40 % of them, are known ingredient words (EU cosmetic or food lists, or common words).
+  var COMMON_ING = /(^| )(WATER|AQUA|APA|WASSER|EAU|GLYCERINE?|GLICERINA|OIL|ULEI|OL|HUILE|ACID|SAURE|ACIDE|EXTRACT|EXTRAKT|EXTRAIT|SODIUM|SODIU|NATRIUM|POTASSIUM|POTASIU|KALIUM|SUGAR|ZAHAR|ZAHARURI|ZUCKER|SUCRE|SALT|SARE|SALZ|SEL|FLOUR|FAINA|MEHL|FARINE|MILK|LAPTE|MILCH|LAIT|STARCH|AMIDON|STARKE|ALCOHOL|ALKOHOL|ALCOOL|PARFUM|FRAGRANCE|BUTTER|UNT|BEURRE|PROTEIN|PROTEINE|VITAMIN|VITAMINA|VITAMINE|AROMA|AROME|AROMATE|CARNE|MEAT|FLEISCH|VIANDE|PORC|PORK|USTUROI|GARLIC|PIPER|PEPPER|PFEFFER|POIVRE|CONDIMENTE|SPICES|GEWURZE|EPICES|OUA|EGG|EGGS|EIER|OEUFS?|CACAO|COCOA|KAKAO|GRAU|WHEAT|WEIZEN|BLE|SOIA|SOY|SOJA|LECITHINE?|LECITINA|LECITINE|DIMETHICONE|GLYCOL|SULFATE|CETEARYL|TOCOPHEROL|TOCOPHERYL|CITRATE?|BENZOATE?|SORBATE?|EMULGATORI?|EMULSIFIER|EMULSIFIANT|CONSERVANTI?|PRESERVATIVE|ANTIOXIDANTI?|COLORANTI?|COLOUR|COLOR|SLANINA|SFECLA|CIMBRU|ARGILA|GLUCOZA|GLUCOSE|FRUCTOZA|FRUCTOSE|DEXTROZA|DEXTROSE|SIROP|SYRUP|SIRUP|DROJDIE|YEAST|HEFE|LEVURE|SMANTANA|CREAM|SAHNE|CREME|ZER|WHEY|MOLKE|LACTOSERUM|CI \d{5})( |$)/;
+  function looksLikeIngredients(q) {
+    if (/\bE\s?-?\d{3}/i.test(q) || /(^|\n)\s*(ingredients|ingr[eé]dients?|ingrediente|inhaltsstoffe|zutaten|composition|compozi[tț]ie|inci)\s*[:：]/i.test(q)) return Promise.resolve(true);
+    var parts = splitIngredients(q);
+    if (parts.length < 3) return Promise.resolve(false);
+    return Promise.all([loadIngr(), loadFood()]).then(function (d) {
+      var hit = 0;
+      parts.forEach(function (p) {
+        var f = foldText(p.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\d+([.,]\d+)?\s?%/g, " ")).replace(/[^A-Z0-9 \-']/g, " ").replace(/\s+/g, " ").trim();
+        if (f && (d[0].index[f] || d[1].names[f] || COMMON_ING.test(f))) hit++;
+      });
+      return hit >= 2 && hit >= 0.4 * parts.length;
+    });
+  }
 
   function normName(s) {
     return s.toUpperCase().replace(/\u00a0/g, " ").replace(/[*†‡°º]+/g, "").replace(/\s+/g, " ").replace(/^[\s.;:•·\-]+|[\s.;:•·\-]+$/g, "");
@@ -1360,7 +1376,7 @@
       e.preventDefault();
       var q = $("inText").value.trim();
       if (!q) return;
-      var p = /^[\d\s\-]{8,}$/.test(q) ? checkCode(q) : looksLikeIngredients(q) ? runIngredients(q) : checkName(q);
+      var p = /^[\d\s\-]{8,}$/.test(q) ? checkCode(q) : looksLikeIngredients(q).then(function (yes) { return yes ? runIngredients(q) : checkName(q); });
       p.catch(fail);
     });
     $("backBtn").addEventListener("click", function () { history.back(); });
