@@ -34,6 +34,7 @@
       greyWarn: "This does not mean it is safe: the list only holds products that an authority tested and found dangerous. Many dangerous products have no barcode in their alert - try a photo of the box or type the brand and name.",
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
+      gallery: "or choose a saved photo",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
       noCode: "No barcode found in the photo. Hold the phone closer, keep the barcode flat and in focus, or type the numbers under it.",
@@ -76,6 +77,7 @@
       greyWarn: "Asta nu înseamnă că e sigur: lista conține doar produse testate de o autoritate și găsite periculoase. Multe produse periculoase nu au cod de bare în alertă - încearcă o poză a cutiei sau scrie marca și numele.",
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
+      gallery: "sau alege o poză salvată",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
       noCode: "Nu am găsit niciun cod de bare în poză. Ține telefonul mai aproape, codul drept și clar, sau scrie cifrele de sub el.",
@@ -118,6 +120,7 @@
       greyWarn: "Das heißt nicht, dass es sicher ist: Die Liste enthält nur Produkte, die eine Behörde geprüft und als gefährlich eingestuft hat. Viele gefährliche Produkte haben keinen Barcode in ihrer Meldung - versuche ein Foto der Verpackung oder gib Marke und Namen ein.",
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
+      gallery: "oder ein gespeichertes Foto wählen",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
       noCode: "Kein Barcode im Foto gefunden. Halte das Handy näher, den Barcode gerade und scharf, oder tippe die Zahlen darunter ein.",
@@ -160,6 +163,7 @@
       greyWarn: "Cela ne veut pas dire qu'il est sûr : la liste ne contient que les produits testés par une autorité et jugés dangereux. Beaucoup de produits dangereux n'ont pas de code-barres dans leur alerte - essayez une photo de la boîte ou tapez la marque et le nom.",
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
+      gallery: "ou choisir une photo enregistrée",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
       noCode: "Aucun code-barres trouvé sur la photo. Approchez le téléphone, gardez le code bien à plat et net, ou tapez les chiffres en dessous.",
@@ -1258,6 +1262,10 @@
     $("inBarcode").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBarcodePhoto(f); });
     $("inBox").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBoxPhoto(f); });
     $("inIngr").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onIngrPhoto(f); });
+    // the same three checks from a photo already on the phone
+    $("inBarcodeG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBarcodePhoto(f); });
+    $("inBoxG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onBoxPhoto(f); });
+    $("inIngrG").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) onIngrPhoto(f); });
     $("typeForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var q = $("inText").value.trim();
