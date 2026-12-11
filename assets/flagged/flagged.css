@@ -185,3 +185,7 @@ details.plain summary{cursor:pointer;font-weight:600}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .idbox .note{color:var(--muted);background:none;border:0;padding:0;margin:0 0 8px;font-size:13px}
+
+.web{margin:14px 0 4px;text-align:center}
+.web .btn{display:inline-block;text-decoration:none}
+.web .webp{margin:6px 0 0;font-size:.8rem;color:var(--muted,#94a3b8)}

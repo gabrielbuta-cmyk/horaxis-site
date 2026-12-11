@@ -136,13 +136,29 @@ def parse(dirpath):
             m = re.search(r"alertDetail/(\d+)", ref)
             recs[case] = {
                 "case": case, "id": m.group(1) if m else "", "date": one("publicationDate"),
-                "cat": one("category"), "product": one("product"), "brand": g("brand"), "name": one("name"),
+                "cat": one("category"), "product": one("product"), "brand": g("brand"), "name": fix_name(one("name")),
                 "barcode": g("barcode"), "model": g("type_numberOfModel"), "batch": g("batchNumber"),
                 "risk": g("riskType"), "danger": one("danger"), "measures": split_labels(one("measures")),
                 "notifying": one("notifyingCountry"), "origin": one("countryOfOrigin"), "level": one("level"),
                 "online": bool(g("onlineTrader")),
             }
     return recs
+
+
+def fix_name(n):
+    """The EU file sometimes glues several names: 'ProclipperProclipperUnknownUnknown',
+    '1) Toy Train2) Speed Top Truck Car3) Unknown'. Drop 'Unknown', space out numbered parts,
+    keep one copy of a name written twice."""
+    if not n:
+        return n
+    n = re.sub(r"\s+", " ", n)
+    n = re.sub(r"(?<=[^\s\d(])(?=\d{1,2}[).]\s?[^\s\d])", " ", n)
+    n = re.sub(r"Unknown|UNKNOWN", " ", n)
+    for _ in range(3):
+        n = re.sub(r"(?:^|\s)\d{1,2}[).]\s*(?=\d{1,2}[).]|$)", " ", n)
+    n = re.sub(r"\s+", " ", n).strip(" ;,-/")
+    m = re.fullmatch(r"(.{3,}?)\1+", n)
+    return m.group(1) if m else n
 
 
 def split_labels(s):

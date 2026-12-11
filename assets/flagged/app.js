@@ -32,6 +32,7 @@
       redH: "Flagged in the EU", redP: "This barcode appears in {n} official EU alert(s) for a dangerous product.",
       greyH: "Not on the EU list", greyP: "Barcode {c} is not in any of the {n} EU alerts since 2005.",
       greyWarn: "This does not mean it is safe: the list only holds products that an authority tested and found dangerous. Many dangerous products have no barcode in their alert - try a photo of the box or type the brand and name.",
+      webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
       noCode: "No barcode found in the photo. Hold the phone closer, keep the barcode flat and in focus, or type the numbers under it.",
@@ -72,6 +73,7 @@
       redH: "Semnalat în UE", redP: "Acest cod de bare apare în {n} alertă(e) oficială(e) a UE pentru un produs periculos.",
       greyH: "Nu e pe lista UE", greyP: "Codul {c} nu apare în niciuna dintre cele {n} alerte UE din 2005.",
       greyWarn: "Asta nu înseamnă că e sigur: lista conține doar produse testate de o autoritate și găsite periculoase. Multe produse periculoase nu au cod de bare în alertă - încearcă o poză a cutiei sau scrie marca și numele.",
+      webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
       noCode: "Nu am găsit niciun cod de bare în poză. Ține telefonul mai aproape, codul drept și clar, sau scrie cifrele de sub el.",
@@ -112,6 +114,7 @@
       redH: "In der EU gemeldet", redP: "Dieser Barcode steht in {n} offiziellen EU-Warnmeldung(en) zu einem gefährlichen Produkt.",
       greyH: "Nicht auf der EU-Liste", greyP: "Barcode {c} steht in keiner der {n} EU-Meldungen seit 2005.",
       greyWarn: "Das heißt nicht, dass es sicher ist: Die Liste enthält nur Produkte, die eine Behörde geprüft und als gefährlich eingestuft hat. Viele gefährliche Produkte haben keinen Barcode in ihrer Meldung - versuche ein Foto der Verpackung oder gib Marke und Namen ein.",
+      webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
       noCode: "Kein Barcode im Foto gefunden. Halte das Handy näher, den Barcode gerade und scharf, oder tippe die Zahlen darunter ein.",
@@ -152,6 +155,7 @@
       redH: "Signalé dans l'UE", redP: "Ce code-barres figure dans {n} alerte(s) officielle(s) de l'UE sur un produit dangereux.",
       greyH: "Absent de la liste de l'UE", greyP: "Le code {c} ne figure dans aucune des {n} alertes de l'UE depuis 2005.",
       greyWarn: "Cela ne veut pas dire qu'il est sûr : la liste ne contient que les produits testés par une autorité et jugés dangereux. Beaucoup de produits dangereux n'ont pas de code-barres dans leur alerte - essayez une photo de la boîte ou tapez la marque et le nom.",
+      webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
       noCode: "Aucun code-barres trouvé sur la photo. Approchez le téléphone, gardez le code bien à plat et net, ou tapez les chiffres en dessous.",
@@ -223,8 +227,13 @@
   window.addEventListener("popstate", function () { show("start"); });
 
   // one retry: shop Wi-Fi and mobile data drop requests now and then
+  // and a request that hangs is given up after 45 s, so the page never keeps loading forever
   function getJSON(u, again) {
-    return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); })
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+    return fetch(u, ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; })
       .catch(function (e) {
         if (again) throw e;
         return new Promise(function (ok) { setTimeout(ok, 700); }).then(function () { return getJSON(u, true); });
@@ -512,12 +521,17 @@
   function redHtml(list) {
     return '<div class="verdict red"><h2>' + esc(t("redH")) + "</h2><p>" + esc(t("redP", { n: list.length })) + "</p></div>" + list.map(card).join("");
   }
+  // A plain link the user taps: the search runs in their own new tab, this page sends nothing.
+  function webHtml(code) {
+    return '<div class="web"><a class="btn go small" href="https://www.google.com/search?q=' + encodeURIComponent(code) +
+      '" target="_blank" rel="noopener noreferrer">' + esc(t("webH")) + '</a><p class="webp">' + esc(t("webP")) + "</p></div>";
+  }
   function tipsHtml() {
     return "<h3>" + esc(t("tipsH")) + '</h3><ul class="tips">' + t("tips").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
       '<button class="btn small share" data-share="">' + esc(t("share")) + "</button>";
   }
   function greyHtml(c) {
-    return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("greyP", { c: c, n: fmt(meta.alerts) })) + '</p></div><div class="idbox" id="idBox" hidden></div><p class="note">' + esc(t("greyWarn")) + "</p>" + tipsHtml();
+    return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("greyP", { c: c, n: fmt(meta.alerts) })) + '</p></div><div class="idbox" id="idBox" hidden></div>' + webHtml(c) + '<p class="note">' + esc(t("greyWarn")) + "</p>" + tipsHtml();
   }
   function candHtml(q, list) {
     var short = q.length > 60 ? q.slice(0, 60) + "…" : q;
