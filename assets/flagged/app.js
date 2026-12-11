@@ -1090,7 +1090,7 @@
       }
       return best ? best.toLowerCase().replace(/(^|[\s\-\/(])([a-z])/g, function (_, p, c) { return p + c.toUpperCase(); }) : x;
     });
-    return kept.filter(function (x) { return /[a-z]{2}/i.test(x) || /CI\s?\d{5}/i.test(x); }).slice(0, 120);
+    return kept.map(function (x) { return x.replace(/\s*\n\s*/g, " "); }).filter(function (x) { return /[a-z]{2}/i.test(x) || /CI\s?\d{5}/i.test(x); }).slice(0, 120);
   }
   // edit distance, giving up once it is over the limit
   function editDist(a, b, lim) {

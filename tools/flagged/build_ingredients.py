@@ -131,6 +131,14 @@ def main():
             # the chemical name itself, only when it is a plain name (not a description of a group)
             if len(chem) <= 60 and not re.search(r"[(),\[\]:]|\band\b|\bits\b|\bsalts\b|\bexcept\b", chem, re.I):
                 names.append(norm(chem))
+            # a mixture entry ("CITRIC ACID (AND) SILVER CITRATE") is about the mixture only: its parts
+            # on their own (plain citric acid) must not get the mixture's rules
+            parts = set()
+            for n in names:
+                if "(AND)" in n:
+                    parts |= {norm(x) for x in n.split("(AND)")}
+            if parts:
+                names = [n for n in names if n not in parts]
             for n in set(names):
                 n = re.sub(r"^CI\s?(\d{5})$", r"CI \1", n)
                 add(n, i)
