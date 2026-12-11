@@ -19,6 +19,10 @@
 # cache would keep returning visitors on old CSS/JS after every site change.
 # One rule only - overlapping rules are merged by Cloudflare into a
 # contradictory Cache-Control.
+/assets/flagged/data/*
+  ! Cache-Control
+  Cache-Control: no-cache
+
 /assets/*
   Cache-Control: public, max-age=3600
 
