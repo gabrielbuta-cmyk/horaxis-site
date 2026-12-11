@@ -1065,13 +1065,15 @@
     }
     function known(n) { return !!(inci.set[n] || idx[n] || inci.cmp[n.replace(/[^A-Z0-9]/g, "")]); }
     function canon(n) { return inci.set[n] || idx[n] ? n : inci.cmp[n.replace(/[^A-Z0-9]/g, "")] || n; }
-    function add(n) { if (!seen[n]) { seen[n] = 1; out.push(n); } }
+    function add(n) { var k = n.replace(/[^A-Z0-9]/gi, "").toUpperCase(); if (!seen[k]) { seen[k] = 1; out.push(n); } }
+    // a separator lost after a bracket at a line end: "Parfum (Fragrance) Triethanolamine" is two names
+    items = [].concat.apply([], items.map(function (x) { return x.split(/\)\s+(?=[A-Za-z])/).map(function (p, i, all) { return i < all.length - 1 ? p + ")" : p; }); }));
     items.forEach(function (x) {
       if (/CI\s?\d{5}/i.test(x)) { add(x); return; }
       var main = normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " ")), inBr = (x.match(/[\(\[]([^\)\]]*)[\)\]]/g) || []).map(function (b) { return normName(b.replace(/[\(\)\[\]]/g, " ")); });
       // the name itself, or a short name with a known name in brackets ("FRAGRANCE (PARFUM)")
-      if (known(main) || known(normName(x)) || (main.split(" ").length <= 2 && inBr.some(known))) {
-        var key = known(main) ? main : normName(x);
+      if (known(main) || known(normName(x))) {
+        var key = (known(main) ? canon(main) : canon(normName(x))).replace(/[^A-Z0-9]/g, "");
         if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "")); }
         return;
       }
