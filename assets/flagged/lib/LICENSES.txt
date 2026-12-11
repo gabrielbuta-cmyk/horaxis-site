@@ -659,6 +659,6 @@ nuclear facility.
 
 == PaddleOCR PP-OCR models (Apache-2.0), PaddlePaddle authors, https://github.com/PaddlePaddle/PaddleOCR ==
 Converted to ONNX and distributed by eSearch-OCR (https://github.com/xushengfeng/eSearch-OCR, release 4.0.0).
-Files: lib/paddle/ppocr6_tiny_det.onnx, ppocr6_tiny_rec.onnx, tiny_dic.txt.
+Files: lib/paddle/ppocr6_tiny_det.onnx, ppocr6_tiny_rec.onnx, tiny_dic.txt, ppocr6_small_det.onnx, ppocr6_small_rec.onnx, small_dic.txt.
 == eSearch-OCR 8.5.2 (Apache-2.0), xushengfeng == full text: lib/paddle/esearch-ocr-LICENSE.txt
 == ONNX Runtime Web 1.31.1 (MIT), Microsoft Corporation == full text: lib/ort/LICENSE.txt

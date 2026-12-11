@@ -350,7 +350,7 @@
   function askDb(db, code) {
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
-    return fetch(db[1] + "/api/v2/product/" + code + ".json?fields=product_name,product_name_" + lang + ",brands", ctl ? { signal: ctl.signal } : {})
+    return fetch(db[1] + "/api/v2/product/" + code + ".json?fields=product_name,product_name_" + lang + ",brands,categories_tags,nutrition_grades,nutriments", ctl ? { signal: ctl.signal } : {})
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         clearTimeout(timer);
@@ -358,13 +358,17 @@
         var name = p && (p["product_name_" + lang] || p.product_name);
         if (!name) return null;
         var brand = (p.brands || "").split(",")[0].trim();
-        return { name: name.trim(), brand: brand, src: db[0], url: db[1] + "/product/" + code, food: db[0] === "Open Food Facts" };
+        // anyone can add a product to Open Food Facts, also a shampoo: count it as food only when the
+        // entry has real food details (food categories or nutrition values)
+        var cats = (p.categories_tags || []).length, nut = p.nutriments && Object.keys(p.nutriments).some(function (k) { return /^(energy|fat|sugars|proteins|salt|carbohydrates)/.test(k); });
+        return { name: name.trim(), brand: brand, src: db[0], url: db[1] + "/product/" + code, food: db[0] === "Open Food Facts" && (cats > 0 || !!nut || !!p.nutrition_grades) };
       })
       .catch(function () { clearTimeout(timer); return null; });
   }
   function lookupName(code) {
     return Promise.all(OPEN_DB.map(function (db) { return askDb(db, code); })).then(function (all) {
-      var f = all.filter(Boolean)[0];
+      // a cosmetic or other-product entry wins over a food entry without food details
+      var got = all.filter(Boolean), f = got.filter(function (x) { return x.food; })[0] || got.filter(function (x) { return x.src !== "Open Food Facts"; })[0] || got[0];
       var box = document.getElementById("idBox");
       if (!f || !box || location.pathname !== "/flagged/result") return;
       var full = (f.brand && f.name.toLowerCase().indexOf(f.brand.toLowerCase()) < 0 ? f.brand + " " : "") + f.name;
@@ -472,10 +476,15 @@
           var ids = names[w] || [];
           if (w.length >= 8 && ids.length && ids.length <= 25 && oneBrand(ids)) ids.forEach(function (i) { rare[i] = (rare[i] || 0) + 1; });
         });
-        var rids = Object.keys(rare).map(Number).sort(function (a, b) { return rare[b] - rare[a]; });
+        var rids = Object.keys(rare).map(Number);
         if (!rids.length) return showResult(candHtml(q, []));
-        var best = rare[rids[0]];
-        return alerts(rids.filter(function (i) { return rare[i] === best; }).slice(0, 8)).then(function (list) { showResult(candHtml(q, list)); });
+        // the rare word finds the candidates; every other word read ("1 HOUR EXPRESS") ranks them
+        var rs = {};
+        rids.forEach(function (i) { rs[i] = rare[i] * 10; });
+        all.forEach(function (w) { (names[w] || []).forEach(function (i) { if (rs[i] !== undefined) rs[i] += 1; }); });
+        rids.sort(function (a, b) { return rs[b] - rs[a]; });
+        var bestR = rare[rids[0]];
+        return alerts(rids.filter(function (i) { return rare[i] === bestR; }).slice(0, 8)).then(function (list) { showResult(candHtml(q, list)); });
       }
       var own = {}, ownBrand = {};
       hit.keys.forEach(function (k) { brandIdx[k].forEach(function (i) { own[i] = 1; (ownBrand[i] = ownBrand[i] || []).push(k); }); });
@@ -596,14 +605,28 @@
     return out.sort(function (a, b) { return b.f - a.f; });
   }
   var STRIPES = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "itf"], SQUARES = ["data_matrix", "qr_code"];
+  // Faint bars (dark green on cream, a little blur) defeat the readers; a grey copy with the
+  // contrast stretched (darkest 2 % black, lightest 2 % white) reads where the photo does not.
+  function stretch(c) {
+    var o = document.createElement("canvas"); o.width = c.width; o.height = c.height;
+    var x = o.getContext("2d"); x.drawImage(c, 0, 0);
+    var im = x.getImageData(0, 0, o.width, o.height), d = im.data, n = d.length / 4, h = new Array(256).fill(0), i;
+    for (i = 0; i < d.length; i += 4) { var g = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; d[i] = g; h[g]++; }
+    var lo = 0, hi = 255, acc = 0;
+    while (lo < 255 && (acc += h[lo]) < n * 0.02) lo++;
+    acc = 0; while (hi > 0 && (acc += h[hi]) < n * 0.02) hi--;
+    var span = Math.max(1, hi - lo);
+    for (i = 0; i < d.length; i += 4) { var v = Math.max(0, Math.min(255, (d[i] - lo) * 255 / span)); d[i] = d[i + 1] = d[i + 2] = v; }
+    x.putImageData(im, 0, 0);
+    return o;
+  }
   function decodeBarcode(canvas) {
     var formats = STRIPES.concat(SQUARES), native = Promise.resolve(null);
     if ("BarcodeDetector" in window) {
       native = window.BarcodeDetector.getSupportedFormats().then(function (sup) {
-        return new window.BarcodeDetector({ formats: formats.filter(function (f) { return sup.indexOf(f) >= 0; }) }).detect(canvas);
-      }).then(function (r) {
-        for (var i = 0; i < r.length; i++) { var g = gtinIn(r[i].rawValue); if (g) return g; }
-        return null;
+        var det = new window.BarcodeDetector({ formats: formats.filter(function (f) { return sup.indexOf(f) >= 0; }) });
+        function pick(r) { for (var i = 0; i < r.length; i++) { var g = gtinIn(r[i].rawValue); if (g) return g; } return null; }
+        return det.detect(canvas).then(pick).then(function (g) { return g || det.detect(stretch(canvas)).then(pick); });
       }).catch(function () { return null; });
     }
     return native.then(function (v) {
@@ -620,7 +643,8 @@
         var stripes = [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.ITF], squares = [F.DATA_MATRIX, F.QR_CODE];
         // striped codes: straight, then turned a quarter; square codes read in any direction,
         // but a small one in a big photo is found more easily on a smaller copy
-        var tries = [[canvas, stripes], [rotate(canvas), stripes], [canvas, squares]];
+        var hc = stretch(canvas);
+        var tries = [[canvas, stripes], [hc, stripes], [rotate(canvas), stripes], [rotate(hc), stripes], [canvas, squares]];
         for (var i = 0; i < tries.length; i++) { var g = read(tries[i][0], tries[i][1]); if (g) return g; }
         // This reader finds a square code only when it sits in the middle of the picture: first find
         // the small, busy, square-shaped spots (a printed code), then read each one cut out on its own.
@@ -642,16 +666,18 @@
   // Much better than the old reader on real photos (coloured labels, curved tubes, logos).
   // The old reader (Tesseract) stays as the fallback if the new one cannot load.
   var PADDLE = { det: "ppocr6_tiny_det.onnx", rec: "ppocr6_tiny_rec.onnx", dic: "tiny_dic.txt" };
-  var paddle = null;
-  function loadPaddle() {
-    if (paddle) return paddle;
-    // test switch for comparing readers on a phone: ?reader=small | v5 | latin (default: tiny)
-    var R = { small: { det: "ppocr6_small_det.onnx", rec: "ppocr6_small_rec.onnx", dic: "small_dic.txt" },
-      v5: { det: "ppocr_v5_mobile_det.onnx", rec: "ppocr_v5_mobile_rec.onnx", dic: "ppocrv5_dict.txt" },
-      latin: { det: "ppocr_v5_mobile_det.onnx", rec: "latin_rec.onnx", dic: "latin_dict.txt" } };
+  var paddles = {};
+  // ingredient lists: the bigger "small" model (reads small print far better on real labels);
+  // box fronts: the tiny one (big letters, faster)
+  var SMALL = { det: "ppocr6_small_det.onnx", rec: "ppocr6_small_rec.onnx", dic: "small_dic.txt" };
+  function loadPaddle(want) {
+    var key = want || "tiny";
+    if (paddles[key]) return paddles[key];
+    // test switch for comparing readers on a phone: ?reader=small | tiny
+    var R = { small: SMALL, tiny: PADDLE };
     var pick = (location.search.match(/[?&]reader=(\w+)/) || [])[1];
-    var m = window.__paddleModels || R[pick] || PADDLE, P = BASE + "lib/paddle/";
-    paddle = loadScript(BASE + "lib/ort/ort.wasm.min.js").then(function () {
+    var m = window.__paddleModels || R[pick] || (key === "small" ? SMALL : PADDLE), P = BASE + "lib/paddle/";
+    var p0 = loadScript(BASE + "lib/ort/ort.wasm.min.js").then(function () {
       var ort = window.ort;
       ort.env.wasm.wasmPaths = BASE + "lib/ort/";
       ort.env.wasm.numThreads = 1;
@@ -660,12 +686,15 @@
           return x[0].init({ ort: ort, det: { input: P + m.det }, rec: { input: P + m.rec, decodeDic: x[1], optimize: { space: true } } });
         });
     });
-    paddle.catch(function () { paddle = null; });
-    return paddle;
+    paddles[key] = p0;
+    p0.catch(function () { delete paddles[key]; });
+    return p0;
   }
-  function paddleRead(canvas) {
+  function paddleRead(canvas, want) {
     var guard = new Promise(function (_, bad) { setTimeout(function () { bad(new Error("paddle timeout")); }, 120000); });
-    return Promise.race([loadPaddle().then(function (p) { return p.ocr(canvas); }), guard]).then(function (r) {
+    return Promise.race([loadPaddle(want).then(function (p) { return p.ocr(canvas); }), guard]).then(function (r) {
+      // the model's dictionary also has Chinese/Japanese signs; labels in our four languages never need them
+      (r.src || []).forEach(function (l) { if (l.text) l.text = l.text.replace(/[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]/g, "").replace(/\s{2,}/g, " "); });
       var lines = (r.src || []).filter(function (l) { return l.text && l.text.trim(); });
       // top to bottom, then left to right
       lines.sort(function (a, b) {
@@ -675,16 +704,16 @@
       var mean = lines.length ? lines.reduce(function (s, l) { return s + (l.mean || 0); }, 0) / lines.length : 0;
       // Letter height of each line. A box front has its brand and name in big letters; small print far
       // below that size is often not the product at all (a photo of a screen catches the browser's
-      // bookmarks and tabs), so "big" keeps only lines at least a third as tall as the tallest line.
+      // bookmarks and tabs), so "big" keeps only lines at least a fifth as tall as the tallest line.
       function hgt(b) { function d(p, q) { return Math.hypot(p[0] - q[0], p[1] - q[1]); } return Math.min(d(b[0], b[1]), d(b[1], b[2])); }
       var hs = lines.map(function (l) { return hgt(l.box); }), sorted = hs.slice().sort(function (x, y) { return y - x; });
       var ref = sorted[0] || 0;
-      var big = lines.filter(function (l, k) { return hs[k] >= 0.33 * ref; }).map(function (l) { return l.text.trim(); }).join("\n");
+      var big = lines.filter(function (l, k) { return hs[k] >= 0.2 * ref; }).map(function (l) { return l.text.trim(); }).join("\n");
       return { text: lines.map(function (l) { return l.text.trim(); }).join("\n"), big: big, confidence: mean * 100 };
     });
   }
-  function ocr(canvas, only, raw) {
-    return paddleRead(canvas).then(function (d) { return raw ? d : d.text; }, function (e) {
+  function ocr(canvas, only, raw, want) {
+    return paddleRead(canvas, want).then(function (d) { return raw ? d : d.text; }, function (e) {
       if (window.console) console.warn("paddle failed, old reader used", e);
       return tessOcr(canvas, only, raw);
     });
@@ -1279,7 +1308,7 @@
   }
   function onIngrPhoto(file) {
     busy("busyIngr");
-    imageToCanvas(file, 2400).then(function (c) { return ocr(c); }).then(function (text) {
+    imageToCanvas(file, 2400).then(function (c) { return ocr(c, null, false, "small"); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
       if (splitIngredients(clean).length < 2) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));

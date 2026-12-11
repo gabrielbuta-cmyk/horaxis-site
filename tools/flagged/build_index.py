@@ -154,6 +154,8 @@ def fix_danger(d):
     d = re.sub(r"[ \t]*&[ \t]*(?=\n|$)", "", d)
     d = re.sub(r"(?m)^[ \t]*&[ \t]*", "", d)
     d = re.sub(r"[ \t]+\n", "\n", d)
+    # sentences glued at the full stop ("swallowed.The product"): put the space back
+    d = re.sub(r"([a-zà-ÿăâîșțşţäöüß%)])\.([A-ZÀ-ÞĂÂÎȘȚŞŢÄÖÜ][a-zà-ÿăâîșțşţäöüß])", r"\1. \2", d)
     return re.sub(r"\n{3,}", "\n\n", d).strip()
 
 
