@@ -1035,9 +1035,10 @@
   function loadInci() {
     return inci ? Promise.resolve(inci) : getJSON(DATA + "inci.json").then(function (d) {
       var set = {}, by = {};
-      d.names.forEach(function (n) { set[n] = 1; var k = n.charAt(0); (by[k] = by[k] || []).push(n); });
-      inci = { set: set, by: by }; return inci;
-    }).catch(function () { inci = { set: {}, by: {} }; return inci; });
+      var cmp = {};
+      d.names.forEach(function (n) { set[n] = 1; cmp[n.replace(/[^A-Z0-9]/g, "")] = n; var k = n.charAt(0); (by[k] = by[k] || []).push(n); });
+      inci = { set: set, by: by, cmp: cmp }; return inci;
+    }).catch(function () { inci = { set: {}, by: {}, cmp: {} }; return inci; });
   }
   // Photo text: keep only real ingredient names. A name a letter or two off a glossary name is corrected
   // to it ("CTRAL" -> CITRAL); text that is no ingredient name at all (directions, slogans) is left out.
@@ -1058,7 +1059,8 @@
       }
       return best;
     }
-    function known(n) { return !!(inci.set[n] || idx[n]); }
+    function known(n) { return !!(inci.set[n] || idx[n] || inci.cmp[n.replace(/[^A-Z0-9]/g, "")]); }
+    function canon(n) { return inci.set[n] || idx[n] ? n : inci.cmp[n.replace(/[^A-Z0-9]/g, "")] || n; }
     function add(n) { if (!seen[n]) { seen[n] = 1; out.push(n); } }
     items.forEach(function (x) {
       if (/CI\s?\d{5}/i.test(x)) { add(x); return; }
@@ -1077,7 +1079,7 @@
         var hit = null, len;
         for (len = Math.min(6, w.length - p); len >= 1 && !hit; len--) {
           var c = w.slice(p, p + len).join(" ");
-          if (known(c)) hit = c;
+          if (known(c)) hit = canon(c);
         }
         if (!hit) for (len = Math.min(4, w.length - p); len >= 1 && !hit; len--) hit = fuzzy(w.slice(p, p + len).join(" "));
         if (hit) { add(hit); got++; p += len + 1; } else p++;
@@ -1086,6 +1088,10 @@
     });
     // a word left over from a name split over two lines or two video frames ("BETAINE" after
     // "COCAMIDOPROPYL BETAINE", "ACETATE" after "TOCOPHERYL ACETATE") is not a second ingredient
+    var has = function (w) { return out.some(function (n) { return normName(n).split(" ").indexOf(w) >= 0; }); };
+    [["PARFUM", "FRAGRANCE"], ["AQUA", "WATER"]].forEach(function (p) {
+      if (has(p[0]) && has(p[1])) out = out.filter(function (n) { var k = normName(n); if (k === p[1]) { dropped++; return false; } return true; });
+    });
     var full = out.map(function (n) { return normName(n); });
     out = out.filter(function (n, i) {
       var k = full[i];
@@ -1123,16 +1129,16 @@
       // line that did not end with a comma, is other text ("FOLLOW US", warnings, directions)
       var ls = sec.split("\n"), keep = [];
       for (var q = 0; q < ls.length; q++) {
-        if (q > 0 && !/,/.test(ls[q]) && !/,\s*$/.test(ls[q - 1])) break;
+        if (q > 0 && !/[,;]/.test(ls[q]) && !/[,;]\s*$/.test(ls[q - 1])) break;
         keep.push(ls[q]);
       }
       sec = keep.join("\n").trim();
-      if (/,/.test(sec)) return sec;
+      if (/[,;]/.test(sec)) return sec;
     }
     var lines = t.split(/\n|\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/), groups = [], cur = null;
     lines.forEach(function (l) {
-      var c = (l.match(/,/g) || []).length;
-      if (c || (cur && /,\s*$/.test(cur.last))) {
+      var c = (l.match(/[,;]/g) || []).length;
+      if (c || (cur && /[,;]\s*$/.test(cur.last))) {
         if (!cur) { cur = { text: [], commas: 0, last: "" }; groups.push(cur); }
         cur.text.push(l); cur.commas += c; cur.last = l;
       } else cur = null;
@@ -1600,8 +1606,9 @@
         var tx = (l.text || "").replace(/[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F]/g, "").trim();
         var xs = l.box.map(function (p) { return p[0]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
         var y = (l.box[0][1] + l.box[2][1]) / 2;
-        if (x0 < 0.04 * W) tx = tx.indexOf(",") >= 0 ? tx.slice(tx.indexOf(",") + 1) : "";
-        if (x1 > 0.96 * W) tx = tx.lastIndexOf(",") >= 0 ? tx.slice(0, tx.lastIndexOf(",") + 1) : "";
+        var f1 = tx.search(/[,;]/), l1 = Math.max(tx.lastIndexOf(","), tx.lastIndexOf(";"));
+        if (x0 < 0.04 * W) { tx = f1 >= 0 ? tx.slice(f1 + 1) : ""; l1 = Math.max(tx.lastIndexOf(","), tx.lastIndexOf(";")); }
+        if (x1 > 0.96 * W) tx = l1 >= 0 ? tx.slice(0, l1 + 1) : "";
         return { y: y, x: x0, t: tx.trim() };
       }).filter(function (l) { return l.t; }).sort(function (a, b) { return Math.abs(a.y - b.y) > 12 ? a.y - b.y : a.x - b.x; })
         .map(function (l) { return l.t; }).join("\n");
