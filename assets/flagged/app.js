@@ -589,7 +589,46 @@
   }
   // The text reader downloads ~10 MB the first time. If that fails (weak signal), its worker
   // reports the error outside the promise, so a time limit and an error hook end the wait.
+  // Photo text reader: PaddleOCR models (Apache-2.0) run on the phone with ONNX Runtime Web (MIT).
+  // Much better than the old reader on real photos (coloured labels, curved tubes, logos).
+  // The old reader (Tesseract) stays as the fallback if the new one cannot load.
+  var PADDLE = { det: "ppocr6_tiny_det.onnx", rec: "ppocr6_tiny_rec.onnx", dic: "tiny_dic.txt" };
+  var paddle = null;
+  function loadPaddle() {
+    if (paddle) return paddle;
+    var m = window.__paddleModels || PADDLE, P = BASE + "lib/paddle/";
+    paddle = loadScript(BASE + "lib/ort/ort.wasm.min.js").then(function () {
+      var ort = window.ort;
+      ort.env.wasm.wasmPaths = BASE + "lib/ort/";
+      ort.env.wasm.numThreads = 1;
+      return Promise.all([import(P + "esearch-ocr.js"), fetch(P + m.dic).then(function (r) { if (!r.ok) throw new Error("dic"); return r.text(); })])
+        .then(function (x) {
+          return x[0].init({ ort: ort, det: { input: P + m.det }, rec: { input: P + m.rec, decodeDic: x[1], optimize: { space: true } } });
+        });
+    });
+    paddle.catch(function () { paddle = null; });
+    return paddle;
+  }
+  function paddleRead(canvas) {
+    var guard = new Promise(function (_, bad) { setTimeout(function () { bad(new Error("paddle timeout")); }, 120000); });
+    return Promise.race([loadPaddle().then(function (p) { return p.ocr(canvas); }), guard]).then(function (r) {
+      var lines = (r.src || []).filter(function (l) { return l.text && l.text.trim(); });
+      // top to bottom, then left to right
+      lines.sort(function (a, b) {
+        var ay = (a.box[0][1] + a.box[2][1]) / 2, by = (b.box[0][1] + b.box[2][1]) / 2;
+        return Math.abs(ay - by) > 12 ? ay - by : a.box[0][0] - b.box[0][0];
+      });
+      var mean = lines.length ? lines.reduce(function (s, l) { return s + (l.mean || 0); }, 0) / lines.length : 0;
+      return { text: lines.map(function (l) { return l.text.trim(); }).join("\n"), confidence: mean * 100 };
+    });
+  }
   function ocr(canvas, only, raw) {
+    return paddleRead(canvas).then(function (d) { return raw ? d : d.text; }, function (e) {
+      if (window.console) console.warn("paddle failed, old reader used", e);
+      return tessOcr(canvas, only, raw);
+    });
+  }
+  function tessOcr(canvas, only, raw) {
     var want = only || (lang === "en" ? "eng" : "eng+" + OCR_LANG[lang]);
     var failNow = null;
     var guard = new Promise(function (_, bad) {
