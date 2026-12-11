@@ -31,6 +31,8 @@
 # visitor counter. "! Header" removes the site-wide value set above first.
 /flagged*
   ! Content-Security-Policy
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()
   Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://world.openfoodfacts.org https://world.openbeautyfacts.org https://world.openproductsfacts.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 /assets/flagged/*

@@ -35,7 +35,7 @@
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
       gallery: "or choose a saved photo",
-      pickCam: "Take a photo", pickGal: "Choose from gallery", pickX: "Cancel",
+      pickCam: "Take a photo", pickGal: "Choose from gallery", pickVid: "Film the list (round bottle)", vidHint: "Hold the list close. Press Start, then turn the bottle slowly, all the way round the list.", vidGo: "Start", vidStop: "Done", vidRec: "Filming… {n} sharp pictures", vidRead: "Reading picture {i} of {n}…", vidNoCam: "The camera could not be opened. Allow the camera for this page, or take photos instead.", vidNone: "No sharp picture. Hold the phone still for a moment and turn the bottle more slowly.", pickX: "Cancel",
       editRead: "correct it if something was misread",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
@@ -80,7 +80,7 @@
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
       gallery: "sau alege o poză salvată",
-      pickCam: "Fă o poză", pickGal: "Alege din galerie", pickX: "Renunță",
+      pickCam: "Fă o poză", pickGal: "Alege din galerie", pickVid: "Filmează lista (sticlă rotundă)", vidHint: "Ține lista aproape. Apasă Start, apoi rotește încet sticla, pe toată lungimea listei.", vidGo: "Start", vidStop: "Gata", vidRec: "Filmez… {n} imagini clare", vidRead: "Citesc imaginea {i} din {n}…", vidNoCam: "Camera nu s-a putut deschide. Permite camera pentru această pagină sau fă poze.", vidNone: "Nicio imagine clară. Ține telefonul nemișcat o clipă și rotește sticla mai încet.", pickX: "Renunță",
       editRead: "corectează dacă s-a citit greșit",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
@@ -125,7 +125,7 @@
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
       gallery: "oder ein gespeichertes Foto wählen",
-      pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickX: "Abbrechen",
+      pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickVid: "Liste filmen (runde Flasche)", vidHint: "Halten Sie die Liste nah. Drücken Sie Start und drehen Sie die Flasche langsam über die ganze Liste.", vidGo: "Start", vidStop: "Fertig", vidRec: "Filme… {n} scharfe Bilder", vidRead: "Lese Bild {i} von {n}…", vidNoCam: "Die Kamera ließ sich nicht öffnen. Erlauben Sie die Kamera für diese Seite oder machen Sie Fotos.", vidNone: "Kein scharfes Bild. Halten Sie das Handy kurz still und drehen Sie langsamer.", pickX: "Abbrechen",
       editRead: "korrigiere, falls etwas falsch gelesen wurde",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
@@ -170,7 +170,7 @@
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
       gallery: "ou choisir une photo enregistrée",
-      pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickX: "Annuler",
+      pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickVid: "Filmer la liste (flacon rond)", vidHint: "Tenez la liste près. Appuyez sur Démarrer, puis tournez lentement le flacon sur toute la liste.", vidGo: "Démarrer", vidStop: "Terminé", vidRec: "Film en cours… {n} images nettes", vidRead: "Lecture de l’image {i} sur {n}…", vidNoCam: "La caméra n’a pas pu s’ouvrir. Autorisez la caméra pour cette page, ou prenez des photos.", vidNone: "Aucune image nette. Tenez le téléphone immobile un instant et tournez plus lentement.", pickX: "Annuler",
       editRead: "corrigez si quelque chose a été mal lu",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
@@ -1020,9 +1020,40 @@
   // Yes when it has E-numbers or an "Ingredients:" heading, or when at least 2 of its parts,
   // and at least 40 % of them, are known ingredient words (EU cosmetic or food lists, or common words).
   var COMMON_ING = /(^| )(WATER|AQUA|APA|WASSER|EAU|GLYCERINE?|GLICERINA|OIL|ULEI|OL|HUILE|ACID|SAURE|ACIDE|EXTRACT|EXTRAKT|EXTRAIT|SODIUM|SODIU|NATRIUM|POTASSIUM|POTASIU|KALIUM|SUGAR|ZAHAR|ZAHARURI|ZUCKER|SUCRE|SALT|SARE|SALZ|SEL|FLOUR|FAINA|MEHL|FARINE|MILK|LAPTE|MILCH|LAIT|STARCH|AMIDON|STARKE|ALCOHOL|ALKOHOL|ALCOOL|PARFUM|FRAGRANCE|BUTTER|UNT|BEURRE|PROTEIN|PROTEINE|VITAMIN|VITAMINA|VITAMINE|AROMA|AROME|AROMATE|CARNE|MEAT|FLEISCH|VIANDE|PORC|PORK|USTUROI|GARLIC|PIPER|PEPPER|PFEFFER|POIVRE|CONDIMENTE|SPICES|GEWURZE|EPICES|OUA|EGG|EGGS|EIER|OEUFS?|CACAO|COCOA|KAKAO|GRAU|WHEAT|WEIZEN|BLE|SOIA|SOY|SOJA|LECITHINE?|LECITINA|LECITINE|DIMETHICONE|GLYCOL|SULFATE|CETEARYL|TOCOPHEROL|TOCOPHERYL|CITRATE?|BENZOATE?|SORBATE?|EMULGATORI?|EMULSIFIER|EMULSIFIANT|CONSERVANTI?|PRESERVATIVE|ANTIOXIDANTI?|COLORANTI?|COLOUR|COLOR|SLANINA|SFECLA|CIMBRU|ARGILA|GLUCOZA|GLUCOSE|FRUCTOZA|FRUCTOSE|DEXTROZA|DEXTROSE|SIROP|SYRUP|SIRUP|DROJDIE|YEAST|HEFE|LEVURE|SMANTANA|CREAM|SAHNE|CREME|ZER|WHEY|MOLKE|LACTOSERUM|CI \d{5})( |$)/;
+  // "Ingredients:" in the EU languages (and Bulgarian, Serbian, Ukrainian). A label often joins several:
+  // "Ingredients/Ingrediente/Összetevők:", or gives a separate list per language ("HU: Összetevők: ...").
+  var HW = "ingredients?|ingr[eé]dients?|ingredientes|ingredienti|ingrediente|ingredi[eë]nten|inhaltsstoffe|zutaten|bestandteile|composition|compozi[tț]i[ea]|compozi[tț]ie|inci|[öo]sszetev[őoö]k|sk[łl]adniki|slo[žz]en[íi]|zlo[žz]enie|sestavine|sastojci|sastav|sudedamosios dalys|sud[eė]tis|koostisosad|ainesosat|ingredienser|ingrediensen|ingrediënser|συστατικά|σύνθεση|съставки|състав|састојци|склад|состав|ingredjenti|sast[aā]vda[lļ]as";
+  var CODE = "(?:RO|HU|BG|EN|GB|DE|AT|CH|FR|BE|LU|PL|CZ|SK|SI|HR|RS|BA|ME|MK|IT|ES|PT|GR|EL|CY|NL|LT|LV|EE|FI|SE|DK|NO|MD|UA|RU|MT|IE)";
+  var HEAD_RE = new RegExp("(?:\\b" + CODE + "\\s*[:：\\-–/]?\\s*)?(?<!\\p{L})(?:" + HW + ")(?:\\s*[\\/|,]\\s*(?:" + CODE + "\\s*[:：]?\\s*)?(?:" + HW + "))*\\s*(?:\\([^)]{0,12}\\))?\\s*[:：]", "giu");
+  var MY_HW = { en: /^ingredients?/i, ro: /^ingrediente|^compozi/i, de: /^zutaten|^inhaltsstoffe|^bestandteile/i, fr: /^ingr[eé]dients|^composition/i };
+  // The part of a label that is the ingredient list: after the heading, up to the next heading (the same
+  // list in another language). Without any heading: the run of lines with the most commas.
+  function ingrSection(text) {
+    var t = text.replace(/\r/g, ""), heads = [], m;
+    HEAD_RE.lastIndex = 0;
+    while ((m = HEAD_RE.exec(t))) heads.push({ at: m.index, end: m.index + m[0].length, h: m[0].replace(/^\s*[A-Z]{2}\s*[:：\-–/]?\s*/, "") });
+    if (heads.length) {
+      var pick = 0;
+      if (heads.length > 1) for (var i = 0; i < heads.length; i++) if (MY_HW[lang] && MY_HW[lang].test(heads[i].h.trim())) { pick = i; break; }
+      var stop = heads[pick + 1] ? heads[pick + 1].at : t.length;
+      var sec = t.slice(heads[pick].end, stop).trim();
+      if (/,/.test(sec)) return sec;
+    }
+    var lines = t.split(/\n|\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/), groups = [], cur = null;
+    lines.forEach(function (l) {
+      var c = (l.match(/,/g) || []).length;
+      if (c || (cur && /,\s*$/.test(cur.last))) {
+        if (!cur) { cur = { text: [], commas: 0, last: "" }; groups.push(cur); }
+        cur.text.push(l); cur.commas += c; cur.last = l;
+      } else cur = null;
+    });
+    groups.sort(function (x, y) { return y.commas - x.commas; });
+    return groups[0] && groups[0].commas >= 3 ? groups[0].text.join("\n").trim() : t.trim();
+  }
   function looksLikeIngredients(q) {
-    if (/\bE\s?-?\d{3}/i.test(q) || /(^|\n)\s*(ingredients|ingr[eé]dients?|ingrediente|inhaltsstoffe|zutaten|composition|compozi[tț]ie|inci)\s*[:：]/i.test(q)) return Promise.resolve(true);
-    var parts = splitIngredients(q);
+    HEAD_RE.lastIndex = 0;
+    if (/\bE\s?-?\d{3}/i.test(q) || HEAD_RE.test(q)) return Promise.resolve(true);
+    var parts = splitIngredients(ingrSection(q));
     if (parts.length < 3) return Promise.resolve(false);
     return Promise.all([loadIngr(), loadFood()]).then(function (d) {
       var hit = 0;
@@ -1043,7 +1074,8 @@
     // ... and a capital I at the start of a word into a small l ("lonone" for "Ionone", "lsopropyl")
     var s = text.replace(/\r/g, "").replace(/\b[CG][Il1|J]\s?(\d{5})\b/g, "CI $1")
       .replace(/\b[l1|](onone|sopropyl|sobutyl|sostearyl|sohexadecane|sododecane|sononyl|ron oxides?|midazolidinyl|sopentyldiol|soceteth)/gi, "I$1").replace(/[ \t]*\n+[ \t]*/g, "\n");
-    var m = s.match(/(ingredients|ingr[eé]dients?|ingrediente|inhaltsstoffe|zutaten|composition|compozi[tț]ie|inci)\s*[:：]/i);
+    HEAD_RE.lastIndex = 0;
+    var m = HEAD_RE.exec(s);
     if (m) s = s.slice(m.index + m[0].length);
     s = s.replace(/\b(may contain|peut contenir|kann enthalten|poate con[tț]ine)\s*[:：]?\s*/ig, ", ").replace(/\[\s*\+\/?-?\s*\]|\+\/-/g, ", ");
     var out = [], depth = 0, cur = "";
@@ -1355,6 +1387,7 @@
       '<button class="btn go small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
   }
   function runIngredients(text, mode) {
+    text = ingrSection(text);
     mode = mode || detectKind(text);
     busy("busyData");
     var job = mode === "food" ? checkFood(text).then(foodHtml) : checkIngredients(text).then(function (out) { return ingrHtml(text, out); });
@@ -1366,11 +1399,105 @@
       $("ingrAgain").addEventListener("submit", function (e) { e.preventDefault(); var v = $("ingrText").value.trim(); if (v) runIngredients(v, mode).catch(fail); });
     });
   }
+  // --- "Film the list": a round bottle turned slowly in front of the camera. The page keeps the
+  // sharpest picture of each half second (nothing is recorded or uploaded), reads them one by one and
+  // joins the lists where they overlap.
+  var vidStream = null, vidTimer = null, vidFrames = [], vidOn = false;
+  function sharpness(c) {
+    var w = 160, h = Math.round(c.height * w / c.width), o = document.createElement("canvas");
+    o.width = w; o.height = h; var x = o.getContext("2d"); x.drawImage(c, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h), i, sum = 0, sq = 0, n = 0;
+    for (i = 0; i < w * h; i++) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+    for (var y = 1; y < h - 1; y++) for (var X = 1; X < w - 1; X++) {
+      var k = y * w + X, l = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - w] - g[k + w];
+      sum += l; sq += l * l; n++;
+    }
+    var m = sum / n; return sq / n - m * m;
+  }
+  function stopStream() { if (vidStream) { vidStream.getTracks().forEach(function (tr) { tr.stop(); }); vidStream = null; } clearInterval(vidTimer); vidTimer = null; }
+  function closeVid() { stopStream(); vidOn = false; $("vid").hidden = true; $("vidV").srcObject = null; }
+  function openVid() {
+    vidFrames = []; vidOn = false; $("vidN").textContent = ""; $("vidGo").textContent = t("vidGo"); $("vidGo").disabled = false;
+    $("vid").hidden = false;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      .then(function (st) { vidStream = st; $("vidV").srcObject = st; })
+      .catch(function () { closeVid(); showResult('<div class="verdict grey"><p>' + esc(t("vidNoCam")) + "</p></div>"); });
+  }
+  function grabFrame() {
+    var v = $("vidV"); if (!v.videoWidth) return null;
+    var k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
+    c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+    return c;
+  }
+  function startVid() {
+    vidOn = true; vidFrames = []; $("vidGo").textContent = t("vidStop");
+    var slot = null, t0 = Date.now();
+    vidTimer = setInterval(function () {
+      var c = grabFrame(); if (!c) return;
+      var s = sharpness(c), now = Date.now(), idx = Math.floor((now - t0) / 700);
+      if (!slot || slot.idx !== idx) { if (slot) vidFrames.push(slot); slot = { idx: idx, c: c, s: s }; }
+      else if (s > slot.s) { slot.c = c; slot.s = s; }
+      $("vidN").textContent = t("vidRec", { n: vidFrames.length });
+      if (now - t0 > 12000) finishVid(slot);
+    }, 150);
+    startVid.last = function () { return slot; };
+  }
+  function finishVid(slot) {
+    if (!vidOn) return;
+    vidOn = false; clearInterval(vidTimer); vidTimer = null;
+    if (slot === undefined && startVid.last) slot = startVid.last();
+    if (slot) vidFrames.push(slot);
+    stopStream(); $("vid").hidden = true; $("vidV").srcObject = null;
+    // drop blurred pictures (below half the median sharpness), keep at most 8 spread over the turn
+    var sc = vidFrames.map(function (f) { return f.s; }).sort(function (a, b) { return a - b; }), med = sc[Math.floor(sc.length / 2)] || 0;
+    var good = vidFrames.filter(function (f) { return f.s >= 0.5 * med; });
+    if (good.length > 8) { var step = good.length / 8, pick = []; for (var i = 0; i < 8; i++) pick.push(good[Math.floor(i * step)]); good = pick; }
+    vidFrames = [];
+    if (!good.length) { showResult('<div class="verdict grey"><p>' + esc(t("vidNone")) + "</p></div>"); return; }
+    busy("busyIngr");
+    var texts = [], i2 = 0;
+    function next() {
+      if (i2 >= good.length) return Promise.resolve();
+      $("busyText") && ($("busyText").textContent = t("vidRead", { i: i2 + 1, n: good.length }));
+      return ocr(good[i2++].c, null, false, "small").then(function (tx) { texts.push(tx || ""); return next(); });
+    }
+    next().then(function () {
+      var merged = mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " "))); }));
+      if (merged.length < 2) {
+        var all = texts.join("\n").trim();
+        showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (all ? readForm(all) : ""));
+        if (all) bindReadForm(function (v) { return runIngredients(v); });
+        return;
+      }
+      return runIngredients(merged.join(", "));
+    }).catch(fail);
+  }
+  // join the lists read from several pictures: where the end of one overlaps the start of the next,
+  // the overlap counts once; a name already in the list (or one or two letters from it) is not added again
+  function mergeLists(lists) {
+    function key(x) { return normName(x).replace(/[^A-Z0-9]/g, ""); }
+    function same(a, b) { return a === b || (Math.min(a.length, b.length) >= 6 && editDist(a, b, 2) <= 2); }
+    var out = [], ks = [];
+    lists.forEach(function (L) {
+      var lk = L.map(key), bestOv = 0;
+      for (var ov = Math.min(lk.length, ks.length); ov > 0; ov--) {
+        var ok = true;
+        for (var j = 0; j < ov; j++) if (!same(ks[ks.length - ov + j], lk[j])) { ok = false; break; }
+        if (ok) { bestOv = ov; break; }
+      }
+      for (var q = bestOv; q < L.length; q++) {
+        if (!lk[q] || ks.some(function (k) { return same(k, lk[q]); })) continue;
+        out.push(L[q]); ks.push(lk[q]);
+      }
+    });
+    return out;
+  }
   function onIngrPhoto(file) {
     busy("busyIngr");
     imageToCanvas(file, 1600).then(function (c) { return ocr(c, null, false, "small"); }).then(function (text) {
       var clean = text.replace(/[ \t]+/g, " ").trim();
-      if (splitIngredients(clean).length < 2) {
+      if (splitIngredients(ingrSection(clean)).length < 2) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
         if (clean) bindReadForm(function (v) { return runIngredients(v); });
         return;
@@ -1499,11 +1626,14 @@
     var picking = null;
     function closePick() { $("pick").hidden = true; picking = null; }
     document.querySelectorAll("[data-pick]").forEach(function (tile) {
-      function open() { picking = tile.getAttribute("data-pick"); $("pick").hidden = false; }
+      function open() { picking = tile.getAttribute("data-pick"); $("pickVid").hidden = !(picking === "inIngr" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $("pick").hidden = false; }
       tile.addEventListener("click", open);
       tile.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });
     $("pickCam").addEventListener("click", function () { var id = picking; closePick(); if (id) $(id).click(); });
+    $("pickVid").addEventListener("click", function () { closePick(); openVid(); });
+    $("vidGo").addEventListener("click", function () { if (!vidOn) startVid(); else finishVid(); });
+    $("vidX").addEventListener("click", closeVid);
     $("pickGal").addEventListener("click", function () { var id = picking; closePick(); if (id) $(id + "G").click(); });
     $("pickX").addEventListener("click", closePick);
     $("pick").addEventListener("click", function (e) { if (e.target === $("pick")) closePick(); });

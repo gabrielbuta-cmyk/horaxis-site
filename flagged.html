@@ -18,7 +18,7 @@
   <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml"/>
   <meta name="theme-color" content="#0F172A"/>
   <link rel="preload" href="/assets/flagged/lib/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin/>
-  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=12"/>
+  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=13"/>
 </head>
 <body>
 <header class="top">
@@ -73,7 +73,17 @@
         <div class="pickbox" role="dialog" aria-modal="true">
           <button type="button" class="btn go" id="pickCam" data-t="pickCam">Take a photo</button>
           <button type="button" class="btn ghost" id="pickGal" data-t="pickGal">Choose from gallery</button>
+          <button type="button" class="btn ghost" id="pickVid" data-t="pickVid" hidden>Film the list (round bottle)</button>
           <button type="button" class="pickx" id="pickX" data-t="pickX">Cancel</button>
+        </div>
+      </div>
+      <div class="vid" id="vid" hidden>
+        <div class="vidbox" role="dialog" aria-modal="true">
+          <p class="vidhint" id="vidHint" data-t="vidHint">Hold the list close. Press Start, then turn the bottle slowly, all the way round the list.</p>
+          <video id="vidV" playsinline muted autoplay></video>
+          <div class="vidbar"><span id="vidN"></span></div>
+          <button type="button" class="btn go" id="vidGo" data-t="vidGo">Start</button>
+          <button type="button" class="pickx" id="vidX" data-t="pickX">Cancel</button>
         </div>
       </div>
       <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="privacy">Your photo stays on your phone: the page reads it on the device and uploads nothing.</span></p>
@@ -122,6 +132,6 @@
   <p class="by"><a href="/" target="_blank" rel="noopener" data-t="by">Built by Horaxis - we track where things come from and what can go wrong on the way.</a></p>
 </footer>
 
-<script src="/assets/flagged/app.js?v=46" defer></script>
+<script src="/assets/flagged/app.js?v=47" defer></script>
 </body>
 </html>
