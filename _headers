@@ -19,10 +19,6 @@
 # cache would keep returning visitors on old CSS/JS after every site change.
 # One rule only - overlapping rules are merged by Cloudflare into a
 # contradictory Cache-Control.
-/assets/flagged/data/*
-  ! Cache-Control
-  Cache-Control: no-cache
-
 /assets/*
   Cache-Control: public, max-age=3600
 
@@ -40,3 +36,7 @@
 /assets/flagged/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; object-src 'none'
+
+/assets/flagged/data/*
+  ! Cache-Control
+  Cache-Control: no-cache
