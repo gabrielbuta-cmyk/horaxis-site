@@ -1655,11 +1655,22 @@
   }
   function stopStream() { if (vidStream) { vidStream.getTracks().forEach(function (tr) { tr.stop(); }); vidStream = null; } clearInterval(vidTimer); vidTimer = null; }
   function closeVid() { stopStream(); vidOn = false; $("vid").hidden = true; $("vidV").srcObject = null; }
+  // The camera inside the page has no close-up mode like the phone's camera app: ask for continuous focus,
+  // and a 1.5x zoom where the phone offers it, so the bottle can be held farther away (in focus) while the
+  // letters stay large
+  function camTune(st) {
+    try {
+      var tr = st.getVideoTracks()[0], cp = tr.getCapabilities ? tr.getCapabilities() : {}, adv = {};
+      if (cp.focusMode && cp.focusMode.indexOf("continuous") >= 0) adv.focusMode = "continuous";
+      if (cp.zoom && cp.zoom.max >= 1.5) adv.zoom = Math.max(cp.zoom.min || 1, 1.5);
+      if (Object.keys(adv).length) tr.applyConstraints({ advanced: [adv] }).catch(function () {});
+    } catch (e) {}
+  }
   function openVid() {
     vidFrames = []; vidOn = false; $("vidN").textContent = ""; $("vidGo").textContent = t("vidGo"); $("vidGo").disabled = false;
     $("vid").hidden = false;
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
-      .then(function (st) { vidStream = st; $("vidV").srcObject = st; })
+      .then(function (st) { vidStream = st; camTune(st); $("vidV").srcObject = st; })
       .catch(function () { closeVid(); showResult('<div class="verdict grey"><p>' + esc(t("vidNoCam")) + "</p></div>"); });
   }
 
@@ -1791,7 +1802,7 @@
     var k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement("canvas");
     c.width = Math.round(sw * k); c.height = Math.round(sh * k);
     c.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
-    return bestChannel(c);
+    var b = bestChannel(c); b.raw = c; return b;
   }
   function startVid() {
     vidOn = true; vidFrames = []; uReset(); $("vidGo").textContent = t("vidStop");
@@ -1827,7 +1838,11 @@
     function next() {
       if (i2 >= good.length) return Promise.resolve();
       $("busyText") && ($("busyText").textContent = t("vidRead", { i: i2 + 1, n: good.length }));
-      return readFrame(good[i2++].c, false, false, 0.015).then(function (tx) { texts.push(tx || ""); return next(); }, function () { return next(); });
+      // every second picture is straightened first (UVDoc): on a round bottle the lines above and below
+      // the middle are curved, and the reader cannot follow a curved line
+      var fr = good[i2], flat = i2 % 2 === 0; i2++;
+      var src = flat ? workerFlatten(fr.c.raw || fr.c).then(function (fc) { return fc ? bestChannel(fc) : fr.c; }) : Promise.resolve(fr.c);
+      return src.then(function (c) { return readFrame(c, false, false, 0.015); }).then(function (tx) { texts.push(tx || ""); return next(); }, function () { return next(); });
     }
     next().then(function () {
       if (!unrolled) return;
@@ -1914,7 +1929,7 @@
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false })
       .then(function (st) {
         if (!multi) { st.getTracks().forEach(function (tr) { tr.stop(); }); return; }
-        mStream = st; $("mV").srcObject = st; $("mWrap").hidden = false;
+        mStream = st; camTune(st); $("mV").srcObject = st; $("mWrap").hidden = false;
         try { if (window.ImageCapture) mCap = new ImageCapture(st.getVideoTracks()[0]); } catch (e) { mCap = null; }
         drawMulti();
       })
@@ -2016,7 +2031,7 @@
       }).then(function (tx) { texts.push(tx || ""); if (location.hostname === "localhost") (window.__allTexts = window.__allTexts || []).push(texts); return texts; });
     });
   }
-  if (location.hostname === "localhost") window.__dbg = function () { return { ingrSection: ingrSection, splitIngredients: splitIngredients, mergeLists: mergeLists, wrapJoins: wrapJoins, photoItems: photoItems, cleanItems: cleanItems, loadInci: loadInci, loadIngr: typeof loadIngr === "function" ? loadIngr : null }; };
+  if (location.hostname === "localhost") window.__dbg = function () { return { ingrSection: ingrSection, splitIngredients: splitIngredients, mergeLists: mergeLists, wrapJoins: wrapJoins, photoItems: photoItems, cleanItems: cleanItems, loadInci: loadInci, loadIngr: typeof loadIngr === "function" ? loadIngr : null, readFrame: readFrame, workerFlatten: workerFlatten, bestChannel: bestChannel, cropCanvas: cropCanvas }; };
   // A name that wraps onto the next line ("…; Cetyl" | "Ricinoleate; …", "Tetramethyl" |
   // "Acetyloctahydronaphthalenes;"): the end of one line plus the start of the next is tried as one
   // name, within each reading of each photo; only real EU names are kept
