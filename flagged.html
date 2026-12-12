@@ -18,7 +18,7 @@
   <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml"/>
   <meta name="theme-color" content="#0F172A"/>
   <link rel="preload" href="/assets/flagged/lib/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin/>
-  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=18"/>
+  <link rel="stylesheet" href="/assets/flagged/flagged.css?v=22"/>
 </head>
 <body>
 <header class="top">
@@ -81,6 +81,7 @@
       <div class="vid" id="multi" hidden>
         <div class="vidbox" role="dialog" aria-modal="true">
           <p class="vidhint" data-t="mHint">Round bottle: photograph the list in parts, from left to right, held straight on. Let each part overlap the last by a few words. 2-3 photos are usually enough.</p>
+          <div class="vidwrap mwrap" id="mWrap" hidden><video id="mV" playsinline muted autoplay></video></div>
           <div class="mthumbs" id="mThumbs"></div>
           <div class="vidbar"><span id="mN"></span></div>
           <button type="button" class="btn" id="mCam" data-t="mCam">Take a photo</button>
@@ -144,6 +145,6 @@
   <p class="by"><a href="/" target="_blank" rel="noopener" data-t="by">Built by Horaxis - we track where things come from and what can go wrong on the way.</a></p>
 </footer>
 
-<script src="/assets/flagged/app.js?v=77" defer></script>
+<script src="/assets/flagged/app.js?v=78" defer></script>
 </body>
 </html>

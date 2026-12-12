@@ -36,7 +36,7 @@
       webH: "Search this code on the internet", webP: "Opens a Google search in a new tab. This page sends nothing.",
       brandOther: "The brand {b} has {n} EU alert(s), for other products. Open to compare.",
       gallery: "or choose a saved photo",
-      stepFlat: "Photo {i} of {n}: straightening the round label… (the first time the phone also downloads the reader, so it can take a minute)", stepRead: "Photo {i} of {n}: reading the ingredients…", pickCam: "Take a photo", pickGal: "Choose from gallery", pickMulti: "Several photos (round bottle)", mHint: "Round bottle: take 3 photos. Each photo must show the whole list, top to bottom, close up and without glare. Photo 1: the start of the lines (left). Turn the bottle a little. Photo 2: the middle. Turn again. Photo 3: the end of the lines (right).", mCam: "Take a photo", mCam2: "Take the next photo", mGal: "Add from gallery", mGo: "Check the list", mN: "Photos: {n}", pickVid: "Film the list (round bottle)", vidHint: "Put only the ingredient lines inside the frame, close up. Press Start, then turn the bottle slowly along the list.", vidGo: "Start", vidStop: "Done", vidRec: "Filming… {n} sharp pictures", vidRead: "Reading picture {i} of {n}…", vidNoCam: "The camera could not be opened. Allow the camera for this page, or take photos instead.", vidNone: "No sharp picture. Hold the phone still for a moment and turn the bottle more slowly.", pickX: "Cancel",
+      mShot: "Take photo {n}", mCamOff: "Camera could not open. Use \u201cAdd from gallery\u201d.", stepFlat: "Photo {i} of {n}: straightening the round label… (the first time the phone also downloads the reader, so it can take a minute)", stepRead: "Photo {i} of {n}: reading the ingredients…", pickCam: "Take a photo", pickGal: "Choose from gallery", pickMulti: "Several photos (round bottle)", mHint: "Round bottle: take 3 photos. Each photo must show the whole list, top to bottom, close up and without glare. Photo 1: the start of the lines (left). Turn the bottle a little. Photo 2: the middle. Turn again. Photo 3: the end of the lines (right).", mCam: "Take a photo", mCam2: "Take the next photo", mGal: "Add from gallery", mGo: "Check the list", mN: "Photos: {n}", pickVid: "Film the list (round bottle)", vidHint: "Put only the ingredient lines inside the frame, close up. Press Start, then turn the bottle slowly along the list.", vidGo: "Start", vidStop: "Done", vidRec: "Filming… {n} sharp pictures", vidRead: "Reading picture {i} of {n}…", vidNoCam: "The camera could not be opened. Allow the camera for this page, or take photos instead.", vidNone: "No sharp picture. Hold the phone still for a moment and turn the bottle more slowly.", pickX: "Cancel",
       editRead: "correct it if something was misread",
       tipsH: "Before you buy, check:",
       tips: ["The CE mark and the maker's or importer's name and address in the EU", "The age label on toys (0-3 years: no small parts)", "A full ingredient list on cosmetics", "Buy from a seller you can find again if something goes wrong"],
@@ -82,7 +82,7 @@
       webH: "Caută codul pe internet", webP: "Se deschide o căutare Google într-o filă nouă. Pagina aceasta nu trimite nimic.",
       brandOther: "Marca {b} are {n} alertă(e) UE, pentru alte produse. Deschide ca să compari.",
       gallery: "sau alege o poză salvată",
-      stepFlat: "Poza {i} din {n}: corectez curbura etichetei… (prima dată se descarcă și programul de citire, poate dura un minut)", stepRead: "Poza {i} din {n}: citesc ingredientele…", pickCam: "Fă o poză", pickGal: "Alege din galerie", pickMulti: "Mai multe poze (sticlă rotundă)", mHint: "Sticlă rotundă: fă 3 poze. În fiecare poză trebuie să se vadă toată lista, de sus până jos, de aproape și fără reflexii. Prima poză: începutul rândurilor (stânga). Rotește puțin sticla. A doua: mijlocul. Rotește iar. A treia: sfârșitul rândurilor (dreapta).", mCam: "Fă o poză", mCam2: "Fă următoarea poză", mGal: "Adaugă din galerie", mGo: "Verifică lista", mN: "Poze: {n}", pickVid: "Filmează lista (sticlă rotundă)", vidHint: "Pune doar rândurile cu ingrediente în cadru, de aproape. Apasă Start, apoi rotește încet sticla de-a lungul listei.", vidGo: "Start", vidStop: "Gata", vidRec: "Filmez… {n} imagini clare", vidRead: "Citesc imaginea {i} din {n}…", vidNoCam: "Camera nu s-a putut deschide. Permite camera pentru această pagină sau fă poze.", vidNone: "Nicio imagine clară. Ține telefonul nemișcat o clipă și rotește sticla mai încet.", pickX: "Renunță",
+      mShot: "Fă poza {n}", mCamOff: "Camera nu s-a putut deschide. Folosește \u201eAdaugă din galerie\u201d.", stepFlat: "Poza {i} din {n}: corectez curbura etichetei… (prima dată se descarcă și programul de citire, poate dura un minut)", stepRead: "Poza {i} din {n}: citesc ingredientele…", pickCam: "Fă o poză", pickGal: "Alege din galerie", pickMulti: "Mai multe poze (sticlă rotundă)", mHint: "Sticlă rotundă: fă 3 poze. În fiecare poză trebuie să se vadă toată lista, de sus până jos, de aproape și fără reflexii. Prima poză: începutul rândurilor (stânga). Rotește puțin sticla. A doua: mijlocul. Rotește iar. A treia: sfârșitul rândurilor (dreapta).", mCam: "Fă o poză", mCam2: "Fă următoarea poză", mGal: "Adaugă din galerie", mGo: "Verifică lista", mN: "Poze: {n}", pickVid: "Filmează lista (sticlă rotundă)", vidHint: "Pune doar rândurile cu ingrediente în cadru, de aproape. Apasă Start, apoi rotește încet sticla de-a lungul listei.", vidGo: "Start", vidStop: "Gata", vidRec: "Filmez… {n} imagini clare", vidRead: "Citesc imaginea {i} din {n}…", vidNoCam: "Camera nu s-a putut deschide. Permite camera pentru această pagină sau fă poze.", vidNone: "Nicio imagine clară. Ține telefonul nemișcat o clipă și rotește sticla mai încet.", pickX: "Renunță",
       editRead: "corectează dacă s-a citit greșit",
       tipsH: "Înainte să cumperi, verifică:",
       tips: ["Marcajul CE și numele și adresa producătorului sau importatorului din UE", "Vârsta de pe jucării (0-3 ani: fără piese mici)", "Lista completă de ingrediente la cosmetice", "Cumpără de la un vânzător pe care îl poți găsi din nou dacă apare o problemă"],
@@ -128,7 +128,7 @@
       webH: "Diesen Code im Internet suchen", webP: "Öffnet eine Google-Suche in einem neuen Tab. Diese Seite sendet nichts.",
       brandOther: "Die Marke {b} hat {n} EU-Meldung(en), für andere Produkte. Zum Vergleichen öffnen.",
       gallery: "oder ein gespeichertes Foto wählen",
-      stepFlat: "Foto {i} von {n}: das runde Etikett wird geglättet… (beim ersten Mal lädt das Handy auch die Lesesoftware, das kann eine Minute dauern)", stepRead: "Foto {i} von {n}: Inhaltsstoffe werden gelesen…", pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickMulti: "Mehrere Fotos (runde Flasche)", mHint: "Runde Flasche: Machen Sie 3 Fotos. Auf jedem Foto muss die ganze Liste zu sehen sein, von oben bis unten, nah und ohne Spiegelung. Foto 1: der Anfang der Zeilen (links). Drehen Sie die Flasche ein wenig. Foto 2: die Mitte. Wieder drehen. Foto 3: das Ende der Zeilen (rechts).", mCam: "Foto aufnehmen", mCam2: "Nächstes Foto aufnehmen", mGal: "Aus der Galerie hinzufügen", mGo: "Liste prüfen", mN: "Fotos: {n}", pickVid: "Liste filmen (runde Flasche)", vidHint: "Nur die Zeilen mit den Inhaltsstoffen in den Rahmen, nah heran. Start drücken, dann die Flasche langsam entlang der Liste drehen.", vidGo: "Start", vidStop: "Fertig", vidRec: "Filme… {n} scharfe Bilder", vidRead: "Lese Bild {i} von {n}…", vidNoCam: "Die Kamera ließ sich nicht öffnen. Erlauben Sie die Kamera für diese Seite oder machen Sie Fotos.", vidNone: "Kein scharfes Bild. Halten Sie das Handy kurz still und drehen Sie langsamer.", pickX: "Abbrechen",
+      mShot: "Foto {n} aufnehmen", mCamOff: "Die Kamera ließ sich nicht öffnen. Nutzen Sie \u201eAus der Galerie\u201c.", stepFlat: "Foto {i} von {n}: das runde Etikett wird geglättet… (beim ersten Mal lädt das Handy auch die Lesesoftware, das kann eine Minute dauern)", stepRead: "Foto {i} von {n}: Inhaltsstoffe werden gelesen…", pickCam: "Foto aufnehmen", pickGal: "Aus der Galerie wählen", pickMulti: "Mehrere Fotos (runde Flasche)", mHint: "Runde Flasche: Machen Sie 3 Fotos. Auf jedem Foto muss die ganze Liste zu sehen sein, von oben bis unten, nah und ohne Spiegelung. Foto 1: der Anfang der Zeilen (links). Drehen Sie die Flasche ein wenig. Foto 2: die Mitte. Wieder drehen. Foto 3: das Ende der Zeilen (rechts).", mCam: "Foto aufnehmen", mCam2: "Nächstes Foto aufnehmen", mGal: "Aus der Galerie hinzufügen", mGo: "Liste prüfen", mN: "Fotos: {n}", pickVid: "Liste filmen (runde Flasche)", vidHint: "Nur die Zeilen mit den Inhaltsstoffen in den Rahmen, nah heran. Start drücken, dann die Flasche langsam entlang der Liste drehen.", vidGo: "Start", vidStop: "Fertig", vidRec: "Filme… {n} scharfe Bilder", vidRead: "Lese Bild {i} von {n}…", vidNoCam: "Die Kamera ließ sich nicht öffnen. Erlauben Sie die Kamera für diese Seite oder machen Sie Fotos.", vidNone: "Kein scharfes Bild. Halten Sie das Handy kurz still und drehen Sie langsamer.", pickX: "Abbrechen",
       editRead: "korrigiere, falls etwas falsch gelesen wurde",
       tipsH: "Vor dem Kauf prüfen:",
       tips: ["Das CE-Zeichen sowie Name und Anschrift des Herstellers oder Importeurs in der EU", "Die Altersangabe auf Spielzeug (0-3 Jahre: keine Kleinteile)", "Eine vollständige Inhaltsstoffliste bei Kosmetik", "Kaufe bei einem Händler, den du bei Problemen wiederfindest"],
@@ -174,7 +174,7 @@
       webH: "Rechercher ce code sur internet", webP: "Ouvre une recherche Google dans un nouvel onglet. Cette page n'envoie rien.",
       brandOther: "La marque {b} a {n} alerte(s) de l'UE, pour d'autres produits. Ouvrez pour comparer.",
       gallery: "ou choisir une photo enregistrée",
-      stepFlat: "Photo {i} sur {n} : redressement de l’étiquette ronde… (la première fois, le téléphone télécharge aussi le lecteur, cela peut prendre une minute)", stepRead: "Photo {i} sur {n} : lecture des ingrédients…", pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickMulti: "Plusieurs photos (flacon rond)", mHint: "Bouteille ronde : prenez 3 photos. Chaque photo doit montrer toute la liste, de haut en bas, de près et sans reflet. Photo 1 : le début des lignes (à gauche). Tournez un peu la bouteille. Photo 2 : le milieu. Tournez encore. Photo 3 : la fin des lignes (à droite).", mCam: "Prendre une photo", mCam2: "Prendre la photo suivante", mGal: "Ajouter depuis la galerie", mGo: "Vérifier la liste", mN: "Photos : {n}", pickVid: "Filmer la liste (flacon rond)", vidHint: "Placez seulement les lignes d’ingrédients dans le cadre, de près. Appuyez sur Démarrer, puis tournez lentement le flacon le long de la liste.", vidGo: "Démarrer", vidStop: "Terminé", vidRec: "Film en cours… {n} images nettes", vidRead: "Lecture de l’image {i} sur {n}…", vidNoCam: "La caméra n’a pas pu s’ouvrir. Autorisez la caméra pour cette page, ou prenez des photos.", vidNone: "Aucune image nette. Tenez le téléphone immobile un instant et tournez plus lentement.", pickX: "Annuler",
+      mShot: "Prendre la photo {n}", mCamOff: "Impossible d\u2019ouvrir la caméra. Utilisez \u00ab Ajouter depuis la galerie \u00bb.", stepFlat: "Photo {i} sur {n} : redressement de l’étiquette ronde… (la première fois, le téléphone télécharge aussi le lecteur, cela peut prendre une minute)", stepRead: "Photo {i} sur {n} : lecture des ingrédients…", pickCam: "Prendre une photo", pickGal: "Choisir dans la galerie", pickMulti: "Plusieurs photos (flacon rond)", mHint: "Bouteille ronde : prenez 3 photos. Chaque photo doit montrer toute la liste, de haut en bas, de près et sans reflet. Photo 1 : le début des lignes (à gauche). Tournez un peu la bouteille. Photo 2 : le milieu. Tournez encore. Photo 3 : la fin des lignes (à droite).", mCam: "Prendre une photo", mCam2: "Prendre la photo suivante", mGal: "Ajouter depuis la galerie", mGo: "Vérifier la liste", mN: "Photos : {n}", pickVid: "Filmer la liste (flacon rond)", vidHint: "Placez seulement les lignes d’ingrédients dans le cadre, de près. Appuyez sur Démarrer, puis tournez lentement le flacon le long de la liste.", vidGo: "Démarrer", vidStop: "Terminé", vidRec: "Film en cours… {n} images nettes", vidRead: "Lecture de l’image {i} sur {n}…", vidNoCam: "La caméra n’a pas pu s’ouvrir. Autorisez la caméra pour cette page, ou prenez des photos.", vidNone: "Aucune image nette. Tenez le téléphone immobile un instant et tournez plus lentement.", pickX: "Annuler",
       editRead: "corrigez si quelque chose a été mal lu",
       tipsH: "Avant d'acheter, vérifiez :",
       tips: ["Le marquage CE et le nom et l'adresse du fabricant ou de l'importateur dans l'UE", "L'âge indiqué sur les jouets (0-3 ans : pas de petites pièces)", "Une liste complète d'ingrédients sur les cosmétiques", "Achetez chez un vendeur que vous pourrez retrouver en cas de problème"],
@@ -1745,12 +1745,47 @@
   // "another photo": the rest of a list on a curved bottle is added to the list already checked
   // Several photos of one list (round bottle): collected first, then read one by one and joined.
   var multi = null;
+  // The camera opens inside the page: the phone never switches to its camera app, so Android
+  // cannot close the page in the background and lose the photos already taken.
+  var mStream = null, mCap = null, mBusy = false;
+  function mStop() {
+    if (mStream) mStream.getTracks().forEach(function (tr) { tr.stop(); });
+    mStream = null; mCap = null; $("mV").srcObject = null; $("mWrap").hidden = true;
+  }
+  function mStart() {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { $("inIngr").click(); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false })
+      .then(function (st) {
+        if (!multi) { st.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+        mStream = st; $("mV").srcObject = st; $("mWrap").hidden = false;
+        try { if (window.ImageCapture) mCap = new ImageCapture(st.getVideoTracks()[0]); } catch (e) { mCap = null; }
+        drawMulti();
+      })
+      .catch(function () { $("mN").textContent = t("mCamOff"); });
+  }
+  function mFrame() {
+    var v = $("mV"); if (!v.videoWidth) return Promise.reject();
+    var c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(); }, "image/jpeg", 0.92); });
+  }
+  function mShoot() {
+    if (mBusy || !multi) return; mBusy = true; $("mCam").disabled = true;
+    // a real still photo when the phone allows it (sharper); otherwise the camera picture itself
+    var still = mCap ? Promise.race([mCap.takePhoto(), new Promise(function (_, no) { setTimeout(no, 6000); })]) : Promise.reject();
+    still.catch(mFrame).then(function (b) {
+      if (multi) addMulti(new File([b], "photo" + (multi.length + 1) + ".jpg", { type: "image/jpeg" }));
+    }).catch(function () {}).then(function () {
+      mBusy = false; $("mCam").disabled = false;
+      var w = $("mWrap"); w.classList.add("flash"); setTimeout(function () { w.classList.remove("flash"); }, 150);
+    });
+  }
   function openMulti() { multi = []; drawMulti(); $("multi").hidden = false; }
-  function closeMulti() { $("multi").hidden = true; multi = null; $("mThumbs").innerHTML = ""; }
+  function closeMulti() { mStop(); $("multi").hidden = true; multi = null; $("mThumbs").innerHTML = ""; }
   function drawMulti() {
     $("mN").textContent = multi.length ? t("mN", { n: multi.length }) : "";
     $("mGo").disabled = !multi.length;
-    $("mCam").textContent = t(multi.length ? "mCam2" : "mCam");
+    $("mCam").textContent = mStream ? t("mShot", { n: multi.length + 1 }) : t(multi.length ? "mCam2" : "mCam");
   }
   function addMulti(file) {
     multi.push(file);
@@ -2018,7 +2053,7 @@
     $("pickCam").addEventListener("click", function () { var id = picking; closePick(); if (id) $(id).click(); });
     $("pickVid").addEventListener("click", function () { closePick(); openVid(); });
     $("pickMulti").addEventListener("click", function () { closePick(); openMulti(); });
-    $("mCam").addEventListener("click", function () { $("inIngr").click(); });
+    $("mCam").addEventListener("click", function () { if (mStream) mShoot(); else mStart(); });
     // in "several photos" the gallery lets you pick all photos at once
     $("mGal").addEventListener("click", function () { $("inMultiG").click(); });
     $("inMultiG").addEventListener("change", function (e) {
