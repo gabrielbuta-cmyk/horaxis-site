@@ -2183,7 +2183,32 @@
   }
   function photoItems(texts) {
     // in a photo, a ":" left inside the list is the reader's misread of ";" ("Cyclopentasiloxane: Dimethiconol")
-    var got = mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; ")); }));
+    var got = mergeLists(texts.map(function (tx) {
+      // packaging codes on their own line ("PET", "HDPE") are not ingredients
+      tx = tx.replace(/^\s*(PET|PETE|HDPE|LDPE|PE|PP|PS|PVC|ALU|C\/PAP)\s*\d*\s*$/gim, " ");
+      return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; "));
+    }));
+    // an amount from the nutrition table glued to the first name ("0,01g zahăr", "01g zahăr")
+    got = mergeLists([got.map(function (x) { return x.replace(/^\s*\d+([.,]\d+)?\s*(mg|g|kg|ml|l|kcal|kj|%)(?=\s)\s*/i, "").trim(); }).filter(function (x) { return x.length > 1; })]);
+    // table junk glued in front of a name that is also read on its own ("<1%6 Ambolaj zahăr" next to "zahăr")
+    var lowAll = got.map(function (x) { return x.toLowerCase().trim(); });
+    got = got.filter(function (x, i) {
+      var lx = lowAll[i];
+      return !lowAll.some(function (o, j) {
+        if (j === i || lx.length <= o.length || lx.slice(-o.length - 1) !== " " + o) return false;
+        return /[0-9%<>=*]/.test(lx.slice(0, lx.length - o.length));
+      });
+    });
+    // two lines glued through an unclosed bracket ("colorant arome (conțin acidifiant (acid fosforic), ..."):
+    // a nested bracket whose words are almost all in other items is dropped
+    var wl = function (x) { return x.toLowerCase().replace(/[^a-z0-9ăâîșțäöüéèàç\-\/ ]/g, " ").split(/\s+/).filter(function (w) { return w.length > 2; }); };
+    got = got.filter(function (x, i) {
+      if (!/\([^)]*\(/.test(x)) return true;
+      var ws = wl(x); if (ws.length < 4) return true;
+      var other = {}; got.forEach(function (o, j) { if (j !== i) wl(o).forEach(function (w) { other[w] = 1; }); });
+      var hit = ws.filter(function (w) { return other[w]; }).length;
+      return hit < 0.6 * ws.length;
+    });
     // the same name cut short in one picture ("Ulei din Nucă-de-Cocos ecologic presat" next to "... presat
     // la rece"): a 3+ word item that starts another item is dropped; only on short lists (one or two
     // ingredients): in a long list a longer item is usually two names glued, and the short one is right
