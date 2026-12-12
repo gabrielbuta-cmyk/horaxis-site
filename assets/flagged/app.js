@@ -1671,11 +1671,20 @@
   // The turn is measured on small, fast pictures (KR), on every camera frame, so that the label moves only
   // a little between two of them; the strips are cut from the full picture (KC) for reading.
   function uReset() { U = { prev: null, strips: [], acc: 0, pend: 0, sh: [], vel: null, carry: 0 }; }
-  function uPatch(v) {
-    var vw = v.videoWidth, vh = v.videoHeight, kr = Math.min(1, 480 / vh), h = Math.round(vh * kr), cw = 200;
+  // one copy of the middle of the camera picture per step: the turn is measured on it and the strip is
+  // cut from it, so both come from the very same picture (on a slow phone the video moves on meanwhile)
+  function uSnap(v) {
+    var vw = v.videoWidth, vh = v.videoHeight, kc = Math.min(1, 1080 / vh), half = 280;
+    var c = document.createElement("canvas"); c.width = half * 2; c.height = Math.round(vh * kc);
+    c.getContext("2d").drawImage(v, vw / 2 - half / kc, 0, half * 2 / kc, vh, 0, 0, half * 2, c.height);
+    return { c: c, kc: kc, half: half };
+  }
+  function uPatch(S) {
+    var kr = Math.min(1, 480 / S.c.height) * S.kc, h = Math.round(S.c.height * kr / S.kc), cw = 200;
     var c = U.pc || (U.pc = document.createElement("canvas")); c.width = cw; c.height = h;
     var x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(v, vw / 2 - cw / 2 / kr, 0, cw / kr, vh, 0, 0, cw, h);
+    var sw = cw * S.kc / kr;
+    x.drawImage(S.c, S.half - sw / 2, 0, sw, S.c.height, 0, 0, cw, h);
     var d = x.getImageData(0, 0, cw, h).data, g = new Float32Array(cw * h), e = new Float32Array(cw * h), i, sum = 0, sq = 0;
     for (i = 0; i < cw * h; i++) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
     // letter edges only: glare and shading stay put while the letters move with the label
@@ -1713,7 +1722,7 @@
   }
   function uStep() {
     var v = $("vidV"); if (!U || !v.videoWidth) return;
-    var now = performance.now(), P = uPatch(v), sh = U.sh;
+    var now = performance.now(), S = uSnap(v), P = uPatch(S), sh = U.sh;
     if (location.hostname === "localhost") (U.sl = U.sl || []).push(Math.round(P.sharp));
     // no letters in the middle (before the label, a plain part): nothing to measure, start again later
     if (P.sharp < 30) { U.prev = null; U.t = now; return; }
@@ -1722,7 +1731,8 @@
     var dt = Math.min(400, now - U.t); U.t = now;
     var r = uReg(U.prev, P), dx = r.dx;
     // not sure (lines of letters look alike): use the speed measured just before
-    if (!r.sure) { if (U.vel === null) { U.prev = P; return; } dx = Math.round(U.vel * dt); }
+    U.n = (U.n || 0) + 1;
+    if (!r.sure) { U.nu = (U.nu || 0) + 1; if (U.vel === null) { U.prev = P; return; } dx = Math.round(U.vel * dt); }
     else if (dt > 0) { var sp = dx / dt; U.vel = U.vel === null ? sp : U.vel * 0.5 + sp * 0.5; }
     if (location.hostname === "localhost") (U.log = U.log || []).push([Math.round(dt), dx, r.sure]);
     U.acc += r.dy; U.prev = P;
@@ -1731,12 +1741,12 @@
     if (P.sharp < 0.6 * med && Math.abs(tot) < 60) { U.pend = tot; return; }   // blurred: use the next sharp frame
     U.pend = 0;
     // strip width in the reading scale (KC), fractions carried over so that nothing is lost or repeated
-    var vw = v.videoWidth, vh = v.videoHeight, kc = Math.min(1, 1080 / vh), hc = Math.round(vh * kc);
+    var kc = S.kc, hc = S.c.height;
     U.carry += Math.abs(tot) * kc / P.k;
-    var s = Math.floor(U.carry); if (s < 1) return; U.carry -= s;
+    var s = Math.floor(U.carry); if (s < 1) return; U.carry -= s; s = Math.min(s, S.half);
     var c = document.createElement("canvas"); c.width = s; c.height = hc;
-    var sx = tot > 0 ? vw / 2 - s / kc : vw / 2;
-    c.getContext("2d").drawImage(v, sx, 0, s / kc, vh, 0, 0, s, hc);
+    var sx = tot > 0 ? S.half - s : S.half;
+    c.getContext("2d").drawImage(S.c, sx, 0, s, hc, 0, 0, s, hc);
     U.strips.push({ c: c, y: Math.round(U.acc * kc / P.k), dir: tot > 0 ? 1 : -1, w: s });
   }
   // one measurement per new camera picture (or per screen refresh where that is not available)
@@ -1757,6 +1767,7 @@
     var out = document.createElement("canvas"); out.width = W; out.height = h + hi - lo;
     var x = out.getContext("2d"); x.fillStyle = "#808080"; x.fillRect(0, 0, W, out.height);
     var px = 0; L.forEach(function (t) { x.drawImage(t.c, px, t.y - lo); px += t.w; });
+    out.info = "steps " + (U.n || 0) + ", unsure " + (U.nu || 0) + ", strips " + L.length + ", width " + W;
     if (location.hostname === "localhost") { window.__unroll = out; window.__ulog = U.log; window.__usl = U.sl; }
     return out;
   }
@@ -1840,7 +1851,7 @@
   function vidDebug(c, texts) {
     if (!DEBUG) return;
     var h = '<details class="alert" open><summary>Debug: flat picture + raw text</summary>' +
-      (c ? '<img alt="" style="width:100%;margin:8px 0;border-radius:8px" src="' + c.toDataURL("image/jpeg", 0.85) + '">' : "<p>No flat picture (no turn measured).</p>") +
+      (c ? "<p>" + esc(c.info || "") + '</p><img alt="" style="width:100%;margin:8px 0;border-radius:8px" src="' + c.toDataURL("image/jpeg", 0.85) + '">' : "<p>No flat picture (no turn measured).</p>") +
       '<pre style="white-space:pre-wrap;font-size:12px">' + esc(texts.join("\n----\n")) + "</pre></details>";
     var rb = $("resultBody"); if (rb) rb.insertAdjacentHTML("beforeend", h);
   }
