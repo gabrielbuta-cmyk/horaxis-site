@@ -1796,8 +1796,17 @@
         if (all) bindReadForm(function (v) { return runIngredients(v); });
         return;
       }
-      return runIngredients(merged.join(", "), null, true);
+      return Promise.resolve(runIngredients(merged.join(", "), null, true)).then(function (r) { vidDebug(unrolled, texts); return r; });
     }).catch(fail);
+  }
+  // test view, only with ?debug=1 in the address: the flat picture the video made and the raw text read
+  var DEBUG = /[?&]debug=1/.test(location.search);
+  function vidDebug(c, texts) {
+    if (!DEBUG) return;
+    var h = '<details class="alert" open><summary>Debug: flat picture + raw text</summary>' +
+      (c ? '<img alt="" style="width:100%;margin:8px 0;border-radius:8px" src="' + c.toDataURL("image/jpeg", 0.85) + '">' : "<p>No flat picture (no turn measured).</p>") +
+      '<pre style="white-space:pre-wrap;font-size:12px">' + esc(texts.join("\n----\n")) + "</pre></details>";
+    var rb = $("resultBody"); if (rb) rb.insertAdjacentHTML("beforeend", h);
   }
   // One picture of a turning bottle: each line is cut at the left and right edge of the picture, so the
   // piece before the first comma (and after the last) touching an edge is a cut word: drop it.
