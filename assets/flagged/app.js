@@ -1239,7 +1239,7 @@
       for (var q = 0; q < ls.length; q++) {
         // a line without a separator ends the list only when the next line has none either: a name
         // printed with wide gaps ("Bis-PEG/PPG-16/16   PEG/PPG-16/16   Dimethicone;") is read in pieces
-        if (q > 0 && !/[,;]/.test(ls[q]) && !/[,;]\s*$/.test(ls[q - 1]) && !/[,;]/.test(ls[q + 1] || "") && !/[,;]/.test(ls[q + 2] || "")) break;
+        if (q > 0 && !/[,;:]/.test(ls[q]) && !/[,;:]\s*$/.test(ls[q - 1]) && !/[,;:]/.test(ls[q + 1] || "") && !/[,;:]/.test(ls[q + 2] || "")) break;
         keep.push(ls[q]);
       }
       sec = keep.join("\n").trim();
@@ -1247,11 +1247,12 @@
     }
     var lines = t.split(/\n|\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/), groups = [], cur = null;
     lines.forEach(function (l, i) {
-      var c = (l.match(/[,;]/g) || []).length;
+      // a ":" inside the list is a misread ";" (the heading was handled above)
+      var c = (l.match(/[,;:]/g) || []).length;
       // short pieces without a separator inside the list (a name printed with wide gaps, a cut line end)
       // do not split it, when the list carries on within the next two lines
-      var inside = cur && l.length < 40 && (/[,;]/.test(lines[i + 1] || "") || /[,;]/.test(lines[i + 2] || ""));
-      if (c || inside || (cur && /[,;]\s*$/.test(cur.last))) {
+      var inside = cur && l.length < 40 && (/[,;:]/.test(lines[i + 1] || "") || /[,;:]/.test(lines[i + 2] || ""));
+      if (c || inside || (cur && /[,;:]\s*$/.test(cur.last))) {
         if (!cur) { cur = { text: [], commas: 0, last: "" }; groups.push(cur); }
         cur.text.push(l); cur.commas += c; cur.last = l;
       } else cur = null;
@@ -2020,7 +2021,8 @@
     return got;
   }
   function photoItems(texts) {
-    return mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " "))); }));
+    // in a photo, a ":" left inside the list is the reader's misread of ";" ("Cyclopentasiloxane: Dimethiconol")
+    return mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; ")); }));
   }
   function onIngrPhoto(file) {
     if (multi) { addMulti(file); return; }
