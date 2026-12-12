@@ -1209,6 +1209,10 @@
       // a guess from a misread word that is closer to a name already read correctly ("CARVONE" from a
       // misread "Carbomer" while "Carbomer" is on the list): the word was that name, not a new one
       if (fz[k] && full.some(function (o, j) { return j !== i && !fz[o] && editDist(fz[k], o, 2) <= 2; })) { dropped++; return false; }
+      // a guess that shares a long last word with a name read correctly ("GLYCOL RICINOLEATE" guessed from
+      // "Glyc... Ricinoleate" while "CETYL RICINOLEATE" is on the list): the same ingredient, misread
+      var lw = k.split(" ").pop();
+      if (fz[k] && k.indexOf(" ") > 0 && lw.length >= 9 && full.some(function (o, j) { return j !== i && !fz[o] && o !== k && o.indexOf(" ") > 0 && o.split(" ").pop() === lw; })) { dropped++; return false; }
       if (k.indexOf(" ") >= 0) return true;
       var rest = full.some(function (o, j) { return j !== i && o.indexOf(" ") > 0 && (o.slice(-k.length - 1) === " " + k || o.indexOf(k + " ") === 0 ||
         // a guessed correction of a word that is really the start or end of a longer name already on the list
@@ -2117,7 +2121,10 @@
         if (got.indexOf(hit) < 0) got.push(hit);
       }
     });
-    // 1. the next line in the same reading: the surest case
+    // 1. the next line in the same reading: the surest case. The same start ("Ricinoleate") can meet
+    // different misread ends in different readings ("Cetyl" in most, "Glyc..." in one): the end found
+    // in most readings wins, so one start gives one name
+    var votes = {};
     lines.forEach(function (ls) {
       for (var i = 0; i + 1 < ls.length; i++) {
         var st = startOf(ls[i + 1]); if (!st) continue;
@@ -2125,10 +2132,14 @@
           var hit = known(normName(e + " " + st));
           if (!hit) return false;
           usedEnd[normName(e)] = 1; usedStart[normName(st)] = 1;
-          if (got.indexOf(hit) < 0) got.push(hit);
+          var v = votes[normName(st)] || (votes[normName(st)] = {}); v[hit] = (v[hit] || 0) + 1;
           return true;
         });
       }
+    });
+    Object.keys(votes).forEach(function (k) {
+      var v = votes[k], best = Object.keys(v).sort(function (x, y) { return v[y] - v[x]; })[0];
+      if (got.indexOf(best) < 0) got.push(best);
     });
     // 2. the end of a line in one photo with the start of a line in another photo; a start that is a
     // name by itself, or the last word of a name already read, is not the rest of a wrapped name;
