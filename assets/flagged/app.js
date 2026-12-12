@@ -1255,7 +1255,18 @@
         keep.push(ls[q]);
       }
       sec = keep.join("\n").trim();
-      if (/[,;]/.test(sec)) return sec;
+      // the list ends at its full stop when a new sentence follows ("... sucraloză). A se consuma, de
+      // preferință, ...": storage text has commas too)
+      var stop2 = sec.search(/\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/);
+      if (stop2 > 0) sec = sec.slice(0, stop2).trim();
+      // a description after the heading has a long first piece before its first comma ("100% Ulei din
+      // Nucă-de-Cocos ecologic presat ecologic este obținut din Sri Lanka, ..."); a list starts short
+      var firstPiece = sec.split(/[,;]/)[0].replace(/\([^)]*\)/g, " ").trim().split(/\s+/).length;
+      if (/[,;]/.test(sec) && firstPiece <= 8) return sec;
+      // one ingredient written as a sentence ("Ingrediente: 100% Ulei din Nucă-de-Cocos ecologic presat la
+      // rece. Uleiul de cocos ..."): the list is the first line after the heading, up to its full stop
+      var one = (t.slice(heads[pick].end).trim().split("\n")[0] || "").split(/\.(?:\s|$)/)[0].replace(/^\s*\d+([.,]\d+)?\s*%\s*/, "").trim();
+      if (one.length >= 3 && one.split(" ").length <= 10) return one;
     }
     var lines = t.split(/\n|\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/), groups = [], cur = null;
     lines.forEach(function (l, i) {
@@ -1531,6 +1542,7 @@
     f += 2 * (s.match(/\be\s?-?\d{3,4}[a-z]?\b/g) || []).length;
     f += 2 * (s.match(/\b(sugar|zah[aă]r|zucker|sucre|salt|sare|salz|sel|flour|f[aă]in[aă]|mehl|farine|milk|lapte|milch|lait|cocoa|cacao|kakao|wheat|gr[aâ]u|weizen|bl[eé]|egg|ou[aă]?|eier|oeuf|starch|amidon|st[aä]rke|emulsifier|emulgator|emulsifiant|preservative|conservant|konservierungsstoff|conservateur|sweetener|[iî]ndulcitor|s[uü][sß]ungsmittel|[eé]dulcorant|acidity regulator|regulator de aciditate|s[aä]ureregulator|correcteur d.acidit[eé]|traces|urme|spuren)\b/g) || []).length;
     c += 3 * (s.match(/\b(aqua|parfum|fragrance|dimethicone|cetearyl|laureth|lauryl sulfate|phenoxyethanol|butylene glycol|propylene glycol|tocopheryl acetate|peg-\d+|ci \d{5}|carbomer|polysorbate-?\d*|caprylic)/g) || []).length;
+    if (FOOD_LABEL.test(text)) return "food";
     return f > c ? "food" : "cosm";
   }
 
@@ -1901,13 +1913,13 @@
       var all = texts.filter(Boolean);
       var base = photoItems(all);
       var merged = base.concat(wrapJoins(all, base));
-      if (merged.length < 2) {
-        var all = texts.join("\n").trim();
+      if (merged.length < (hasHeading(all) ? 1 : 2)) {
+        var all = boxText(texts);
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (all ? readForm(all) : ""));
         if (all) bindReadForm(function (v) { return runIngredients(v); });
         return;
       }
-      return Promise.resolve(runIngredients(merged.join(", "), null, true)).then(function (r) { vidDebug(unrolled, texts); return r; });
+      return Promise.resolve(runIngredients(merged.join(", "), labelKind(all), true)).then(function (r) { vidDebug(unrolled, texts); return r; });
     }).catch(fail);
   }
   // test view, only with ?debug=1 in the address: the flat picture the video made and the raw text read
@@ -2028,13 +2040,13 @@
       var all = [].concat.apply([], texts);
       var base = photoItems(all);
       var merged = base.concat(wrapJoins(all, base));
-      if (merged.length < 2) {
-        var all = texts.map(function (p) { return p[0]; }).join("\n").trim();
+      if (merged.length < (hasHeading(all) ? 1 : 2)) {
+        var all = boxText(texts.map(function (p) { return p[0]; }));
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (all ? readForm(all) : ""));
         if (all) bindReadForm(function (v) { return runIngredients(v); });
         return;
       }
-      return runIngredients(merged.join(", "), null, true);
+      return runIngredients(merged.join(", "), labelKind(all), true);
     }).catch(fail);
   }
   // On a round bottle the top and bottom lines of a list are arched: the reader misses a whole arched
@@ -2157,21 +2169,39 @@
     });
     return got;
   }
+  // a label that calls itself a food supplement (or shows a nutrition table) is food, whatever the
+  // ingredients look like ("Supliment alimentar ... menține sănătatea pielii")
+  var FOOD_LABEL = /supliment(ul)? alimentar|food supplement|dietary supplement|nahrungserg[aä]nzungsmittel|compl[eé]ment alimentaire|valori nutri[tț]ionale|declara[tț]ie nutri[tț]ional[aă]|valoare energetic[aă]|nutrition(al)? (facts|information|declaration)|n[aä]hrwert|valeurs? nutritionnelles?|d[eé]claration nutritionnelle|\bkcal\b/i;
+  function labelKind(texts) { return texts.some(function (x) { return FOOD_LABEL.test(x || ""); }) ? "food" : null; }
+  function hasHeading(texts) { return texts.some(function (x) { HEAD_RE.lastIndex = 0; return HEAD_RE.test(x || ""); }); }
+  // what goes in the box when no list was found: the text after the heading of the best picture, or
+  // that picture's text; never every picture's text joined
+  function boxText(texts) {
+    var best = texts.filter(Boolean).sort(function (a, b) { return b.length - a.length; })[0] || "";
+    HEAD_RE.lastIndex = 0; var m = HEAD_RE.exec(best);
+    return (m ? best.slice(m.index) : best).replace(/[ \t]+/g, " ").trim();
+  }
   function photoItems(texts) {
     // in a photo, a ":" left inside the list is the reader's misread of ";" ("Cyclopentasiloxane: Dimethiconol")
-    return mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; ")); }));
+    var got = mergeLists(texts.map(function (tx) { return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; ")); }));
+    // the same name cut short in one picture ("Ulei din Nucă-de-Cocos ecologic presat" next to "... presat
+    // la rece"): a 3+ word item that starts another item is dropped; only on short lists (one or two
+    // ingredients): in a long list a longer item is usually two names glued, and the short one is right
+    if (got.length > 3) return got;
+    var low = got.map(function (x) { return x.toLowerCase().replace(/\s+/g, " ").trim(); });
+    return got.filter(function (x, i) { return low[i].split(" ").length < 3 || !low.some(function (o, j) { return j !== i && o.length > low[i].length && o.indexOf(low[i] + " ") === 0; }); });
   }
   function onIngrPhoto(file) {
     if (multi) { addMulti(file); return; }
     busy("busyIngr");
     readIngrPhoto(file).then(function (texts) {
-      var clean = texts[0].replace(/[ \t]+/g, " ").trim(), items = photoItems(texts);
-      if (items.length < 2) {
+      var clean = boxText(texts), items = photoItems(texts);
+      if (items.length < (hasHeading(texts) ? 1 : 2)) {
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (clean ? readForm(clean) : ""));
         if (clean) bindReadForm(function (v) { return runIngredients(v); });
         return;
       }
-      return runIngredients(items.join(", "), null, true);
+      return runIngredients(items.join(", "), labelKind(texts), true);
     }).catch(fail);
   }
 
