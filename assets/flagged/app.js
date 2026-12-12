@@ -1895,7 +1895,7 @@
     vidFrames = [];
     if (!good.length) { showResult('<div class="verdict grey"><p>' + esc(t("vidNone")) + "</p></div>"); return; }
     busy("busyIngr");
-    var texts = [], i2 = 0;
+    var texts = [], flatTexts = [], i2 = 0;
     function next() {
       if (i2 >= good.length) return Promise.resolve();
       $("busyText") && ($("busyText").textContent = t("vidRead", { i: i2 + 1, n: good.length }));
@@ -1908,11 +1908,18 @@
     next().then(function () {
       if (!unrolled) return;
       $("busyText") && ($("busyText").textContent = t("vidUnroll"));
-      return readUnrolled(unrolled).then(function (ts) { texts = texts.concat(ts); }, function () {});
-    }).then(loadInci).then(function () {
+      return readUnrolled(unrolled).then(function (ts) { flatTexts = ts || []; }, function () {});
+    }).then(function () { return Promise.all([loadInci(), loadIngr(), loadFood()]); }).then(function (d) {
       var all = texts.filter(Boolean);
       var base = photoItems(all);
       var merged = base.concat(wrapJoins(all, base));
+      // the flat picture is often garbled: it only adds names the EU lists know that the pictures missed
+      var have = {}; merged.forEach(function (m) { have[foldText(m)] = 1; });
+      photoItems(flatTexts.filter(Boolean)).forEach(function (x) {
+        var f = foldText(x.replace(/\([^)]*\)/g, " ")).replace(/[^A-Z0-9 \-'\/]/g, " ").replace(/\s+/g, " ").trim();
+        if (((inci && inci.set[f]) || d[1].index[f] || d[2].names[f]) && !have[foldText(x)]) { merged.push(x); have[foldText(x)] = 1; }
+      });
+      texts = texts.concat(flatTexts); all = texts.filter(Boolean);
       if (merged.length < (hasHeading(all) ? 1 : 2)) {
         var all = boxText(texts);
         showResult('<div class="verdict grey"><p>' + esc(t("noIngr")) + "</p></div>" + (all ? readForm(all) : ""));
@@ -2181,12 +2188,16 @@
     HEAD_RE.lastIndex = 0; var m = HEAD_RE.exec(best);
     return (m ? best.slice(m.index) : best).replace(/[ \t]+/g, " ").trim();
   }
+  var NOT_ING = /\b(a se (consuma|p[aă]stra)|preferin[tț][aă]|ambalaj|p[aă]stra|ferit de|sediul|s\.?\s?r\.?\s?l\b|\bs\.?a\.(?=\s|,|$)|gmbh|\bltd\b|\binc\b|calea|\bstr\.|\bnr\.|\bmun\.|sector \d|etaj|sec[tț]iunea|tel[:.]?\s?\+?\d|info-?line|distribuit|importat|produs [iî]n|made in|best before|store in|keep (in|away)|mindestens haltbar|[aà] consommer|conserver|www\.|@|\.com\b)/i;
   function photoItems(texts) {
     // in a photo, a ":" left inside the list is the reader's misread of ";" ("Cyclopentasiloxane: Dimethiconol")
     var got = mergeLists(texts.map(function (tx) {
       // packaging codes on their own line ("PET", "HDPE") are not ingredients
       tx = tx.replace(/^\s*(PET|PETE|HDPE|LDPE|PE|PP|PS|PVC|ALU|C\/PAP)\s*\d*\s*$/gim, " ");
-      return splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; "));
+      var its = splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; "));
+      // the list ends where the storage text or the maker's address begins
+      for (var k = 0; k < its.length; k++) if (NOT_ING.test(its[k])) { its = its.slice(0, k); break; }
+      return its;
     }));
     // an amount from the nutrition table glued to the first name ("0,01g zahăr", "01g zahăr")
     got = mergeLists([got.map(function (x) { return x.replace(/^\s*\d+([.,]\d+)?\s*(mg|g|kg|ml|l|kcal|kj|%)(?=\s)\s*/i, "").trim(); }).filter(function (x) { return x.length > 1; })]);
@@ -2197,6 +2208,20 @@
       return !lowAll.some(function (o, j) {
         if (j === i || lx.length <= o.length || lx.slice(-o.length - 1) !== " " + o) return false;
         return /[0-9%<>=*]/.test(lx.slice(0, lx.length - o.length));
+      });
+    });
+    // label text that is never an ingredient: storage, best before, maker's address, phone
+    got = got.filter(function (x) { return !NOT_ING.test(x); });
+    // a piece with an unmatched bracket ("cafeină)", "(caramel cu sulfit de amoniu)") whose words are all
+    // inside another item ("arome (conțin cafeină)") is a cut copy of it
+    var wset = function (x) { return x.toLowerCase().replace(/[()\[\],.;:]/g, " ").split(/\s+/).filter(Boolean); };
+    got = got.filter(function (x, i) {
+      var open = (x.match(/\(/g) || []).length, close = (x.match(/\)/g) || []).length;
+      if (open === close && !/^\s*\(/.test(x)) return true;
+      var ws = wset(x); if (!ws.length) return false;
+      return !got.some(function (o, j) {
+        if (j === i || o.length <= x.length) return false;
+        var ow = wset(o); return ws.every(function (w) { return ow.indexOf(w) >= 0; });
       });
     });
     // two lines glued through an unclosed bracket ("colorant arome (conțin acidifiant (acid fosforic), ..."):
