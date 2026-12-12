@@ -1668,50 +1668,83 @@
   // movement between two frames are measured on the letter edges, so the strips join exactly; side by
   // side they give one flat picture of the whole label, read once more on top of the single frames.
   var U = null;
-  function uReset() { U = { prev: null, strips: [], acc: 0, pend: 0, sh: [] }; }
+  // The turn is measured on small, fast pictures (KR), on every camera frame, so that the label moves only
+  // a little between two of them; the strips are cut from the full picture (KC) for reading.
+  function uReset() { U = { prev: null, strips: [], acc: 0, pend: 0, sh: [], vel: null, carry: 0 }; }
   function uPatch(v) {
-    var vw = v.videoWidth, vh = v.videoHeight, k = Math.min(1, 1080 / vh), h = Math.round(vh * k), cw = 240;
+    var vw = v.videoWidth, vh = v.videoHeight, kr = Math.min(1, 480 / vh), h = Math.round(vh * kr), cw = 200;
     var c = U.pc || (U.pc = document.createElement("canvas")); c.width = cw; c.height = h;
     var x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(v, vw / 2 - cw / 2 / k, 0, cw / k, vh, 0, 0, cw, h);
+    x.drawImage(v, vw / 2 - cw / 2 / kr, 0, cw / kr, vh, 0, 0, cw, h);
     var d = x.getImageData(0, 0, cw, h).data, g = new Float32Array(cw * h), e = new Float32Array(cw * h), i, sum = 0, sq = 0;
     for (i = 0; i < cw * h; i++) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
     // letter edges only: glare and shading stay put while the letters move with the label
     for (i = 0; i < cw * h - cw - 1; i++) { e[i] = Math.abs(g[i + 1] - g[i]) + Math.abs(g[i + cw] - g[i]); sum += e[i]; sq += e[i] * e[i]; }
     var n = cw * h, m = sum / n;
-    return { e: e, w: cw, h: h, k: k, sharp: sq / n - m * m };
+    return { e: e, w: cw, h: h, k: kr, sharp: sq / n - m * m };
   }
   function uDiff(A, B, dx, dy, st) {
     // mean difference when B moved by (dx, dy) against A; st = step (sampling)
     var w = A.w, h = A.h, s = 0, n = 0;
     var x0 = Math.max(0, dx), x1 = Math.min(w, w + dx), y0 = Math.max(0, dy), y1 = Math.min(h, h + dy);
     for (var y = y0; y < y1; y += st) for (var x = x0; x < x1; x += st) { s += Math.abs(A.e[y * w + x] - B.e[(y - dy) * w + (x - dx)]); n++; }
-    return n > 200 ? s / n : 1e9;
+    return n > 60 ? s / n : 1e9;
   }
+  // the edge picture blurred to 1/4: letters merge into words, so the search cannot slip by one letter
+  function uSmall(P) {
+    if (P.s) return P.s;
+    var w = P.w >> 2, h = P.h >> 2, e = new Float32Array(w * h);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var t = 0; for (var yy = 0; yy < 4; yy++) for (var xx = 0; xx < 4; xx++) t += P.e[(y * 4 + yy) * P.w + x * 4 + xx];
+      e[y * w + x] = t / 16;
+    }
+    return (P.s = { e: e, w: w, h: h });
+  }
+  // shift of B against A: first on the blurred pictures over the whole range, then exact; "sure" is
+  // false when a clearly different shift fits almost as well
   function uReg(A, B) {
-    var best = [0, 0, 1e18], dx, dy, e;
-    for (dy = -16; dy <= 16; dy += 4) for (dx = -96; dx <= 96; dx += 4) { e = uDiff(A, B, dx, dy, 4); if (e < best[2]) best = [dx, dy, e]; }
-    var bx = best[0], by = best[1];
-    for (dy = by - 3; dy <= by + 3; dy++) for (dx = bx - 3; dx <= bx + 3; dx++) { e = uDiff(A, B, dx, dy, 2); if (e < best[2]) best = [dx, dy, e]; }
-    return best;
+    var a = uSmall(A), b = uSmall(B), best = [0, 0, 1e18], all = [], dx, dy, e;
+    for (dy = -3; dy <= 3; dy++) for (dx = -22; dx <= 22; dx++) { e = uDiff(a, b, dx, dy, 1); all.push([dx, e]); if (e < best[2]) best = [dx, dy, e]; }
+    var second = 1e18; all.forEach(function (p) { if (Math.abs(p[0] - best[0]) > 3 && p[1] < second) second = p[1]; });
+    var sure = second > best[2] * 1.08, bx = best[0] * 4, by = best[1] * 4;
+    best = [bx, by, 1e18];
+    for (dy = by - 4; dy <= by + 4; dy++) for (dx = bx - 5; dx <= bx + 5; dx++) { e = uDiff(A, B, dx, dy, 2); if (e < best[2]) best = [dx, dy, e]; }
+    return { dx: best[0], dy: best[1], sure: sure };
   }
   function uStep() {
     var v = $("vidV"); if (!U || !v.videoWidth) return;
-    var P = uPatch(v), sh = U.sh; sh.push(P.sharp); if (sh.length > 15) sh.shift();
-    if (!U.prev) { U.prev = P; return; }
-    // content moved left by dx when the label turns forward: A(x + dx) = B(x)
-    var r = uReg(U.prev, P), dx = r[0], dy = r[1];
-    U.acc += dy; U.prev = P;
+    var now = performance.now(), P = uPatch(v), sh = U.sh;
+    if (location.hostname === "localhost") (U.sl = U.sl || []).push(Math.round(P.sharp));
+    // no letters in the middle (before the label, a plain part): nothing to measure, start again later
+    if (P.sharp < 30) { U.prev = null; U.t = now; return; }
+    sh.push(P.sharp); if (sh.length > 15) sh.shift();
+    if (!U.prev) { U.prev = P; U.t = now; return; }
+    var dt = Math.min(400, now - U.t); U.t = now;
+    var r = uReg(U.prev, P), dx = r.dx;
+    // not sure (lines of letters look alike): use the speed measured just before
+    if (!r.sure) { if (U.vel === null) { U.prev = P; return; } dx = Math.round(U.vel * dt); }
+    else if (dt > 0) { var sp = dx / dt; U.vel = U.vel === null ? sp : U.vel * 0.5 + sp * 0.5; }
+    if (location.hostname === "localhost") (U.log = U.log || []).push([Math.round(dt), dx, r.sure]);
+    U.acc += r.dy; U.prev = P;
     var med = sh.slice().sort(function (a, b) { return a - b; })[Math.floor(sh.length / 2)];
     var tot = U.pend + dx;
-    if (P.sharp < 0.6 * med && Math.abs(tot) < 160) { U.pend = tot; return; }   // blurred: use the next sharp frame
+    if (P.sharp < 0.6 * med && Math.abs(tot) < 60) { U.pend = tot; return; }   // blurred: use the next sharp frame
     U.pend = 0;
-    var s = Math.round(Math.abs(tot)); if (s < 1) return; s = Math.min(s, 200);
-    var vw = v.videoWidth, vh = v.videoHeight, k = P.k, c = document.createElement("canvas");
-    c.width = s; c.height = P.h;
-    var sx = tot > 0 ? vw / 2 - s / k : vw / 2;
-    c.getContext("2d").drawImage(v, sx, 0, s / k, vh, 0, 0, s, P.h);
-    U.strips.push({ c: c, y: U.acc, dir: tot > 0 ? 1 : -1, w: s });
+    // strip width in the reading scale (KC), fractions carried over so that nothing is lost or repeated
+    var vw = v.videoWidth, vh = v.videoHeight, kc = Math.min(1, 1080 / vh), hc = Math.round(vh * kc);
+    U.carry += Math.abs(tot) * kc / P.k;
+    var s = Math.floor(U.carry); if (s < 1) return; U.carry -= s;
+    var c = document.createElement("canvas"); c.width = s; c.height = hc;
+    var sx = tot > 0 ? vw / 2 - s / kc : vw / 2;
+    c.getContext("2d").drawImage(v, sx, 0, s / kc, vh, 0, 0, s, hc);
+    U.strips.push({ c: c, y: Math.round(U.acc * kc / P.k), dir: tot > 0 ? 1 : -1, w: s });
+  }
+  // one measurement per new camera picture (or per screen refresh where that is not available)
+  function uLoop() {
+    if (!vidOn || !U) return;
+    var v = $("vidV");
+    try { uStep(); } catch (e) { U = null; return; }
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(uLoop); else requestAnimationFrame(uLoop);
   }
   function uCompose() {
     if (!U || U.strips.length < 3) return null;
@@ -1724,7 +1757,7 @@
     var out = document.createElement("canvas"); out.width = W; out.height = h + hi - lo;
     var x = out.getContext("2d"); x.fillStyle = "#808080"; x.fillRect(0, 0, W, out.height);
     var px = 0; L.forEach(function (t) { x.drawImage(t.c, px, t.y - lo); px += t.w; });
-    if (location.hostname === "localhost") window.__unroll = out;
+    if (location.hostname === "localhost") { window.__unroll = out; window.__ulog = U.log; window.__usl = U.sl; }
     return out;
   }
   // the unrolled label is wide: it is read in overlapping pieces at full size; words cut at an inner
@@ -1752,8 +1785,10 @@
   function startVid() {
     vidOn = true; vidFrames = []; uReset(); $("vidGo").textContent = t("vidStop");
     var slot = null, t0 = Date.now();
+    uLoop();
     vidTimer = setInterval(function () {
-      try { uStep(); } catch (e) { U = null; }
+      // where camera-frame callbacks are paused or slow, the timer measures the turn instead
+      if (U && (!U.t || performance.now() - U.t > 120)) { try { uStep(); } catch (e) { U = null; } }
       var c = grabFrame(); if (!c) return;
       var s = sharpness(c), now = Date.now(), idx = Math.floor((now - t0) / 700);
       if (!slot || slot.idx !== idx) { if (slot) vidFrames.push(slot); slot = { idx: idx, c: c, s: s }; }
