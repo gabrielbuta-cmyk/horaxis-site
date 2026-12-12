@@ -1179,6 +1179,14 @@
     [["PARFUM", "FRAGRANCE"], ["AQUA", "WATER"]].forEach(function (p) {
       if (has(p[0]) && has(p[1])) out = out.filter(function (n) { var k = normName(n); if (k === p[1]) { dropped++; return false; } return true; });
     });
+    var ws = function (n) { return normName(n).split(/[^A-Z0-9]+/).filter(Boolean).sort().join(" "); };
+    var seenW = {};
+    out = out.filter(function (n) {
+      var k = normName(n), w = ws(n);
+      if (seenW[w]) { dropped++; return false; }
+      if (/^(PARFUM|FRAGRANCE|AQUA|WATER|EAU)$/.test(k) && out.some(function (o) { var ok = normName(o); return ok !== k && /\(/.test(ok) && ws(o).split(" ").indexOf(k) >= 0; })) { dropped++; return false; }
+      seenW[w] = 1; return true;
+    });
     var full = out.map(function (n) { return normName(n); });
     var PFX = { DI: 1, TRI: 1, TETRA: 1, PENTA: 1, HEXA: 1, ISO: 1 };
     out = out.filter(function (n, i) {
@@ -1186,7 +1194,7 @@
       // the end of a longer name cut after a chemical prefix ("ISOPROPANOLAMINE" from "TRIISOPROPANOLAMINE",
       // "ERYTHRITOL" from "PENTAERYTHRITYL"); "GLYCERIN" next to "ETHYLHEXYLGLYCERIN" stays
       var kc = k.replace(/[^A-Z0-9]/g, "");
-      if (kc.length >= 6 && full.some(function (o, j) {
+      if (kc.length >= 9 && full.some(function (o, j) {
         if (j === i) return false;
         // only the first word of the longer name, and the same word apart from an -YL/-OL ending
         // ("TRIGLYCERIDE" does not remove "GLYCERIN")
@@ -2076,6 +2084,15 @@
     var got = [];
     if (!inci) return got;
     function known(n) { return inci.set[n] ? n : inci.cmp[n.replace(/[^A-Z0-9]/g, "")]; }
+    // a long joined name may have one or two misread letters: the nearest real name, if it is clearly near
+    var fzc = {};
+    function knownFz(n) {
+      var h = known(n); if (h || n.length < 14) return h;
+      if (n in fzc) return fzc[n];
+      var best = null, bd = 3;
+      for (var nm in inci.set) { if (Math.abs(nm.length - n.length) > 2 || nm[0] !== n[0]) continue; var d = editDist(n, nm, 2); if (d < bd) { bd = d; best = nm; } }
+      return (fzc[n] = bd <= 2 ? best : null);
+    }
     // words that already end a name that was read whole ("ALCOHOL" of "CETYL ALCOHOL") do not start a
     // wrapped name
     var lastWords = {};
@@ -2089,6 +2106,17 @@
     }
     function startOf(l) { var st = l.split(/[;,.]/)[0].trim(); return st && /[;,.]/.test(l) && /[A-Za-z]{4}/.test(st) ? st : ""; }
     var usedEnd = {}, usedStart = {};
+    // 0. a name over three lines in the same reading: two lines with no separator, then its last part
+    lines.forEach(function (ls) {
+      for (var i = 0; i + 2 < ls.length; i++) {
+        if (/[;,.]/.test(ls[i]) || /[;,.]/.test(ls[i + 1]) || !/^[A-Za-z][A-Za-z-]+$/.test(ls[i]) || !/^[A-Za-z][A-Za-z-]+$/.test(ls[i + 1])) continue;
+        var st = startOf(ls[i + 2]); if (!st) continue;
+        var hit = knownFz(normName(ls[i] + " " + ls[i + 1] + " " + st));
+        if (!hit) continue;
+        usedEnd[normName(ls[i])] = 1; usedEnd[normName(ls[i + 1])] = 1; usedStart[normName(st)] = 1;
+        if (got.indexOf(hit) < 0) got.push(hit);
+      }
+    });
     // 1. the next line in the same reading: the surest case
     lines.forEach(function (ls) {
       for (var i = 0; i + 1 < ls.length; i++) {
