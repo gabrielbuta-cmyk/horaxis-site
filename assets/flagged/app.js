@@ -1718,7 +1718,9 @@
   function detectKind(text) {
     var s = " " + text.toLowerCase() + " ", f = 0, c = 0;
     f += 2 * (s.match(/\be\s?-?\d{3,4}[a-z]?\b/g) || []).length;
-    f += 2 * (s.match(/\b(sugar|zah[aă]r|zucker|sucre|salt|sare|salz|sel|flour|f[aă]in[aă]|mehl|farine|milk|lapte|milch|lait|cocoa|cacao|kakao|wheat|gr[aâ]u|weizen|bl[eé]|egg|ou[aă]?|eier|oeuf|starch|amidon|st[aä]rke|emulsifier|emulgator|emulsifiant|preservative|conservant|konservierungsstoff|conservateur|sweetener|[iî]ndulcitor|s[uü][sß]ungsmittel|[eé]dulcorant|acidity regulator|regulator de aciditate|s[aä]ureregulator|correcteur d.acidit[eé]|traces|urme|spuren)\b/g) || []).length;
+    f += 2 * (s.match(/\b(sugar|zah[aă]r|zucker|sucre|salt|sare|salz|sel|flour|f[aă]in[aă]|mehl|farine|milk|lapte|milch|lait|cocoa|cacao|kakao|wheat|gr[aâ]u|weizen|bl[eé]|egg|ou[aă]?|eier|oeuf|starch|amidon|st[aä]rke|emulsifier|emulgator|emulsifiant|preservative|conservant|konservierungsstoff|conservateur|sweetener|[iî]ndulcitor|s[uü][sß]ungsmittel|[eé]dulcorant|acidity regulator|regulator de aciditate|s[aä]ureregulator|correcteur d.acidit[eé]|traces|urme|spuren|ap[aă]|dioxid de carbon|carbon dioxide|kohlens[aä]ure|cafein[aăe]?|caffeine|koffein)(?![a-z])/g) || []).length;
+    // Romanian plural and article endings ("îndulcitori", "conservanți", "zahărul") count too
+    f += 2 * (s.match(/(?:^|[^a-zăâîșț])(?:[iî]ndulcitor|conservan[tț]|emulgator|acidifiant)[a-zăâîșț]*\s*\(/g) || []).length;
     c += 3 * (s.match(/\b(aqua|parfum|fragrance|dimethicone|cetearyl|laureth|lauryl sulfate|phenoxyethanol|butylene glycol|propylene glycol|tocopheryl acetate|peg-\d+|ci \d{5}|carbomer|polysorbate-?\d*|caprylic)/g) || []).length;
     if (FOOD_LABEL.test(text)) return "food";
     return f > c ? "food" : "cosm";
@@ -1816,9 +1818,11 @@
       '<button class="btn go" type="submit">' + esc(t("checkAgain")) + "</button></form></details>";
   }
   function runIngredients(text, mode, photo) {
-    var formText = null;
+    var formText = null, whole = text;
     text = ingrSection(text);
-    mode = mode || detectKind(text);
+    // food or cosmetic is decided on the whole label: the nutrition table ("Declarație nutrițională",
+    // "kcal") usually stands before "Ingredients:" and is cut away with the rest
+    mode = mode || (detectKind(whole) === "food" || detectKind(text) === "food" ? "food" : "cosm");
     busy("busyData");
     var job = mode === "food" ? checkFood(text).then(foodHtml) : checkIngredients(text, photo).then(function (out) { if (photo) formText = out.items.join(", "); return ingrHtml(text, out); });
     return job.then(function (html) {
