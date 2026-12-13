@@ -1195,7 +1195,7 @@
   // Photo text: keep only real ingredient names. A name a letter or two off a glossary name is corrected
   // to it ("CTRAL" -> CITRAL); text that is no ingredient name at all (directions, slogans) is left out.
   function cleanItems(items, idx) {
-    var dropped = 0, out = [], seen = {}, fz = {};
+    var dropped = 0, out = [], seen = {}, fz = {}, exact = {};
     function fuzzy(n) {
       if (n.length < 5) return null;
       var lim = n.length >= 14 ? 2 : 1, best = null, bd = lim + 1, groups = [inci.by[n.charAt(0)] || []];
@@ -1242,6 +1242,7 @@
         var key = (known(main) ? canon(main) : canon(normName(x))).replace(/[^A-Z0-9]/g, "");
         var glued = !inci.set[main] && !idx[main] && !inci.set[normName(x)] && !idx[normName(x)] && inci.cmp[main.replace(/[^A-Z0-9]/g, "")];
         if (!seen[key] && glued && !/[\(\[]/.test(x)) { seen[key] = 1; out.push(glued); return; }
+        exact[normName(known(main) ? canon(main) : canon(normName(x)))] = 1;
         if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+\d{1,3}\)$/, ")").replace(/[.\s]+$/, "").replace(/\(\s*\(+/g, "(").replace(/\)\s*\)+/g, ")").replace(/\s*[:.]+$/, "")); }
         return;
       }
@@ -1262,6 +1263,9 @@
       }
       if (!got) dropped++;
     });
+    // a name also read exactly somewhere is no guess, even when a misread word elsewhere was corrected to it
+    // ("Tiocopherol" in a junk line must not make a correctly read "Tocopherol" look guessed)
+    Object.keys(exact).forEach(function (k) { delete fz[k]; });
     // a word left over from a name split over two lines or two video frames ("BETAINE" after
     // "COCAMIDOPROPYL BETAINE", "ACETATE" after "TOCOPHERYL ACETATE") is not a second ingredient
     var has = function (w) { return out.some(function (n) { return normName(n).split(" ").indexOf(w) >= 0; }); };
