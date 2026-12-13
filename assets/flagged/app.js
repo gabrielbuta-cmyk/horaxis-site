@@ -252,7 +252,21 @@
     else history.replaceState({ v: "result" }, "", location.href);
     bindResult();
   }
-  window.addEventListener("popstate", function () { show("start"); });
+  // the phone's Back button: always the clean home page of the check, never a camera or gallery choice
+  // left open behind the result, and no camera left running
+  function closeAll() {
+    homeAt = Date.now();
+    try { if ($("vid") && !$("vid").hidden) closeVid(); } catch (e) {}
+    try { if ($("multi") && !$("multi").hidden) closeMulti(); } catch (e) {}
+    if ($("pick")) $("pick").hidden = true;
+    if ($("busy")) $("busy").hidden = true;
+  }
+  window.addEventListener("popstate", function () {
+    closeAll();
+    if (location.pathname !== "/flagged/result") { if ($("resultBody")) $("resultBody").innerHTML = ""; show("start"); }
+  });
+  // a page brought back from the browser's memory (Back from another site) also starts clean
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { closeAll(); if (location.pathname !== "/flagged/result") show("start"); } });
   // "New check": always the home page of the check, with an empty search box, whatever the history
   var homeAt = 0;
   function goHome() {
