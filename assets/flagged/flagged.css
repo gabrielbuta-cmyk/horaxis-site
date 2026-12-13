@@ -283,3 +283,8 @@ details.more .small{font-size:12.5px;color:var(--muted)}
 .edit textarea{width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:10px;font:14px/1.5 "Inter",sans-serif}
 .edit .btn.go{width:100%}
 .edit .again{margin:0}.edit .again .btn{align-self:stretch}
+/* alerts inside a row: the card without its own frame and title */
+.irow .alert{border:0;background:none;padding:6px 2px 4px;margin:0}
+.irow .alert > h3{display:none}
+.arow .imax{font-size:12.5px;font-weight:700;max-width:38%;text-transform:capitalize}
+.cands .gnote{margin-top:0}

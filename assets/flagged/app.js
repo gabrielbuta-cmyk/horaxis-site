@@ -883,8 +883,17 @@
       '<button class="btn small share" data-share="' + esc([brand, title].filter(Boolean).join(" - ")) + '">' + esc(t("share")) + "</button>" +
       "</article>";
   }
+  // an alert as one table row: name, brand and date in small grey, the risk on the right; tapping it
+  // opens the full alert (danger, measures, official EU page, share)
+  function alertRow(a, open) {
+    var title = a.name || a.product || "";
+    var sub = [(a.brand || []).join(", "), a.cat, a.date].filter(Boolean).join(" · ");
+    var risk = (a.risk || [])[0] || "";
+    return '<details class="irow arow"' + (open ? " open" : "") + '><summary><span class="iname">' + esc(title) + "<small>" + esc(sub) + '</small></span><span class="imax v-ban">' + esc(risk) + '</span></summary><div class="ilegal">' + card(a) + "</div></details>";
+  }
+  function alertTable(list) { return '<p class="gnote">' + esc(t("tapAlert")) + '</p><div class="itab">' + list.map(function (a) { return alertRow(a, list.length === 1); }).join("") + "</div>"; }
   function redHtml(list) {
-    return '<div class="verdict red"><h2>' + esc(t("redH")) + "</h2><p>" + esc(t("redP", { n: list.length })) + "</p></div>" + list.map(card).join("");
+    return '<div class="verdict red"><h2>' + esc(t("redH")) + "</h2><p>" + esc(t("redP", { n: list.length })) + "</p></div>" + alertTable(list);
   }
   // A plain link the user taps: the search runs in their own new tab, this page sends nothing.
   function webHtml(code) {
@@ -906,7 +915,7 @@
   function candHtml(q, list) {
     var short = q.length > 60 ? q.slice(0, 60) + "…" : q;
     if (!list.length) return '<div class="verdict grey"><h2>' + esc(t("greyH")) + "</h2><p>" + esc(t("candNone", { q: short })) + '</p><p class="vsub">' + esc(t("greyShort")) + "</p></div>" + tipsHtml();
-    return '<div class="verdict amber"><h2>' + esc(t("candH")) + "</h2><p>" + esc(t("candP", { q: short })) + '</p></div><div class="cands">' + list.map(card).join("") + "</div>";
+    return '<div class="verdict amber"><h2>' + esc(t("candH")) + "</h2><p>" + esc(t("candP", { q: short })) + '</p></div><div class="cands">' + alertTable(list) + "</div>";
   }
 
   function bindResult() {
@@ -1600,6 +1609,16 @@
       fOk: "Authorised food additive in the EU", fOkCats: "Allowed in {n} food categories, each with its own limits.",
       fUnknown: "Not in the EU list of additives allowed in foods", fUnknownP: "It may be allowed only in flavourings, enzymes or as a carrier, it may be misread, or it may not be allowed at all. Check the number on the label and the official EU list.",
       fOfficial: "Official EU page",
+      fgBan: "Not allowed in EU food",
+      fgChk: "Check these",
+      fgOk: "Authorised in EU food",
+      fsBan: "Banned",
+      fsWarn: "Warning",
+      fsUnk: "Not listed",
+      fsOk: "Authorised",
+      fsCats: "{n} food categories",
+      tapAdd: "Tap a row for the details and the official EU page.",
+      tapAlert: "Tap an alert for the danger, the measures and the official EU page.",
       foodSrc: "Food additive rules: EU food additives database, Regulation (EC) 1333/2008 (European Commission, CC BY 4.0), reshaped by Horaxis. Additive names in Romanian, German and French: Regulation (EU) No 1129/2011, EUR-Lex (© European Union)."
     },
     ro: {
@@ -1615,6 +1634,16 @@
       fOk: "Aditiv alimentar autorizat în UE", fOkCats: "Permis în {n} categorii de alimente, fiecare cu limitele ei.",
       fUnknown: "Nu e pe lista UE a aditivilor permiși în alimente", fUnknownP: "Poate fi permis doar în arome, enzime sau ca suport, poate fi citit greșit sau poate să nu fie permis deloc. Verifică numărul de pe etichetă și lista oficială a UE.",
       fOfficial: "Pagina oficială UE",
+      fgBan: "Interzise în alimentele din UE",
+      fgChk: "De verificat",
+      fgOk: "Autorizați în alimentele din UE",
+      fsBan: "Interzis",
+      fsWarn: "Avertisment",
+      fsUnk: "Nelistat",
+      fsOk: "Autorizat",
+      fsCats: "{n} categorii de alimente",
+      tapAdd: "Atinge un rând pentru detalii și pagina oficială UE.",
+      tapAlert: "Atinge o alertă pentru pericol, măsuri și pagina oficială UE.",
       foodSrc: "Regulile pentru aditivi alimentari: baza de date UE a aditivilor alimentari, Regulamentul (CE) 1333/2008 (Comisia Europeană, CC BY 4.0), prelucrate de Horaxis. Numele aditivilor în română, germană și franceză: Regulamentul (UE) nr. 1129/2011, EUR-Lex (© Uniunea Europeană)."
     },
     de: {
@@ -1630,6 +1659,16 @@
       fOk: "In der EU zugelassener Lebensmittelzusatzstoff", fOkCats: "Erlaubt in {n} Lebensmittelkategorien, jeweils mit eigenen Grenzen.",
       fUnknown: "Nicht auf der EU-Liste der in Lebensmitteln erlaubten Zusatzstoffe", fUnknownP: "Er ist vielleicht nur in Aromen, Enzymen oder als Trägerstoff erlaubt, wurde falsch gelesen oder ist gar nicht erlaubt. Prüfe die Nummer auf dem Etikett und die offizielle EU-Liste.",
       fOfficial: "Offizielle EU-Seite",
+      fgBan: "In EU-Lebensmitteln nicht erlaubt",
+      fgChk: "Prüfen",
+      fgOk: "In EU-Lebensmitteln zugelassen",
+      fsBan: "Verboten",
+      fsWarn: "Warnhinweis",
+      fsUnk: "Nicht gelistet",
+      fsOk: "Zugelassen",
+      fsCats: "{n} Lebensmittelkategorien",
+      tapAdd: "Tippe auf eine Zeile für Details und die offizielle EU-Seite.",
+      tapAlert: "Tippe auf eine Warnung für Gefahr, Maßnahmen und die offizielle EU-Seite.",
       foodSrc: "Regeln für Lebensmittelzusatzstoffe: EU-Datenbank für Lebensmittelzusatzstoffe, Verordnung (EG) 1333/2008 (Europäische Kommission, CC BY 4.0), von Horaxis aufbereitet. Namen der Zusatzstoffe auf Rumänisch, Deutsch und Französisch: Verordnung (EU) Nr. 1129/2011, EUR-Lex (© Europäische Union)."
     },
     fr: {
@@ -1645,6 +1684,16 @@
       fOk: "Additif alimentaire autorisé dans l'UE", fOkCats: "Autorisé dans {n} catégories d'aliments, chacune avec ses limites.",
       fUnknown: "Absent de la liste des additifs autorisés dans les aliments de l'UE", fUnknownP: "Il peut n'être autorisé que dans les arômes, les enzymes ou comme support, avoir été mal lu, ou ne pas être autorisé du tout. Vérifiez le numéro sur l'étiquette et la liste officielle de l'UE.",
       fOfficial: "Page officielle de l'UE",
+      fgBan: "Interdits dans les aliments de l'UE",
+      fgChk: "À vérifier",
+      fgOk: "Autorisés dans les aliments de l'UE",
+      fsBan: "Interdit",
+      fsWarn: "Avertissement",
+      fsUnk: "Non listé",
+      fsOk: "Autorisé",
+      fsCats: "{n} catégories d'aliments",
+      tapAdd: "Touchez une ligne pour les détails et la page officielle de l'UE.",
+      tapAlert: "Touchez une alerte pour le danger, les mesures et la page officielle de l'UE.",
       foodSrc: "Règles sur les additifs alimentaires : base de données de l'UE des additifs alimentaires, règlement (CE) 1333/2008 (Commission européenne, CC BY 4.0), remaniées par Horaxis. Noms des additifs en roumain, allemand et français : règlement (UE) n° 1129/2011, EUR-Lex (© Union européenne)."
     }
   };
@@ -1700,26 +1749,34 @@
       });
     });
   }
+  function foodRow(x) {
+    var name = x.c ? ((x.c.l && x.c.l[lang]) || x.c.n) : x.w ? ((x.w.l && x.w.l[lang]) || x.w.n) : "";
+    var body = "", sub, big, cls;
+    if (x.w) { body += '<div class="rule r-ban"><b>' + esc(t("fWithdrawn", { d: x.w.since })) + "</b><p>" + esc(t("fWithdrawnP", { a: x.w.act })) + "</p></div>"; sub = t("fWithdrawn", { d: x.w.since }); big = t("fsBan"); cls = "v-ban"; }
+    else if (!x.c) { body += '<div class="rule r-lim"><b>' + esc(t("fUnknown")) + "</b><p>" + esc(t("fUnknownP")) + "</p></div>"; sub = t("fUnknown"); big = t("fsUnk"); cls = "v-lim"; }
+    else {
+      if (x.child) body += '<div class="rule r-lim"><b>' + esc(t("fChild")) + "</b><p>" + esc(t("fChildP")) + "</p></div>";
+      body += '<div class="rule r-ok"><b>' + esc(t("fOk")) + "</b>" + (x.c.c ? "<p>" + esc(t("fOkCats", { n: x.c.c })) + "</p>" : "") + "</div>";
+      sub = x.child ? t("fChild") : x.c.c ? t("fsCats", { n: x.c.c }) : t("fOk");
+      big = x.child ? t("fsWarn") : t("fsOk"); cls = x.child ? "v-lim" : "v-ok";
+    }
+    if (x.c && x.c.u) body += '<a class="eu" href="' + esc(x.c.u) + '" target="_blank" rel="noopener">' + esc(t("fOfficial")) + "</a>";
+    return '<details class="irow"><summary><span class="iname">' + esc(x.k) + (name ? " · " + esc(name) : "") + "<small>" + esc(sub) + '</small></span><span class="imax ' + cls + '">' + esc(big) + '</span></summary><div class="ilegal">' + body + "</div></details>";
+  }
   function foodHtml(list) {
-    var bad = list.filter(function (x) { return x.level === 3; }), chk = list.filter(function (x) { return x.level === 2; });
+    var bad = list.filter(function (x) { return x.level === 3; }), chk = list.filter(function (x) { return x.level === 2; }), ok = list.filter(function (x) { return x.level === 1; });
     var h = "";
     if (!list.length) h += '<div class="verdict grey"><h2>' + esc(t("fNoneH")) + "</h2><p>" + esc(t("fNoneP")) + "</p></div>";
     else if (bad.length) h += '<div class="verdict red"><h2>' + esc(t("fBanH")) + "</h2><p>" + esc(t("fBanP", { n: bad.length })) + "</p></div>";
     else if (chk.length) h += '<div class="verdict amber"><h2>' + esc(t("fChkH")) + "</h2><p>" + esc(t("fChkP", { n: chk.length })) + "</p></div>";
     else h += '<div class="verdict grey"><h2>' + esc(t("fOkH")) + "</h2><p>" + esc(t("fOkP", { n: list.length })) + "</p></div>";
-    h += '<p class="note">' + esc(t("foodWarn")) + "</p>";
-    list.slice().sort(function (a, b) { return b.level - a.level; }).forEach(function (x) {
-      var name = x.c ? ((x.c.l && x.c.l[lang]) || x.c.n) : x.w ? ((x.w.l && x.w.l[lang]) || x.w.n) : "";
-      h += '<div class="alert ing"><h3>' + esc(x.k) + (name ? " · " + esc(name) : "") + "</h3>";
-      if (x.w) h += '<div class="rule r-ban"><b>' + esc(t("fWithdrawn", { d: x.w.since })) + "</b><p>" + esc(t("fWithdrawnP", { a: x.w.act })) + "</p></div>";
-      else if (!x.c) h += '<div class="rule r-lim"><b>' + esc(t("fUnknown")) + "</b><p>" + esc(t("fUnknownP")) + "</p></div>";
-      else {
-        if (x.child) h += '<div class="rule r-lim"><b>' + esc(t("fChild")) + "</b><p>" + esc(t("fChildP")) + "</p></div>";
-        h += '<div class="rule r-ok"><b>' + esc(t("fOk")) + "</b>" + (x.c.c ? "<p>" + esc(t("fOkCats", { n: x.c.c })) + "</p>" : "") + "</div>";
-      }
-      if (x.c && x.c.u) h += '<a class="eu" href="' + esc(x.c.u) + '" target="_blank" rel="noopener">' + esc(t("fOfficial")) + "</a>";
-      h += "</div>";
-    });
+    if (list.length) {
+      var tab = function (l) { return '<p class="gnote">' + esc(t("tapAdd")) + '</p><div class="itab">' + l.map(foodRow).join("") + "</div>"; };
+      h += grp("d-ban", t("fgBan"), bad.length, true, tab(bad));
+      h += grp("d-lim", t("fgChk"), chk.length, !bad.length, tab(chk));
+      h += grp("d-ok", t("fgOk"), ok.length, !bad.length && !chk.length, tab(ok));
+    }
+    h += '<p class="fine">' + esc(t("foodWarn")) + "</p>";
     return h;
   }
 
