@@ -1505,7 +1505,9 @@
     (item.match(/[\(\[]([^\)\]]*)[\)\]]/g) || []).forEach(function (p) {
       p.slice(1, -1).split(/[,/]/).forEach(function (x) { names.push(normName(x)); });
     });
-    main.split(/\s\/\s|\//).forEach(function (x) { names.push(normName(x)); });   // "Aqua/Water"
+    // "Aqua/Water" is two names for one thing; "Styrene/Acrylates Copolymer" is one substance made of both,
+    // and its parts ("STYRENE", banned on its own) are not on the label
+    if (!/POLYMER|COPOLYMER/i.test(main)) main.split(/\s\/\s|\//).forEach(function (x) { names.push(normName(x)); });
     return names.filter(function (n, i, a) { return n.length > 1 && a.indexOf(n) === i; });
   }
 
@@ -1523,6 +1525,13 @@
           var num = c.replace(/\D/g, "");
           if (cis.indexOf(num) < 0) cis.push(num);
           (d.index["CI " + num] || []).forEach(function (i) { if (!seen[i]) { seen[i] = 1; hits.push(d.entries[i]); } });
+        });
+        // a ban only of the nano form ("Styrene/Acrylates copolymer (nano)", Annex II): EU law makes the label
+        // write "(nano)" after such a name, so without "nano" on the label it is the ordinary, allowed form
+        if (!/nano/i.test(item)) hits = hits.filter(function (e) {
+          if (e.k !== "ban") return true;
+          var lines = String(e.n || "").split(/\n/).filter(function (x) { return x.trim(); });
+          return !(lines.length && lines.every(function (x) { return /\(nano\)/i.test(x); }));
         });
         var isColour = hits.some(function (e) { return e.k === "col"; });
         // a colour on the allowed list: its hair-dye limit (Annex III) is about hair dyes, not this product
