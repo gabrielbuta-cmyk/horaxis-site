@@ -390,6 +390,7 @@
   }
   // The open database also has the ingredient list of many products: check it straight away, so one
   // barcode scan gives the alert check and the ingredient check. The list was typed in by volunteers.
+  var CHEV = '<svg class="gcv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function ingFromDb(g, food) {
     if (!g || !g.ing) return;
     var sec = ingrSection(g.ing), mode = food ? "food" : detectKind(sec);
@@ -404,9 +405,10 @@
       var cls = bad.length ? "red" : chk.length ? "amber" : "grey";
       var line = bad.length ? t("iaBan", { x: names(bad) }) : chk.length ? t("iaChk", { n: chk.length, x: names(chk) }) : t("iaOk");
       var d = document.createElement("div");
-      d.className = "ingauto " + cls;
-      d.innerHTML = "<h3>" + esc(t("iaH")) + '</h3><p class="iasum">' + esc(line) + '</p><p class="note">' + esc(t("iaSrc", { s: g.src })) +
-        '</p><button class="btn small" type="button" id="iaBtn">' + esc(t("iaBtn")) + "</button>";
+      d.className = "idrows";
+      var dot = bad.length ? "d-ban" : chk.length ? "d-lim" : "d-ok";
+      d.innerHTML = '<button class="idrow" type="button" id="iaBtn"><span class="gdot ' + dot + '"></span><span class="iname">' + esc(t("iaH")) +
+        "<small>" + esc(line) + "</small></span>" + CHEV + '</button><p class="idsrc">' + esc(t("iaSrc", { s: g.src })) + "</p>";
       box.appendChild(d);
       $("iaBtn").addEventListener("click", function () { runIngredients(g.ing, mode).catch(fail); });
     }).catch(function () {});
@@ -418,9 +420,9 @@
       var box = document.getElementById("idBox");
       if (!f || !box || location.pathname !== "/flagged/result") return;
       var full = (f.brand && f.name.toLowerCase().indexOf(f.brand.toLowerCase()) < 0 ? f.brand + " " : "") + f.name;
-      box.innerHTML = '<h3>' + esc(t("idH")) + '</h3><p class="idname">' + esc(full) + '</p><p class="note">' +
+      box.innerHTML = '<p class="idk">' + esc(t("idH")) + '</p><p class="idname">' + esc(full) + '</p><p class="idsrc">' +
         esc(t("idSrc", { s: f.src })) + ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.src) + '</a></p>' +
-        '<button class="btn go small" id="idCheck">' + esc(t("idBtn")) + '</button>';
+        '<button class="idrow" type="button" id="idCheck"><svg class="gico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="iname">' + esc(t("idBtn")) + "</span>" + CHEV + "</button>";
       box.hidden = false;
       document.getElementById("idCheck").addEventListener("click", function () { checkName(full); });
       ingFromDb(f.ing ? f : got.filter(function (x) { return x.ing; })[0], f.food);
@@ -951,7 +953,7 @@
       ingBanH: "Banned ingredient found",
       ingBanP: "{n} ingredient(s) on this list are banned in EU cosmetics.",
       ingCheckH: "Check these ingredients",
-      ingCheckP: "Nothing banned. {n} allowed only up to a limit.",
+      ingCheckP: "Nothing banned. To check more closely: {n} (rules below).",
       ingOkH: "No banned ingredient found",
       ingOkP: "Nothing banned, nothing with a limit among the {n} ingredients.",
       addH: "Part of the list cut off (curved bottle)? Photograph the rest, held straight on, and it is added to this list:",
@@ -1009,7 +1011,7 @@
       ingBanH: "Ingredient interzis găsit",
       ingBanP: "{n} ingredient(e) din această listă sunt interzise în cosmeticele din UE.",
       ingCheckH: "Verifică aceste ingrediente",
-      ingCheckP: "Nimic interzis. {n} permise doar până la o limită.",
+      ingCheckP: "Nimic interzis. De verificat mai atent: {n} (regulile mai jos).",
       ingOkH: "Niciun ingredient interzis",
       ingOkP: "Nimic interzis și nimic cu limită printre cele {n} ingrediente.",
       addH: "O parte din listă lipsește (sticlă rotundă)? Fotografiază restul, ținut drept, și se adaugă la această listă:",
@@ -1067,7 +1069,7 @@
       ingBanH: "Verbotener Inhaltsstoff gefunden",
       ingBanP: "{n} Inhaltsstoff(e) dieser Liste sind in Kosmetik in der EU verboten.",
       ingCheckH: "Diese Inhaltsstoffe prüfen",
-      ingCheckP: "Nichts verboten. {n} nur bis zu einem Grenzwert erlaubt.",
+      ingCheckP: "Nichts verboten. Genauer prüfen: {n} (Regeln unten).",
       ingOkH: "Kein verbotener Inhaltsstoff gefunden",
       ingOkP: "Nichts verboten, nichts mit Grenzwert unter den {n} Inhaltsstoffen.",
       addH: "Ein Teil der Liste fehlt (runde Flasche)? Fotografiere den Rest gerade von vorn, er wird zu dieser Liste hinzugefügt:",
@@ -1125,7 +1127,7 @@
       ingBanH: "Ingrédient interdit trouvé",
       ingBanP: "{n} ingrédient(s) de cette liste sont interdits dans les cosmétiques de l'UE.",
       ingCheckH: "Vérifiez ces ingrédients",
-      ingCheckP: "Rien d'interdit. {n} autorisé(s) seulement jusqu'à une limite.",
+      ingCheckP: "Rien d'interdit. À vérifier de plus près : {n} (règles ci-dessous).",
       ingOkH: "Aucun ingrédient interdit trouvé",
       ingOkP: "Rien d'interdit ni de limité parmi les {n} ingrédients.",
       addH: "Une partie de la liste manque (flacon rond) ? Photographiez le reste bien de face, il est ajouté à cette liste :",
@@ -1896,6 +1898,9 @@
   // strip is kept, where the label faces the camera and the text is flat. The turn and the up/down
   // movement between two frames are measured on the letter edges, so the strips join exactly; side by
   // side they give one flat picture of the whole label, read once more on top of the single frames.
+  // The flat picture of the whole label ("unrolling") is switched off: on real bottles it doubled letters and
+  // added no names, and it cost a few seconds per video. The code stays for a later try.
+  var UNROLL = false;
   var U = null;
   // The turn is measured on small, fast pictures (KR), on every camera frame, so that the label moves only
   // a little between two of them; the strips are cut from the full picture (KC) for reading.
@@ -2060,7 +2065,7 @@
     });
   }
   function startVid() {
-    vidOn = true; vidFrames = []; uReset(); $("vidGo").textContent = t("vidStop");
+    vidOn = true; vidFrames = []; if (UNROLL) uReset(); $("vidGo").textContent = t("vidStop");
     var slot = null, t0 = Date.now();
     uLoop();
     vidTimer = setInterval(function () {
