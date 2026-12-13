@@ -1230,7 +1230,7 @@
   var COMMON_ING = /(^| )(WATER|AQUA|APA|WASSER|EAU|GLYCERINE?|GLICERINA|OIL|ULEI|OL|HUILE|ACID|SAURE|ACIDE|EXTRACT|EXTRAKT|EXTRAIT|SODIUM|SODIU|NATRIUM|POTASSIUM|POTASIU|KALIUM|SUGAR|ZAHAR|ZAHARURI|ZUCKER|SUCRE|SALT|SARE|SALZ|SEL|FLOUR|FAINA|MEHL|FARINE|MILK|LAPTE|MILCH|LAIT|STARCH|AMIDON|STARKE|ALCOHOL|ALKOHOL|ALCOOL|PARFUM|FRAGRANCE|BUTTER|UNT|BEURRE|PROTEIN|PROTEINE|VITAMIN|VITAMINA|VITAMINE|AROMA|AROME|AROMATE|CARNE|MEAT|FLEISCH|VIANDE|PORC|PORK|USTUROI|GARLIC|PIPER|PEPPER|PFEFFER|POIVRE|CONDIMENTE|SPICES|GEWURZE|EPICES|OUA|EGG|EGGS|EIER|OEUFS?|CACAO|COCOA|KAKAO|GRAU|WHEAT|WEIZEN|BLE|SOIA|SOY|SOJA|LECITHINE?|LECITINA|LECITINE|DIMETHICONE|GLYCOL|SULFATE|CETEARYL|TOCOPHEROL|TOCOPHERYL|CITRATE?|BENZOATE?|SORBATE?|EMULGATORI?|EMULSIFIER|EMULSIFIANT|CONSERVANTI?|PRESERVATIVE|ANTIOXIDANTI?|COLORANTI?|COLOUR|COLOR|SLANINA|SFECLA|CIMBRU|ARGILA|GLUCOZA|GLUCOSE|FRUCTOZA|FRUCTOSE|DEXTROZA|DEXTROSE|SIROP|SYRUP|SIRUP|DROJDIE|YEAST|HEFE|LEVURE|SMANTANA|CREAM|SAHNE|CREME|ZER|WHEY|MOLKE|LACTOSERUM|CI \d{5})( |$)/;
   // "Ingredients:" in the EU languages (and Bulgarian, Serbian, Ukrainian). A label often joins several:
   // "Ingredients/Ingrediente/Összetevők:", or gives a separate list per language ("HU: Összetevők: ...").
-  var HW = "ingredients?|ingr[eé]dients?|ingredientes|ingredienti|ingrediente|ingredi[eë]nten|inhaltsstoffe|zutaten|bestandteile|composition|compozi[tț]i[ea]|compozi[tț]ie|inci|[öo]sszetev[őoö]k|sk[łl]adniki|slo[žz]en[íi]|zlo[žz]enie|sestavine|sastojci|sastav|sudedamosios dalys|sud[eė]tis|koostisosad|ainesosat|ingredienser|ingrediensen|ingrediënser|συστατικά|σύνθεση|съставки|състав|састојци|склад|состав|ingredjenti|sast[aā]vda[lļ]as";
+  var HW = "ingredients?|[1il]?n[gc]red[1il]?e?nts?|ingr[eé]dients?|ingredientes|ingredienti|ingrediente|ingredi[eë]nten|inhaltsstoffe|zutaten|bestandteile|composition|compozi[tț]i[ea]|compozi[tț]ie|inci|[öo]sszetev[őoö]k|sk[łl]adniki|slo[žz]en[íi]|zlo[žz]enie|sestavine|sastojci|sastav|sudedamosios dalys|sud[eė]tis|koostisosad|ainesosat|ingredienser|ingrediensen|ingrediënser|συστατικά|σύνθεση|съставки|състав|састојци|склад|состав|ingredjenti|sast[aā]vda[lļ]as";
   var CODE = "(?:RO|HU|BG|EN|GB|DE|AT|CH|FR|BE|LU|PL|CZ|SK|SI|HR|RS|BA|ME|MK|IT|ES|PT|GR|EL|CY|NL|LT|LV|EE|FI|SE|DK|NO|MD|UA|RU|MT|IE)";
   var HEAD_RE = new RegExp("(?:\\b" + CODE + "\\s*[:：\\-–/]?\\s*)?(?<!\\p{L})(?:" + HW + ")(?:\\s*[\\/|,]\\s*(?:" + CODE + "\\s*[:：]?\\s*)?(?:" + HW + "))*\\s*(?:\\([^)]{0,12}\\))?\\s*[:：]", "giu");
   var MY_HW = { en: /^ingredients?/i, ro: /^ingrediente|^compozi/i, de: /^zutaten|^inhaltsstoffe|^bestandteile/i, fr: /^ingr[eé]dients|^composition/i };
@@ -1243,6 +1243,18 @@
     if (heads.length) {
       var pick = 0;
       if (heads.length > 1) for (var i = 0; i < heads.length; i++) if (MY_HW[lang] && MY_HW[lang].test(heads[i].h.trim())) { pick = i; break; }
+      // several headings ("INGREDIENTE: pe ambalajul extern" on a sticker, "INGREDIENTS: AQUA, ..." on the
+      // label): the one followed by the most short, name-like pieces is the list
+      if (heads.length > 1) {
+        var best = -1, bestAt = pick;
+        for (var h2 = 0; h2 < heads.length; h2++) {
+          var body = t.slice(heads[h2].end, heads[h2 + 1] ? heads[h2 + 1].at : t.length);
+          var sc = body.split(/[,;\n]/).filter(function (p) { p = p.trim(); var w = p.split(/\s+/).length;
+            return p.length >= 3 && w <= 5 && !/\d{3}/.test(p) && !notIng(p); }).length;
+          if (sc > best) { best = sc; bestAt = h2; }
+        }
+        if (best >= 4) pick = bestAt;
+      }
       var stop = heads[pick + 1] ? heads[pick + 1].at : t.length;
       var sec = t.slice(heads[pick].end, stop).trim();
       // the list is the lines that carry on with commas; the first line after it with no comma, after a
@@ -2227,20 +2239,26 @@
       // a line where the address or storage text starts ends the list on the line above ("caffeina" /
       // "Prodotto per ... S.p.A."): without this the last name is glued to the address and lost with it
       var ls = tx.split("\n");
-      var seenList = false;
-      for (var q = 0; q < ls.length; q++) {
-        if (seenList && notIng(ls[q].split(",")[0]) && !/[,;(]\s*$/.test(ls[q - 1])) {
-          var rest = ls.slice(q).join("\n"); HEAD_RE.lastIndex = 0;
-          if (!HEAD_RE.test(rest)) { ls = ls.slice(0, q); break; }
-        }
-        if (ls[q].indexOf(",") >= 0) seenList = true;
-      }
+      for (var q = 1; q < ls.length; q++) if (notIng(ls[q].split(",")[0]) && !/[,;(.]\s*$/.test(ls[q - 1])) ls[q - 1] += ";";
       tx = ls.join("\n");
       var its = splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; "));
       // the list ends where the storage text or the maker's address begins
-      // a block that is address from its first names on ("Lux Proba Grup, Mun. Chișinău, ...") is no list at all
-      for (var k = 0; k < its.length; k++) if (notIng(its[k])) { its = k <= 2 ? [] : its.slice(0, k); break; }
-      return its;
+      // address or storage text after three or more names ends the list; before that (the maker's address
+      // printed above the list) it is dropped with what came before it, and the list after it is kept only
+      // if it holds names the EU lists know (an address block alone is no list)
+      var start = 0, out = [];
+      for (var k = 0; k < its.length; k++) {
+        if (!notIng(its[k])) continue;
+        if (k - start >= 3) { out = its.slice(start, k); start = -1; break; }
+        start = k + 1;
+      }
+      if (start >= 0) out = its.slice(start);
+      if (start > 0) {
+        var kn = out.filter(function (x) { var f = foldText(x.replace(/\([^)]*\)/g, " ")).replace(/[^A-Z0-9 \-'\/]/g, " ").replace(/\s+/g, " ").trim();
+          return (inci && inci.set[f]) || (ingr && ingr.index[f]) || (food && food.names[f]); }).length;
+        if (kn < 2) out = [];
+      }
+      return out;
     }));
     // an amount from the nutrition table glued to the first name ("0,01g zahăr", "01g zahăr")
     got = mergeLists([got.map(function (x) { return x.replace(/^\s*\d+([.,]\d+)?\s*(mg|g|kg|ml|l|kcal|kj|%)(?=\s)\s*/i, "").trim(); }).filter(function (x) { return x.length > 1; })]);
