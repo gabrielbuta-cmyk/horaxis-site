@@ -65,7 +65,7 @@
       idSrc: "Numele vine din {s}, o bază de date deschisă de produse (ODbL). Ea cunoaște doar o parte din piață.",
       idBtn: "Verifică și acest nume în alerte",
       h1: "A fost semnalat?",
-      lead: "Verifică o jucărie, un încărcător, un cosmetic sau orice alt produs în cele <b id=\"nAlerts\">{n}</b> alerte oficiale ale UE pentru produse periculoase, din 2005 încoace.",
+      lead: "Verifică o jucărie, un încărcător, un produs cosmetic sau orice alt produs în cele <b id=\"nAlerts\">{n}</b> alerte oficiale ale UE pentru produse periculoase, din 2005 încoace.",
       btnBarcode: "Poza codului de bare", btnBox: "Poza cutiei (marcă și nume)", btnSearch: "Verifică",
       phType: "Cod, nume sau ingrediente",
       privacy: "Poza rămâne pe telefonul tău: pagina o citește pe dispozitiv și nu încarcă nimic.",
@@ -1664,7 +1664,7 @@
     },
     ro: {
       asCosm: "Verificată ca listă de ingrediente cosmetice.", asFood: "Verificată ca etichetă de aliment sau băutură.",
-      toFood: "Verifică drept aliment", toCosm: "Verifică drept cosmetic",
+      toFood: "Verifică drept aliment", toCosm: "Verifică drept produs cosmetic",
       fBanH: "Aditiv interzis în alimentele din UE", fBanP: "{n} aditiv(i) de pe această etichetă nu mai sunt permiși în alimente în UE.",
       fChkH: "Verifică acești aditivi", fChkP: "Nimic interzis. {n} aditiv(i) de verificat.",
       fOkH: "Niciun aditiv interzis", fOkP: "Toți cei {n} aditivi găsiți sunt autorizați în alimentele din UE.",
