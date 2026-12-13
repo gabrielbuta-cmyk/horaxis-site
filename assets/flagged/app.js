@@ -1153,6 +1153,8 @@
       // the name itself, or a short name with a known name in brackets ("FRAGRANCE (PARFUM)")
       if (known(main) || known(normName(x))) {
         var key = (known(main) ? canon(main) : canon(normName(x))).replace(/[^A-Z0-9]/g, "");
+        var glued = !inci.set[main] && !idx[main] && !inci.set[normName(x)] && !idx[normName(x)] && inci.cmp[main.replace(/[^A-Z0-9]/g, "")];
+        if (!seen[key] && glued && !/[\(\[]/.test(x)) { seen[key] = 1; out.push(glued); return; }
         if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "").replace(/\(\s*\(+/g, "(").replace(/\)\s*\)+/g, ")").replace(/\s*[:.]+$/, "")); }
         return;
       }
@@ -1269,7 +1271,7 @@
       sec = keep.join("\n").trim();
       // the list ends at its full stop when a new sentence follows ("... sucraloză). A se consuma, de
       // preferință, ...": storage text has commas too)
-      var stop2 = sec.search(/\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])/);
+      var stop2 = sec.search(/\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])|\.[ \t]*(?:\n|\[|\*)/);
       if (stop2 > 0) sec = sec.slice(0, stop2).trim();
       // a description after the heading has a long first piece before its first comma ("100% Ulei din
       // Nucă-de-Cocos ecologic presat ecologic este obținut din Sri Lanka, ..."); a list starts short
@@ -1322,6 +1324,10 @@
     HEAD_RE.lastIndex = 0;
     var m = HEAD_RE.exec(s);
     if (m) s = s.slice(m.index + m[0].length);
+    // "AQUA/WATER/EAU" read glued ("AQUAWATERJEAU", "AQUAWATER/EAU") is Aqua
+    s = s.replace(/\bA[QO]UA\s*[\/|]?\s*WATER(?:\s*[\/|J(]?\s*EAU\)?)?/gi, "Aqua (Water)");
+    // a number prefix is one name: "1,2-HEXANEDIOL", "1,3-Propanediol"
+    s = s.replace(/(\d)\s?,\s?(\d)(?=\s?-)/g, "$1\u201A$2");
     s = s.replace(/\b(may contain|peut contenir|kann enthalten|poate con[tț]ine)\s*[:：]?\s*/ig, ", ").replace(/\[\s*\+\/?-?\s*\]|\+\/-/g, ", ");
     var out = [], depth = 0, cur = "";
     for (var i = 0; i < s.length; i++) {
@@ -1338,6 +1344,7 @@
       cur += ch;
     }
     if (cur.trim()) out.push(cur.trim());
+    out = out.map(function (x) { return x.replace(/\u201A/g, ","); });
     // a line break inside an item: one name wrapped onto two lines, or a comma the photo lost
     var idx = (ingr && ingr.index) || {};
     out = [].concat.apply([], out.map(function (x) {
