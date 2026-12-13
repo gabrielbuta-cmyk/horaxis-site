@@ -228,3 +228,58 @@ details.more .small{font-size:12.5px;color:var(--muted)}
 .mthumbs{display:flex;gap:8px;flex-wrap:wrap;min-height:0}.mthumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border2)}.vidbox .btn[disabled]{opacity:.45}
 .mwrap{height:42vh}.mwrap video{width:100%;height:100%;object-fit:cover}.mwrap.flash{outline:4px solid #fff}
 .vidguide{display:none}
+
+/* 2026-12-13 redesign: start buttons as one card of rows (option 3) */
+.tiles{display:block;max-width:560px;margin:0 auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);overflow:hidden}
+.tilebox{display:block}
+.tilebox + .tilebox{border-top:1px solid var(--border)}
+.tile,.tilebox .tile{display:grid;grid-template-columns:40px 1fr 18px;column-gap:14px;row-gap:1px;align-items:center;padding:14px 16px;border:0;border-radius:0;background:transparent;transform:none}
+.tile:hover{background:rgba(47,107,240,.07);border:0;transform:none}
+.tico{grid-row:span 2;width:40px;height:40px;margin:0;border-radius:11px;background:rgba(47,107,240,.14);border:0;color:var(--blue2)}
+.tico svg{width:22px;height:22px}
+.tt{font-size:15.5px;font-weight:600}
+.tp{font-size:13px}
+.tcv{grid-column:3;grid-row:1 / span 2;width:18px;height:18px;color:var(--muted)}
+@media (max-width:720px){.tile{grid-template-columns:40px 1fr 18px;padding:13px 14px}.tico{margin:0}}
+.pickbox .btn.ghost{justify-content:flex-start;text-align:left;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-weight:500}
+
+/* result: New check as a quiet link, top and bottom */
+.back{background:none;border:0;padding:6px 0;color:var(--blue2);margin:4px 0 14px}
+.back:hover{color:#fff}
+.back2{display:flex;margin:18px auto 0}
+
+/* result: folding groups (option 1) with table rows (option 4) */
+.verdict{padding:16px 16px 16px 20px;margin-bottom:12px}
+.verdict h2{font-size:clamp(19px,3.6vw,23px);margin-bottom:4px}
+.verdict p{font-size:14.5px}
+.grp{border:1px solid var(--border);border-radius:14px;background:var(--panel);margin:0 0 10px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:600;font-size:15px;cursor:pointer;list-style:none;color:var(--text)}
+.gh::-webkit-details-marker{display:none}
+.gn{margin-left:auto;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.gcv,.gico{width:18px;height:18px;color:var(--muted);flex:none;transition:transform .15s}
+.edit .gcv{margin-left:auto}
+.grp[open] > .gh .gcv{transform:rotate(90deg)}
+.grp.empty .gh{cursor:default;color:var(--muted)}
+.gdot{width:10px;height:10px;border-radius:50%;flex:none}
+.d-ban{background:var(--red)}.d-lim{background:var(--amber)}.d-ok{background:var(--green)}
+.gb{padding:0 12px 12px}
+.gnote{margin:0 4px 8px;color:var(--muted);font-size:12.5px}
+.gfree{margin:0 4px;color:var(--soft);font-size:14px;line-height:1.7}
+.itab{border:1px solid var(--border);border-radius:12px;background:var(--bg2);overflow:hidden}
+.irow + .irow{border-top:1px solid var(--border)}
+.irow > summary{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;list-style:none}
+.irow > summary::-webkit-details-marker{display:none}
+.irow[open] > summary{background:rgba(47,107,240,.06)}
+.iname{flex:1;min-width:0;font-size:14.5px;font-weight:500;overflow-wrap:anywhere}
+.iname small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
+.imax{flex:none;text-align:right;font:800 19px/1.1 "Inter",sans-serif;font-variant-numeric:tabular-nums;max-width:42%}
+.imax small{display:block;font:500 11px "Inter",sans-serif;color:var(--muted)}
+.imax:not(:has(small)){font-size:13.5px;font-weight:700}
+.v-ban{color:#F87171}.v-lim{color:#FBBF24}.v-ok{color:#8FB0FF}
+.ilegal{padding:2px 12px 4px}
+.ilegal .rule{margin:0 0 8px}
+.fine{color:var(--muted);font-size:12.5px;margin:12px 2px}
+.edit .gb{display:flex;flex-direction:column;gap:10px}
+.edit textarea{width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:10px;font:14px/1.5 "Inter",sans-serif}
+.edit .btn.go{width:100%}
+.edit .again{margin:0}.edit .again .btn{align-self:stretch}

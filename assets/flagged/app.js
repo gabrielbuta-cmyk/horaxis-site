@@ -245,6 +245,13 @@
     bindResult();
   }
   window.addEventListener("popstate", function () { show("start"); });
+  // "New check": always the home page of the check, with an empty search box, whatever the history
+  function goHome() {
+    history.replaceState(null, "", "/flagged" + (location.search || ""));
+    if ($("inText")) $("inText").value = "";
+    $("resultBody").innerHTML = "";
+    show("start");
+  }
 
   // one retry: shop Wi-Fi and mobile data drop requests now and then
   // and a request that hangs is given up after 45 s, so the page never keeps loading forever
@@ -955,6 +962,21 @@
       legal: "EU legal text (English), Annex {a} entry {r}",
       allowedH: "Allowed, with EU rules",
       plainH: "Not on any EU list ({n})",
+      gBan: "Banned",
+      gLim: "Allowed with limits",
+      gFree: "No EU limit",
+      mx: "max",
+      anx: "Annex",
+      sBan: "Banned",
+      sCond: "Conditions",
+      sLim: "Limits",
+      sAlg: "Allergen",
+      sPre: "Preservative",
+      sUv: "UV filter",
+      sCol: "Colour",
+      sVar: "see rules",
+      editH: "Text read: correct it and check again",
+      tapRule: "Tap a row for the EU legal text.",
       plainP: "Most ingredients need no EU list: they are allowed as long as the product is safe.",
       editIngr: "Correct the text if the photo was misread, then check again:",
       checkAgain: "Check again",
@@ -998,6 +1020,21 @@
       legal: "Text legal UE (în engleză), Anexa {a}, poziția {r}",
       allowedH: "Permise, cu reguli UE",
       plainH: "Nu sunt pe nicio listă UE ({n})",
+      gBan: "Interzise",
+      gLim: "Permise cu limite",
+      gFree: "Fără limită UE",
+      mx: "max",
+      anx: "Anexa",
+      sBan: "Interzis",
+      sCond: "Condiții",
+      sLim: "Limite",
+      sAlg: "Alergen",
+      sPre: "Conservant",
+      sUv: "Filtru UV",
+      sCol: "Colorant",
+      sVar: "vezi reguli",
+      editH: "Textul citit: corectează-l și verifică din nou",
+      tapRule: "Atinge un rând pentru textul legal UE.",
       plainP: "Majoritatea ingredientelor nu au nevoie de o listă UE: sunt permise atâta timp cât produsul e sigur.",
       editIngr: "Corectează textul dacă poza a fost citită greșit, apoi verifică din nou:",
       checkAgain: "Verifică din nou",
@@ -1041,6 +1078,21 @@
       legal: "EU-Rechtstext (Englisch), Anhang {a}, Eintrag {r}",
       allowedH: "Erlaubt, mit EU-Regeln",
       plainH: "Auf keiner EU-Liste ({n})",
+      gBan: "Verboten",
+      gLim: "Mit Grenzwerten erlaubt",
+      gFree: "Kein EU-Grenzwert",
+      mx: "max",
+      anx: "Anhang",
+      sBan: "Verboten",
+      sCond: "Bedingungen",
+      sLim: "Grenzwerte",
+      sAlg: "Allergen",
+      sPre: "Konservierer",
+      sUv: "UV-Filter",
+      sCol: "Farbstoff",
+      sVar: "siehe Regeln",
+      editH: "Gelesener Text: korrigieren und neu prüfen",
+      tapRule: "Tippe auf eine Zeile für den EU-Rechtstext.",
       plainP: "Die meisten Inhaltsstoffe brauchen keine EU-Liste: Sie sind erlaubt, solange das Produkt sicher ist.",
       editIngr: "Korrigiere den Text, falls das Foto falsch gelesen wurde, und prüfe erneut:",
       checkAgain: "Erneut prüfen",
@@ -1084,6 +1136,21 @@
       legal: "Texte juridique de l'UE (en anglais), annexe {a}, entrée {r}",
       allowedH: "Autorisés, avec des règles de l'UE",
       plainH: "Sur aucune liste de l'UE ({n})",
+      gBan: "Interdits",
+      gLim: "Autorisés avec limites",
+      gFree: "Sans limite UE",
+      mx: "max",
+      anx: "Annexe",
+      sBan: "Interdit",
+      sCond: "Conditions",
+      sLim: "Limites",
+      sAlg: "Allergène",
+      sPre: "Conservateur",
+      sUv: "Filtre UV",
+      sCol: "Colorant",
+      sVar: "voir règles",
+      editH: "Texte lu : corrigez-le et vérifiez à nouveau",
+      tapRule: "Touchez une ligne pour le texte légal de l'UE.",
       plainP: "La plupart des ingrédients n'ont pas besoin de liste de l'UE : ils sont autorisés tant que le produit est sûr.",
       editIngr: "Corrigez le texte si la photo a été mal lue, puis vérifiez à nouveau :",
       checkAgain: "Vérifier à nouveau",
@@ -1471,28 +1538,50 @@
     r.hits.slice().sort(function (a, b) { return (order[a.k] - order[b.k]) || ((a.c ? 1 : 0) - (b.c ? 1 : 0)); }).forEach(function (e) { h += entryHtml(e); });
     return h + "</div>";
   }
+  // one row per ingredient: name, the kind of rule and annex in small grey, the maximum big on the
+  // right; tapping the row opens the EU legal text
+  function shortMax(e) {
+    var m = (e.m || "").trim();
+    if (m && m.indexOf("\n") < 0 && m.length <= 24) { var p = m.match(/^[<≤]?\s*[\d.,]+\s*%/); if (p) return { big: p[0].replace(/\s+/g, ""), rest: m.slice(p[0].length).replace(/[()]/g, "").trim() }; }
+    return null;
+  }
+  function kindShort(e) { return t(e.k === "ban" ? (e.c ? "sCond" : "sBan") : e.k === "lim" ? "sLim" : e.k === "alg" ? "sAlg" : e.k === "pre" ? "sPre" : e.k === "uv" ? "sUv" : "sCol"); }
+  function ingRow(r) {
+    var order = { ban: 0, lim: 1, alg: 2, pre: 3, uv: 3, col: 4 };
+    var hits = r.hits.slice().sort(function (a, b) { return (order[a.k] - order[b.k]) || ((a.c ? 1 : 0) - (b.c ? 1 : 0)); });
+    var e = hits[0], sub, big, cls;
+    if (r.badCi.length && !e) { sub = "CI " + r.badCi.join(", "); big = t("sBan"); cls = "v-ban"; }
+    else {
+      sub = (e.law === "reach" ? "REACH" : t("anx") + " " + e.a) + " · " + kindShort(e);
+      var sm = null; hits.some(function (h) { return (sm = shortMax(h)); });
+      cls = e.k === "ban" && !e.c || r.badCi.length ? "v-ban" : r.level === 2 ? "v-lim" : "v-ok";
+      if (e.k === "ban" && !e.c || r.badCi.length) big = t("sBan");
+      else if (sm) { big = sm.big; if (sm.rest) sub += " · " + sm.rest; }
+      else big = e.k === "alg" ? t("sAlg") : t("sVar");
+    }
+    var isPct = /%/.test(big);
+    return '<details class="irow"><summary><span class="iname">' + esc(r.item) + '<small>' + esc(sub) + '</small></span><span class="imax ' + cls + '">' + esc(big) +
+      (isPct ? "<small>" + esc(t("mx")) + "</small>" : "") + "</span></summary>" + ingCard(r).replace('<div class="alert ing"><h3>' + esc(r.item) + "</h3>", '<div class="ilegal">') + "</details>";
+  }
+  function grp(cls, title, n, open, body) {
+    if (!n) return '<div class="grp empty"><div class="gh"><span class="gdot ' + cls + '"></span>' + esc(title) + '<span class="gn">0</span></div></div>';
+    return '<details class="grp"' + (open ? " open" : "") + '><summary class="gh"><span class="gdot ' + cls + '"></span>' + esc(title) + '<span class="gn">' + n + '</span><svg class="gcv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="gb">' + body + "</div></details>";
+  }
   function ingrHtml(text, out) {
     var res = out.res;
     var bad = res.filter(function (r) { return r.level === 3; });
+    var lim = res.filter(function (r) { return r.level === 2; }).concat(res.filter(function (r) { return r.level === 1; }));
     var chk = res.filter(function (r) { return r.level === 2; });
-    var ok = res.filter(function (r) { return r.level === 1; });
     var plain = res.filter(function (r) { return r.level === 0; });
     var h = "";
     if (res.length < 5) h += '<div class="verdict amber"><h2>' + esc(t("ingShortH")) + "</h2><p>" + esc(t("ingShortP")) + "</p></div>";
     if (bad.length) h += '<div class="verdict red"><h2>' + esc(t("ingBanH")) + "</h2><p>" + esc(t("ingBanP", { n: bad.length })) + "</p></div>";
     else if (chk.length) h += '<div class="verdict amber"><h2>' + esc(t("ingCheckH")) + "</h2><p>" + esc(t("ingCheckP", { n: chk.length })) + "</p></div>";
     else if (res.length >= 5) h += '<div class="verdict grey"><h2>' + esc(t("ingOkH")) + "</h2><p>" + esc(t("ingOkP", { n: res.length })) + "</p></div>";
-    h += '<p class="note">' + esc(t("ingOkWarn")) + "</p>";
-    if (out.dropped) h += '<p class="small muted">' + esc(t("dropNote", { n: out.dropped })) + "</p>";
-    bad.concat(chk).forEach(function (r) { h += ingCard(r); });
-    if (ok.length) {
-      h += "<h3>" + esc(t("allowedH")) + " (" + ok.length + ")</h3>";
-      ok.forEach(function (r) { h += ingCard(r); });
-    }
-    if (plain.length) {
-      h += '<details class="plain"><summary>' + esc(t("plainH", { n: plain.length })) + "</summary><p class=\"muted\">" + esc(t("plainP")) + "</p><p>" +
-        plain.map(function (r) { return esc(r.item); }).join(", ") + "</p></details>";
-    }
+    h += grp("d-ban", t("gBan"), bad.length, true, '<div class="itab">' + bad.map(ingRow).join("") + "</div>");
+    h += grp("d-lim", t("gLim"), lim.length, !bad.length, '<p class="gnote">' + esc(t("tapRule")) + '</p><div class="itab">' + lim.map(ingRow).join("") + "</div>");
+    h += grp("d-ok", t("gFree"), plain.length, false, '<p class="gnote">' + esc(t("plainP")) + '</p><p class="gfree">' + plain.map(function (r) { return esc(r.item); }).join(", ") + "</p>");
+    h += '<p class="fine">' + esc(t("ingOkWarn")) + (out.dropped ? " " + esc(t("dropNote", { n: out.dropped })) : "") + "</p>";
     return h;
   }
 
@@ -1654,8 +1743,8 @@
     });
   }
   function againForm(text) {
-    return '<form class="again" id="ingrAgain"><label for="ingrText">' + esc(t("editIngr")) + '</label><textarea id="ingrText" rows="5">' + esc(text) + "</textarea>" +
-      '<button class="btn go small" type="submit">' + esc(t("checkAgain")) + "</button></form>";
+    return '<details class="grp edit"><summary class="gh"><svg class="gico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>' + esc(t("editH")) + '<svg class="gcv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><form class="again gb" id="ingrAgain"><textarea id="ingrText" rows="6" aria-label="' + esc(t("editIngr")) + '">' + esc(text) + "</textarea>" +
+      '<button class="btn go" type="submit">' + esc(t("checkAgain")) + "</button></form></details>";
   }
   function runIngredients(text, mode, photo) {
     var formText = null;
@@ -2501,6 +2590,7 @@
       var p = /^[\d\s\-]{8,}$/.test(q) ? checkCode(q) : looksLikeIngredients(q).then(function (yes) { return yes ? runIngredients(q) : checkName(q); });
       p.catch(fail);
     });
-    $("backBtn").addEventListener("click", function () { history.back(); });
+    $("backBtn").addEventListener("click", goHome);
+    $("backBtn2").addEventListener("click", goHome);
   });
 })();
