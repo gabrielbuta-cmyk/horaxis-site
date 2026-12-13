@@ -306,3 +306,8 @@ details.fine p{color:var(--muted);font-size:12.5px;margin:8px 0 0}
 .idrow + .idrow,.idrow + .idrows{margin-top:8px}
 .idrow:hover{border-color:var(--border2)}
 .idrow .gico{display:inline-flex;justify-content:center;font-size:15px}
+/* box front: confirm the name the photo reader found */
+.boxconf form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.boxconf textarea{resize:none;width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font:600 17px/1.3 "Inter",sans-serif}
+.boxconf textarea:focus{outline:2px solid rgba(47,107,240,.6);outline-offset:1px}
+.verdict.grey.boxconf::before{background:#2f6bf0}

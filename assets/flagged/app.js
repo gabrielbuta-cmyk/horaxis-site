@@ -25,6 +25,9 @@
       why1: "When an EU country finds a product dangerous, it acts on its own market and reports it to the others. In most alerts no other country reports acting on the same product, so it can still be on sale - or already in your home.",
       busy: "Reading the photo…", busyData: "Loading the EU alert list…", busyOcr: "Reading the text on the box… (the first time takes a few seconds)",
       back: "← New check",
+      boxConfH: "Is this the brand and product name?",
+      boxConfP: "The photo reader can misread logos and fancy fonts. Correct the name if needed, then search.",
+      boxConfBtn: "Search the EU alerts",
       aboutH: "About this check",
       srcH: "Sources and licences",
       disclaimer: "We show what EU authorities published. We do not test products. \"Not on the list\" does not mean a product is safe.",
@@ -73,6 +76,9 @@
       why1: "Când o țară din UE găsește un produs periculos, ia măsuri pe propria piață și le anunță pe celelalte. La cele mai multe alerte nicio altă țară nu raportează măsuri pentru același produs, așa că poate fi încă la vânzare - sau deja la tine acasă.",
       busy: "Citesc poza…", busyData: "Încarc lista alertelor UE…", busyOcr: "Citesc textul de pe cutie… (prima dată durează câteva secunde)",
       back: "← Verificare nouă",
+      boxConfH: "Aceasta este marca și numele produsului?",
+      boxConfP: "Cititorul de poze poate greși la logouri și litere decorative. Corectează numele dacă e nevoie, apoi caută.",
+      boxConfBtn: "Caută în alertele UE",
       aboutH: "Despre această verificare",
       srcH: "Surse și licențe",
       disclaimer: "Arătăm ce au publicat autoritățile UE. Nu testăm produse. „Nu e pe listă” nu înseamnă că produsul e sigur.",
@@ -121,6 +127,9 @@
       why1: "Wenn ein EU-Land ein Produkt als gefährlich einstuft, handelt es auf dem eigenen Markt und meldet es den anderen. Bei den meisten Meldungen berichtet kein anderes Land von Maßnahmen zum selben Produkt - es kann also noch verkauft werden oder schon bei dir zu Hause sein.",
       busy: "Foto wird gelesen…", busyData: "EU-Warnliste wird geladen…", busyOcr: "Text auf der Verpackung wird gelesen… (beim ersten Mal dauert es einige Sekunden)",
       back: "← Neue Prüfung",
+      boxConfH: "Sind das Marke und Produktname?",
+      boxConfP: "Das Lesen von Fotos kann Logos und verzierte Schriften falsch lesen. Korrigieren Sie den Namen bei Bedarf und suchen Sie dann.",
+      boxConfBtn: "In den EU-Warnungen suchen",
       aboutH: "Über diese Prüfung",
       srcH: "Quellen und Lizenzen",
       disclaimer: "Wir zeigen, was EU-Behörden veröffentlicht haben. Wir testen keine Produkte. „Nicht auf der Liste“ heißt nicht, dass ein Produkt sicher ist.",
@@ -169,6 +178,9 @@
       why1: "Quand un pays de l'UE juge un produit dangereux, il agit sur son propre marché et le signale aux autres. Pour la plupart des alertes, aucun autre pays ne signale de mesure sur le même produit : il peut donc être encore en vente - ou déjà chez vous.",
       busy: "Lecture de la photo…", busyData: "Chargement de la liste des alertes de l'UE…", busyOcr: "Lecture du texte de la boîte… (la première fois prend quelques secondes)",
       back: "← Nouvelle vérification",
+      boxConfH: "Est-ce la marque et le nom du produit ?",
+      boxConfP: "La lecture de la photo peut se tromper sur les logos et les polices décoratives. Corrigez le nom si besoin, puis lancez la recherche.",
+      boxConfBtn: "Chercher dans les alertes UE",
       aboutH: "À propos de cette vérification",
       srcH: "Sources et licences",
       disclaimer: "Nous montrons ce que les autorités de l'UE ont publié. Nous ne testons pas les produits. « Absent de la liste » ne veut pas dire qu'un produit est sûr.",
@@ -868,11 +880,19 @@
           if (clean.length < 3) return showResult('<div class="verdict grey"><p>' + esc(t("noText")) + "</p></div>");
           var digits = (clean.match(/\b\d{12,13}\b/) || [])[0];
           if (digits) { $("inText").value = digits; return checkCode(digits); }
-          $("inText").value = clean.slice(0, 120);
-          return checkName(clean.slice(0, 300)).then(function () {
-            var body = $("resultBody");
-            body.insertAdjacentHTML("afterbegin", readForm(text.trim()));
-            bindReadForm(checkName);
+          // the reader often misreads logos and decorative letters: show what it read and let the person
+          // correct it before the alerts are searched
+          var guess = clean.split(" ").slice(0, 8).join(" ");
+          showResult('<div class="verdict grey boxconf"><h2>' + esc(t("boxConfH")) + "</h2><p>" + esc(t("boxConfP")) +
+            '</p><form id="boxConf"><textarea id="boxName" rows="2" autocomplete="off">' + esc(guess) + "</textarea><button class=\"btn go\" type=\"submit\">" +
+            esc(t("boxConfBtn")) + "</button></form></div>");
+          $("boxName").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("boxConf").requestSubmit(); } });
+          $("boxConf").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var v = $("boxName").value.replace(/\s+/g, " ").trim();
+            if (!v) return;
+            $("inText").value = v.slice(0, 120);
+            Promise.resolve(checkName(v.slice(0, 300))).catch(fail);
           });
         });
       });
@@ -2544,7 +2564,7 @@
   "tBar": "Barcode",
   "tBarP": "Fastest. Point at the bars under the product.",
   "tBox": "Box front",
-  "tBoxP": "No barcode? Brand and product name.",
+  "tBoxP": "No barcode? Reads brand and name, you check them.",
   "tIngr": "Ingredient list",
   "tIngrP": "Cosmetics or food. Banned substances and additives.",
   "sAlerts": "EU dangerous-product alerts",
@@ -2568,7 +2588,7 @@
   "tBar": "Cod de bare",
   "tBarP": "Cel mai rapid. Fotografiază barele de pe produs.",
   "tBox": "Fața cutiei",
-  "tBoxP": "Fără cod de bare? Marca și numele produsului.",
+  "tBoxP": "Fără cod de bare? Citește marca și numele, tu le verifici.",
   "tIngr": "Lista de ingrediente",
   "tIngrP": "Cosmetice sau alimente. Substanțe interzise și aditivi.",
   "sAlerts": "alerte UE pentru produse periculoase",
@@ -2592,7 +2612,7 @@
   "tBar": "Barcode",
   "tBarP": "Am schnellsten. Fotografiere die Striche auf dem Produkt.",
   "tBox": "Vorderseite",
-  "tBoxP": "Kein Barcode? Marke und Produktname.",
+  "tBoxP": "Kein Barcode? Liest Marke und Name, Sie prüfen sie.",
   "tIngr": "Zutatenliste",
   "tIngrP": "Kosmetik oder Lebensmittel. Verbotene Stoffe und Zusatzstoffe.",
   "sAlerts": "EU-Warnmeldungen zu gefährlichen Produkten",
@@ -2616,7 +2636,7 @@
   "tBar": "Code-barres",
   "tBarP": "Le plus rapide. Photographiez les barres du produit.",
   "tBox": "Face de la boîte",
-  "tBoxP": "Pas de code-barres ? La marque et le nom.",
+  "tBoxP": "Pas de code-barres ? Lit la marque et le nom, vous les vérifiez.",
   "tIngr": "Liste d'ingrédients",
   "tIngrP": "Cosmétiques ou aliments. Substances interdites et additifs.",
   "sAlerts": "alertes de l'UE sur des produits dangereux",
