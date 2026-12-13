@@ -1155,7 +1155,7 @@
         var key = (known(main) ? canon(main) : canon(normName(x))).replace(/[^A-Z0-9]/g, "");
         var glued = !inci.set[main] && !idx[main] && !inci.set[normName(x)] && !idx[normName(x)] && inci.cmp[main.replace(/[^A-Z0-9]/g, "")];
         if (!seen[key] && glued && !/[\(\[]/.test(x)) { seen[key] = 1; out.push(glued); return; }
-        if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+$/, "").replace(/\(\s*\(+/g, "(").replace(/\)\s*\)+/g, ")").replace(/\s*[:.]+$/, "")); }
+        if (!seen[key]) { seen[key] = 1; out.push(x.replace(/[.\s]+\d{1,3}\)$/, ")").replace(/[.\s]+$/, "").replace(/\(\s*\(+/g, "(").replace(/\)\s*\)+/g, ")").replace(/\s*[:.]+$/, "")); }
         return;
       }
       // names glued together where a comma was lost ("BUTANE ISOBUTANE", "SODIUM LAUROLY AOSE
@@ -1271,7 +1271,8 @@
       sec = keep.join("\n").trim();
       // the list ends at its full stop when a new sentence follows ("... sucraloză). A se consuma, de
       // preferință, ...": storage text has commas too)
-      var stop2 = sec.search(/\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])|\.[ \t]*(?:\n|\[|\*)/);
+      // ... and at a footnote line ("* Absence de toxicité ...") or a code in brackets ("[EI 538]", "|B 538")
+      var stop2 = sec.search(/\.\s+(?=[A-ZĂÂÎȘȚÄÖÜÉÈ][a-zăâîșțäöüéè])|\.[ \t]*(?:\n|\[|\*)|\n[ \t]*["'“‘]?\*|[\[|][ \t]*[A-Z]{0,2}[ \t]?\d{3}/);
       if (stop2 > 0) sec = sec.slice(0, stop2).trim();
       // a description after the heading has a long first piece before its first comma ("100% Ulei din
       // Nucă-de-Cocos ecologic presat ecologic este obținut din Sri Lanka, ..."); a list starts short
