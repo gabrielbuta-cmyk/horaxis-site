@@ -2188,7 +2188,7 @@
     HEAD_RE.lastIndex = 0; var m = HEAD_RE.exec(best);
     return (m ? best.slice(m.index) : best).replace(/[ \t]+/g, " ").trim();
   }
-  var NOT_ING = /\b(a se (consuma|p[aă]stra)|preferin[tț][aă]|ambalaj|p[aă]stra|ferit de|sediul|s\.?\s?r\.?\s?l\b|\bs\.?a\.(?=\s|,|$)|gmbh|\bltd\b|\binc\b|calea|\bstr\.|\bnr\.|\bmun\.|sector \d|etaj|sec[tț]iunea|tel[:.]?\s?\+?\d|info-?line|distribuit|importat|produs [iî]n|made in|best before|store in|keep (in|away)|mindestens haltbar|[aà] consommer|conserver|www\.|@|\.com\b)/i;
+  var NOT_ING = /\b(a se (consuma|p[aă]stra)|preferin[tț][aă]|ambalaj|p[aă]stra|ferit de|sediul|s\.?\s?r\.?\s?l\b|\bs\.?a\.(?=\s|,|$)|gmbh|\bltd\b|\binc\b|calea|\bstr\b\.?|\bnr\.|\bmun\b|chi[sș]in[aă]u|bucure[sș]ti|rom[aâ]nia|moldova|sector \d|etaj|sec[tț]iunea|tel[:.]?\s?\+?\d|info-?line|distribuit|importat|produs [iî]n|made in|best before|store in|keep (in|away)|mindestens haltbar|[aà] consommer|conserver|www\.|@|\.com\b)/i;
   function photoItems(texts) {
     // in a photo, a ":" left inside the list is the reader's misread of ";" ("Cyclopentasiloxane: Dimethiconol")
     var got = mergeLists(texts.map(function (tx) {
@@ -2196,7 +2196,8 @@
       tx = tx.replace(/^\s*(PET|PETE|HDPE|LDPE|PE|PP|PS|PVC|ALU|C\/PAP)\s*\d*\s*$/gim, " ");
       var its = splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; "));
       // the list ends where the storage text or the maker's address begins
-      for (var k = 0; k < its.length; k++) if (NOT_ING.test(its[k])) { its = its.slice(0, k); break; }
+      // a block that is address from its first names on ("Lux Proba Grup, Mun. Chișinău, ...") is no list at all
+      for (var k = 0; k < its.length; k++) if (NOT_ING.test(its[k])) { its = k <= 2 ? [] : its.slice(0, k); break; }
       return its;
     }));
     // an amount from the nutrition table glued to the first name ("0,01g zahăr", "01g zahăr")
