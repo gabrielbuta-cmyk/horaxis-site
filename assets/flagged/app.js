@@ -2188,16 +2188,58 @@
     HEAD_RE.lastIndex = 0; var m = HEAD_RE.exec(best);
     return (m ? best.slice(m.index) : best).replace(/[ \t]+/g, " ").trim();
   }
-  var NOT_ING = /\b(a se (consuma|p[aă]stra)|preferin[tț][aă]|ambalaj|p[aă]stra|ferit de|sediul|s\.?\s?r\.?\s?l\b|\bs\.?a\.(?=\s|,|$)|gmbh|\bltd\b|\binc\b|calea|\bstr\b\.?|\bnr\.|\bmun\b|chi[sș]in[aă]u|bucure[sș]ti|rom[aâ]nia|moldova|sector \d|etaj|sec[tț]iunea|tel[:.]?\s?\+?\d|info-?line|distribuit|importat|produs [iî]n|made in|best before|store in|keep (in|away)|mindestens haltbar|[aà] consommer|conserver|www\.|@|\.com\b)/i;
+  // Label text that is never an ingredient, in any EU language: the maker's or importer's address, phone,
+  // web, company form, "made in / best before / store" phrases. No city or street lists: an address is
+  // known by its postal code, phone, company form or country name.
+  var NOT_ING_RE = [
+    // web, e-mail
+    /www\.|@|\.(com|eu|de|fr|it|es|pl|ro|nl|at|be|cz|hu|pt|se|dk|fi|gr|bg|hr|sk|si|lt|lv|ee|ie|lu|co\.uk)\b/i,
+    // phone: +49 ..., 0800 ..., (021) 467 ..., tel/tél/telefon/phone followed by a digit
+    /\+\s?\d{2,3}[\s\/().-]*\d{2,}[\s\/().-]*\d{2,}/, /\(0\d{1,4}\)\s?\d{2,}/, /\b(tel|t[eé]l|telefon|tel[eé]fono|telefone|phone|fax|hotline|info-?line)\b\.?\s*:?\s*[+(0-9]/i,
+    // postal code next to a place name: "D-80331 München", "75008 Paris", "00-950 Warszawa", "1010 Wien"
+    /(?<!\bCI\s?)\b([A-Z]{1,2}-)?\d{2}-?\d{3}\s+[A-ZÄÖÜÉÈÁÍÓÚŁŚŻŹĆŃČŠŽŘĂÂÎȘȚ][a-zäöüßéèáíóúłśżźćńčšžřăâîșțà]{2,}/,
+    /(?<!\bCI\s?)\b\d{4}\s+[A-ZÄÖÜÉÈÁÍÓÚŁŚŻŹĆŃČŠŽŘĂÂÎȘȚ][a-zäöüßéèáíóúłśżźćńčšžřăâîșțà]{3,}/,
+    // company forms used across the EU (short ones only in capitals)
+    /\b(gmbh|ltd|plc|inc|s\.?\s?a\.?\s?s|sarl|s\.?\s?p\.?\s?a|s\.?\s?r\.?\s?l|b\.?\s?v|n\.?\s?v|sp\.?\s?z\s?o\.?\s?o|s\.?\s?r\.?\s?o|kft|zrt|d\.?\s?o\.?\s?o|lda|eood|o[uü]|uab|sia|a\/s|aps)\b\.?/i,
+    /\b(AG|KG|SE|SA|S\.A\.|AB|Oy|a\.s\.)(?=[\s,.;]|$)/,
+    // made in / produced, packed, distributed, imported by / best before / store
+    /\b(made in|produced (by|for|in)|manufactured (by|for)|packed (by|for|in)|distributed by|imported by|best before|use by|store (in|at|away)|keep (in|away|out|cool|dry)|once opened)\b/i,
+    /\b(hergestellt (f[uü]r|von|in)|vertrieb|vertrieben|importeur|mindestens haltbar|zu verbrauchen bis|k[uü]hl und trocken|lagern|aufbewahren)\b/i,
+    /\b(fabriqu[eé] (par|pour|en)|produit (par|en)|distribu[eé] par|import[eé] par|[aà] consommer|conserver|tenir [aà] l)/i,
+    /\b(prodotto (da|per|in)|distribuito da|importato da|da consumarsi|conservare|confezionato)\b/i,
+    /\b(fabricado (por|para|en)|elaborado (por|para)|distribuido por|importado por|consumir preferentemente|cons[eé]rvese|conservar)\b/i,
+    /\b(geproduceerd|vervaardigd|gedistribueerd|ge[iï]mporteerd|ten minste houdbaar|bewaren)\b/i,
+    /\b(wyprodukowano|producent|dystrybutor|importer|najlepiej spo[zż]y[cć]|przechowywa[cć])\b/i,
+    /\b(vyrobeno|v[yý]robce|distributor|dovozce|minim[aá]ln[ií] trvanlivost|skladujte|uchov[aá]vejte)\b/i,
+    /\b(gy[aá]rtja|gy[aá]rt[oó]|forgalmazza|import[aá]lja|min[oő]s[eé]g[eé]t meg[oő]rzi|t[aá]rolja|t[aá]rol[aá]s)\b/i,
+    /\b(fabricado|produzido|distribu[ií]do|importado|consumir de prefer[eê]ncia|conservar)\b/i,
+    // Romanian
+    /\b(a se (consuma|p[aă]stra)|preferin[tț][aă]|ambalaj|p[aă]stra|ferit de|sediul|produs (de|[iî]n|pentru)|fabricat|distribuit|importat|calea|\bstr\b\.?|\bnr\.|\bmun\b|sector \d|etaj|sec[tț]iunea)/i,
+    // EU and neighbour country names, in their own language: an address ends with one
+    /\b(deutschland|germany|[oö]sterreich|austria|schweiz|suisse|svizzera|france|italia|italy|espa[nñ]a|spain|portugal|nederland|belgi[eë]|belgique|luxembourg|polska|poland|[cč]esk[aá] republika|czech republic|slovensko|slovakia|magyarorsz[aá]g|hungary|rom[aâ]nia|moldova|bulgaria|българия|hrvatska|croatia|slovenija|slovenia|[eε]λλ[aά]δα|greece|danmark|denmark|sverige|sweden|suomi|finland|eesti|estonia|latvija|latvia|lietuva|lithuania|ireland|malta|κ[υύ]προς|cyprus|united kingdom|t[uü]rkiye|ukraine|україна)\b/i
+  ];
+  function notIng(x) { for (var i = 0; i < NOT_ING_RE.length; i++) if (NOT_ING_RE[i].test(x)) return true; return false; }
   function photoItems(texts) {
     // in a photo, a ":" left inside the list is the reader's misread of ";" ("Cyclopentasiloxane: Dimethiconol")
     var got = mergeLists(texts.map(function (tx) {
       // packaging codes on their own line ("PET", "HDPE") are not ingredients
       tx = tx.replace(/^\s*(PET|PETE|HDPE|LDPE|PE|PP|PS|PVC|ALU|C\/PAP)\s*\d*\s*$/gim, " ");
+      // a line where the address or storage text starts ends the list on the line above ("caffeina" /
+      // "Prodotto per ... S.p.A."): without this the last name is glued to the address and lost with it
+      var ls = tx.split("\n");
+      var seenList = false;
+      for (var q = 0; q < ls.length; q++) {
+        if (seenList && notIng(ls[q].split(",")[0]) && !/[,;(]\s*$/.test(ls[q - 1])) {
+          var rest = ls.slice(q).join("\n"); HEAD_RE.lastIndex = 0;
+          if (!HEAD_RE.test(rest)) { ls = ls.slice(0, q); break; }
+        }
+        if (ls[q].indexOf(",") >= 0) seenList = true;
+      }
+      tx = ls.join("\n");
       var its = splitIngredients(ingrSection(tx.replace(/[ \t]+/g, " ")).replace(/\s*[:：]\s*/g, "; "));
       // the list ends where the storage text or the maker's address begins
       // a block that is address from its first names on ("Lux Proba Grup, Mun. Chișinău, ...") is no list at all
-      for (var k = 0; k < its.length; k++) if (NOT_ING.test(its[k])) { its = k <= 2 ? [] : its.slice(0, k); break; }
+      for (var k = 0; k < its.length; k++) if (notIng(its[k])) { its = k <= 2 ? [] : its.slice(0, k); break; }
       return its;
     }));
     // an amount from the nutrition table glued to the first name ("0,01g zahăr", "01g zahăr")
@@ -2212,7 +2254,7 @@
       });
     });
     // label text that is never an ingredient: storage, best before, maker's address, phone
-    got = got.filter(function (x) { return !NOT_ING.test(x); });
+    got = got.filter(function (x) { return !notIng(x); });
     // a piece with an unmatched bracket ("cafeină)", "(caramel cu sulfit de amoniu)") whose words are all
     // inside another item ("arome (conțin cafeină)") is a cut copy of it
     var wset = function (x) { return x.toLowerCase().replace(/[()\[\],.;:]/g, " ").split(/\s+/).filter(Boolean); };
