@@ -288,3 +288,11 @@ details.more .small{font-size:12.5px;color:var(--muted)}
 .irow .alert > h3{display:none}
 .arow .imax{font-size:12.5px;font-weight:700;max-width:38%;text-transform:capitalize}
 .cands .gnote{margin-top:0}
+/* folded small print */
+details.fine{margin:12px 2px}
+details.fine > summary,.srcs > summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;list-style:none}
+details.fine > summary::before,.srcs > summary::before{content:"\203A";display:inline-block;margin-right:6px;transition:transform .15s}
+details.fine[open] > summary::before,.srcs[open] > summary::before{transform:rotate(90deg)}
+details.fine > summary::-webkit-details-marker,.srcs > summary::-webkit-details-marker{display:none}
+details.fine p{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.srcs{margin:0 0 9px}.srcs .src{margin-top:8px}

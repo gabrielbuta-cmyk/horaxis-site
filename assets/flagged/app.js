@@ -25,6 +25,8 @@
       why1: "When an EU country finds a product dangerous, it acts on its own market and reports it to the others. In most alerts no other country reports acting on the same product, so it can still be on sale - or already in your home.",
       busy: "Reading the photo…", busyData: "Loading the EU alert list…", busyOcr: "Reading the text on the box… (the first time takes a few seconds)",
       back: "← New check",
+      aboutH: "About this check",
+      srcH: "Sources and licences",
       disclaimer: "We show what EU authorities published. We do not test products. \"Not on the list\" does not mean a product is safe.",
       mt: "", libs: "Software used:",
       by: "Built by Horaxis - we track where things come from and what can go wrong on the way.",
@@ -71,6 +73,8 @@
       why1: "Când o țară din UE găsește un produs periculos, ia măsuri pe propria piață și le anunță pe celelalte. La cele mai multe alerte nicio altă țară nu raportează măsuri pentru același produs, așa că poate fi încă la vânzare - sau deja la tine acasă.",
       busy: "Citesc poza…", busyData: "Încarc lista alertelor UE…", busyOcr: "Citesc textul de pe cutie… (prima dată durează câteva secunde)",
       back: "← Verificare nouă",
+      aboutH: "Despre această verificare",
+      srcH: "Surse și licențe",
       disclaimer: "Arătăm ce au publicat autoritățile UE. Nu testăm produse. „Nu e pe listă” nu înseamnă că produsul e sigur.",
       mt: "Textele alertelor în română sunt traducerea automată a UE; versiunea în engleză prevalează.", libs: "Programe folosite:",
       by: "Realizat de Horaxis - urmărim de unde vin lucrurile și ce poate merge prost pe drum.",
@@ -117,6 +121,8 @@
       why1: "Wenn ein EU-Land ein Produkt als gefährlich einstuft, handelt es auf dem eigenen Markt und meldet es den anderen. Bei den meisten Meldungen berichtet kein anderes Land von Maßnahmen zum selben Produkt - es kann also noch verkauft werden oder schon bei dir zu Hause sein.",
       busy: "Foto wird gelesen…", busyData: "EU-Warnliste wird geladen…", busyOcr: "Text auf der Verpackung wird gelesen… (beim ersten Mal dauert es einige Sekunden)",
       back: "← Neue Prüfung",
+      aboutH: "Über diese Prüfung",
+      srcH: "Quellen und Lizenzen",
       disclaimer: "Wir zeigen, was EU-Behörden veröffentlicht haben. Wir testen keine Produkte. „Nicht auf der Liste“ heißt nicht, dass ein Produkt sicher ist.",
       mt: "Die Texte der Meldungen auf Deutsch sind die maschinelle Übersetzung der EU; die englische Fassung ist maßgeblich.", libs: "Verwendete Software:",
       by: "Erstellt von Horaxis - wir verfolgen, woher Dinge kommen und was unterwegs schiefgehen kann.",
@@ -163,6 +169,8 @@
       why1: "Quand un pays de l'UE juge un produit dangereux, il agit sur son propre marché et le signale aux autres. Pour la plupart des alertes, aucun autre pays ne signale de mesure sur le même produit : il peut donc être encore en vente - ou déjà chez vous.",
       busy: "Lecture de la photo…", busyData: "Chargement de la liste des alertes de l'UE…", busyOcr: "Lecture du texte de la boîte… (la première fois prend quelques secondes)",
       back: "← Nouvelle vérification",
+      aboutH: "À propos de cette vérification",
+      srcH: "Sources et licences",
       disclaimer: "Nous montrons ce que les autorités de l'UE ont publié. Nous ne testons pas les produits. « Absent de la liste » ne veut pas dire qu'un produit est sûr.",
       mt: "Les textes des alertes en français sont la traduction automatique de l'UE ; la version anglaise fait foi.", libs: "Logiciels utilisés :",
       by: "Réalisé par Horaxis - nous suivons d'où viennent les choses et ce qui peut mal tourner en route.",
@@ -246,7 +254,10 @@
   }
   window.addEventListener("popstate", function () { show("start"); });
   // "New check": always the home page of the check, with an empty search box, whatever the history
+  var homeAt = 0;
   function goHome() {
+    homeAt = Date.now();
+    ["pick", "multi", "vid"].forEach(function (id) { if ($(id)) $(id).hidden = true; });
     history.replaceState(null, "", "/flagged" + (location.search || ""));
     if ($("inText")) $("inText").value = "";
     $("resultBody").innerHTML = "";
@@ -940,9 +951,9 @@
       ingBanH: "Banned ingredient found",
       ingBanP: "{n} ingredient(s) on this list are banned in EU cosmetics.",
       ingCheckH: "Check these ingredients",
-      ingCheckP: "Nothing on this list is banned outright, but {n} ingredient(s) are allowed only with limits or exceptions. The amount and the product type decide whether this product is within the rules.",
+      ingCheckP: "Nothing banned. {n} allowed only up to a limit.",
       ingOkH: "No banned ingredient found",
-      ingOkP: "None of the {n} ingredients read is on the EU banned list, and none needs a limit check.",
+      ingOkP: "Nothing banned, nothing with a limit among the {n} ingredients.",
       addH: "Part of the list cut off (curved bottle)? Photograph the rest, held straight on, and it is added to this list:",
       addCam: "Take another photo",
       addGal: "From gallery",
@@ -998,9 +1009,9 @@
       ingBanH: "Ingredient interzis găsit",
       ingBanP: "{n} ingredient(e) din această listă sunt interzise în cosmeticele din UE.",
       ingCheckH: "Verifică aceste ingrediente",
-      ingCheckP: "Nimic din listă nu este interzis de-a dreptul, dar {n} ingredient(e) sunt permise doar cu limite sau excepții. Cantitatea și tipul produsului decid dacă produsul respectă regulile.",
+      ingCheckP: "Nimic interzis. {n} permise doar până la o limită.",
       ingOkH: "Niciun ingredient interzis",
-      ingOkP: "Niciunul dintre cele {n} ingrediente citite nu e pe lista UE de substanțe interzise și niciunul nu cere verificarea unei limite.",
+      ingOkP: "Nimic interzis și nimic cu limită printre cele {n} ingrediente.",
       addH: "O parte din listă lipsește (sticlă rotundă)? Fotografiază restul, ținut drept, și se adaugă la această listă:",
       addCam: "Mai fă o poză",
       addGal: "Din galerie",
@@ -1056,9 +1067,9 @@
       ingBanH: "Verbotener Inhaltsstoff gefunden",
       ingBanP: "{n} Inhaltsstoff(e) dieser Liste sind in Kosmetik in der EU verboten.",
       ingCheckH: "Diese Inhaltsstoffe prüfen",
-      ingCheckP: "Nichts auf dieser Liste ist ganz verboten, aber {n} Inhaltsstoff(e) sind nur mit Grenzwerten oder Ausnahmen erlaubt. Menge und Produktart entscheiden, ob das Produkt die Regeln einhält.",
+      ingCheckP: "Nichts verboten. {n} nur bis zu einem Grenzwert erlaubt.",
       ingOkH: "Kein verbotener Inhaltsstoff gefunden",
-      ingOkP: "Keiner der {n} gelesenen Inhaltsstoffe steht auf der EU-Verbotsliste, und keiner braucht eine Grenzwertprüfung.",
+      ingOkP: "Nichts verboten, nichts mit Grenzwert unter den {n} Inhaltsstoffen.",
       addH: "Ein Teil der Liste fehlt (runde Flasche)? Fotografiere den Rest gerade von vorn, er wird zu dieser Liste hinzugefügt:",
       addCam: "Weiteres Foto aufnehmen",
       addGal: "Aus der Galerie",
@@ -1114,9 +1125,9 @@
       ingBanH: "Ingrédient interdit trouvé",
       ingBanP: "{n} ingrédient(s) de cette liste sont interdits dans les cosmétiques de l'UE.",
       ingCheckH: "Vérifiez ces ingrédients",
-      ingCheckP: "Rien sur cette liste n'est interdit purement et simplement, mais {n} ingrédient(s) ne sont autorisés qu'avec des limites ou des exceptions. La quantité et le type de produit décident si le produit respecte les règles.",
+      ingCheckP: "Rien d'interdit. {n} autorisé(s) seulement jusqu'à une limite.",
       ingOkH: "Aucun ingrédient interdit trouvé",
-      ingOkP: "Aucun des {n} ingrédients lus ne figure sur la liste des interdits de l'UE, et aucun ne demande de vérifier une limite.",
+      ingOkP: "Rien d'interdit ni de limité parmi les {n} ingrédients.",
       addH: "Une partie de la liste manque (flacon rond) ? Photographiez le reste bien de face, il est ajouté à cette liste :",
       addCam: "Prendre une autre photo",
       addGal: "Depuis la galerie",
@@ -1572,6 +1583,7 @@
     return '<details class="irow"><summary><span class="iname">' + esc(r.item) + '<small>' + esc(sub) + '</small></span><span class="imax ' + cls + '">' + esc(big) +
       (isPct ? "<small>" + esc(t("mx")) + "</small>" : "") + "</span></summary>" + ingCard(r).replace('<div class="alert ing"><h3>' + esc(r.item) + "</h3>", '<div class="ilegal">') + "</details>";
   }
+  function about(html) { return '<details class="fine"><summary>' + esc(t("aboutH")) + "</summary><p>" + html + "</p></details>"; }
   function grp(cls, title, n, open, body) {
     if (!n) return '<div class="grp empty"><div class="gh"><span class="gdot ' + cls + '"></span>' + esc(title) + '<span class="gn">0</span></div></div>';
     return '<details class="grp"' + (open ? " open" : "") + '><summary class="gh"><span class="gdot ' + cls + '"></span>' + esc(title) + '<span class="gn">' + n + '</span><svg class="gcv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><div class="gb">' + body + "</div></details>";
@@ -1590,7 +1602,7 @@
     h += grp("d-ban", t("gBan"), bad.length, true, '<div class="itab">' + bad.map(ingRow).join("") + "</div>");
     h += grp("d-lim", t("gLim"), lim.length, !bad.length, '<p class="gnote">' + esc(t("tapRule")) + '</p><div class="itab">' + lim.map(ingRow).join("") + "</div>");
     h += grp("d-ok", t("gFree"), plain.length, false, '<p class="gnote">' + esc(t("plainP")) + '</p><p class="gfree">' + plain.map(function (r) { return esc(r.item); }).join(", ") + "</p>");
-    h += '<p class="fine">' + esc(t("ingOkWarn")) + (out.dropped ? " " + esc(t("dropNote", { n: out.dropped })) : "") + "</p>";
+    h += about(esc(t("ingOkWarn")) + (out.dropped ? "</p><p>" + esc(t("dropNote", { n: out.dropped })) : ""));
     return h;
   }
 
@@ -1600,7 +1612,7 @@
       asCosm: "Checked as a cosmetic ingredient list.", asFood: "Checked as a food or drink label.",
       toFood: "Check as food instead", toCosm: "Check as cosmetic instead",
       fBanH: "Additive not allowed in EU food", fBanP: "{n} additive(s) on this label are no longer allowed in food in the EU.",
-      fChkH: "Check these additives", fChkP: "Nothing on this label is banned in EU food, but {n} additive(s) need a closer look.",
+      fChkH: "Check these additives", fChkP: "Nothing banned. {n} additive(s) need a closer look.",
       fOkH: "No banned additive found", fOkP: "All {n} additive(s) found are authorised in EU food.",
       fNoneH: "No additives recognised", fNoneP: "We found no E-number and no additive name we know on this label. Ordinary ingredients (sugar, flour, milk…) need no EU approval. If the photo was blurry or an additive is spelled differently, check the label for E-numbers.",
       foodWarn: "This checks food additives (E-numbers) only - not recalls, contamination, allergens or nutrition. Each additive is allowed only in certain foods and amounts; the official page shows which.",
@@ -1625,7 +1637,7 @@
       asCosm: "Verificată ca listă de ingrediente cosmetice.", asFood: "Verificată ca etichetă de aliment sau băutură.",
       toFood: "Verifică drept aliment", toCosm: "Verifică drept cosmetic",
       fBanH: "Aditiv interzis în alimentele din UE", fBanP: "{n} aditiv(i) de pe această etichetă nu mai sunt permiși în alimente în UE.",
-      fChkH: "Verifică acești aditivi", fChkP: "Nimic de pe etichetă nu e interzis în alimentele din UE, dar {n} aditiv(i) merită o privire mai atentă.",
+      fChkH: "Verifică acești aditivi", fChkP: "Nimic interzis. {n} aditiv(i) de verificat.",
       fOkH: "Niciun aditiv interzis", fOkP: "Toți cei {n} aditivi găsiți sunt autorizați în alimentele din UE.",
       fNoneH: "Niciun aditiv recunoscut", fNoneP: "Nu am găsit pe etichetă niciun cod E și niciun nume de aditiv cunoscut. Ingredientele obișnuite (zahăr, făină, lapte…) nu au nevoie de aprobare UE. Dacă poza e neclară sau un aditiv e scris altfel, caută pe etichetă codurile E.",
       foodWarn: "Verificăm doar aditivii alimentari (codurile E) - nu retrageri, contaminări, alergeni sau valori nutritive. Fiecare aditiv e permis doar în anumite alimente și cantități; pagina oficială arată care.",
@@ -1650,7 +1662,7 @@
       asCosm: "Als kosmetische Inhaltsstoffliste geprüft.", asFood: "Als Etikett eines Lebensmittels oder Getränks geprüft.",
       toFood: "Stattdessen als Lebensmittel prüfen", toCosm: "Stattdessen als Kosmetik prüfen",
       fBanH: "Zusatzstoff in EU-Lebensmitteln nicht erlaubt", fBanP: "{n} Zusatzstoff(e) auf diesem Etikett sind in Lebensmitteln in der EU nicht mehr erlaubt.",
-      fChkH: "Diese Zusatzstoffe prüfen", fChkP: "Nichts auf diesem Etikett ist in EU-Lebensmitteln verboten, aber {n} Zusatzstoff(e) verdienen einen genaueren Blick.",
+      fChkH: "Diese Zusatzstoffe prüfen", fChkP: "Nichts verboten. {n} Zusatzstoff(e) genauer prüfen.",
       fOkH: "Kein verbotener Zusatzstoff gefunden", fOkP: "Alle {n} gefundenen Zusatzstoffe sind in EU-Lebensmitteln zugelassen.",
       fNoneH: "Keine Zusatzstoffe erkannt", fNoneP: "Auf diesem Etikett haben wir keine E-Nummer und keinen bekannten Zusatzstoffnamen gefunden. Gewöhnliche Zutaten (Zucker, Mehl, Milch…) brauchen keine EU-Zulassung. Wenn das Foto unscharf ist oder ein Zusatzstoff anders geschrieben ist, suche auf dem Etikett nach E-Nummern.",
       foodWarn: "Geprüft werden nur Lebensmittelzusatzstoffe (E-Nummern) - keine Rückrufe, Verunreinigungen, Allergene oder Nährwerte. Jeder Zusatzstoff ist nur in bestimmten Lebensmitteln und Mengen erlaubt; die offizielle Seite zeigt, in welchen.",
@@ -1675,7 +1687,7 @@
       asCosm: "Vérifiée comme liste d'ingrédients cosmétiques.", asFood: "Vérifiée comme étiquette d'aliment ou de boisson.",
       toFood: "Vérifier comme aliment", toCosm: "Vérifier comme cosmétique",
       fBanH: "Additif non autorisé dans les aliments de l'UE", fBanP: "{n} additif(s) de cette étiquette ne sont plus autorisés dans les aliments dans l'UE.",
-      fChkH: "Vérifiez ces additifs", fChkP: "Rien sur cette étiquette n'est interdit dans les aliments de l'UE, mais {n} additif(s) méritent un examen plus attentif.",
+      fChkH: "Vérifiez ces additifs", fChkP: "Rien d'interdit. {n} additif(s) à vérifier.",
       fOkH: "Aucun additif interdit trouvé", fOkP: "Les {n} additif(s) trouvés sont autorisés dans les aliments de l'UE.",
       fNoneH: "Aucun additif reconnu", fNoneP: "Nous n'avons trouvé sur cette étiquette aucun numéro E ni aucun nom d'additif connu. Les ingrédients ordinaires (sucre, farine, lait…) n'ont pas besoin d'autorisation de l'UE. Si la photo est floue ou si un additif est écrit autrement, cherchez les numéros E sur l'étiquette.",
       foodWarn: "Nous vérifions seulement les additifs alimentaires (numéros E) - pas les rappels, contaminations, allergènes ni la nutrition. Chaque additif n'est autorisé que dans certains aliments et quantités ; la page officielle indique lesquels.",
@@ -1776,7 +1788,7 @@
       h += grp("d-lim", t("fgChk"), chk.length, !bad.length, tab(chk));
       h += grp("d-ok", t("fgOk"), ok.length, !bad.length && !chk.length, tab(ok));
     }
-    h += '<p class="fine">' + esc(t("foodWarn")) + "</p>";
+    h += about(esc(t("foodWarn")));
     return h;
   }
 
@@ -2606,7 +2618,7 @@
     var picking = null;
     function closePick() { $("pick").hidden = true; picking = null; }
     document.querySelectorAll("[data-pick]").forEach(function (tile) {
-      function open() { picking = tile.getAttribute("data-pick"); $("pickVid").hidden = !(picking === "inIngr" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $("pickVidG").hidden = picking !== "inIngr"; $("pickMulti").hidden = picking !== "inIngr"; $("pick").hidden = false; }
+      function open() { if (Date.now() - homeAt < 700) return; picking = tile.getAttribute("data-pick"); $("pickVid").hidden = !(picking === "inIngr" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $("pickVidG").hidden = picking !== "inIngr"; $("pickMulti").hidden = picking !== "inIngr"; $("pick").hidden = false; }
       tile.addEventListener("click", open);
       tile.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     });
