@@ -1222,6 +1222,14 @@
       if (rest) dropped++;
       return !rest;
     });
+    // the end of a longer name on the list, cut at the picture edge ("...benzoy! Hexyl Benzoate" of
+    // "Diethylamino Hydroxybenzoyl Hexyl Benzoate"): two or more whole words at its end are no own name
+    var nn = out.map(function (x) { return " " + normName(x.replace(/[\(\[][^\)\]]*[\)\]]/g, " ")); });
+    out = out.filter(function (x, i) {
+      var me = nn[i].trim(); if (me.split(" ").length < 2) return true;
+      for (var j = 0; j < nn.length; j++) if (j !== i && nn[j].length > nn[i].length && nn[j].slice(-nn[i].length) === nn[i]) { dropped++; return false; }
+      return true;
+    });
     return { items: out, dropped: dropped };
   }
 
@@ -2185,6 +2193,9 @@
     // every end and every start is used once
     var E = [], S = [];
     lines.forEach(function (ls) { ls.forEach(function (l) { endsOf(l).forEach(function (e) { if (E.indexOf(e) < 0) E.push(e); }); var st = startOf(l); if (st && S.indexOf(st) < 0) S.push(st); }); });
+    // a start that is a name by itself ("Cellulose") is tried only after an end that is no name by itself
+    // ("Microcrystalline"): "MICROCRYSTALLINE" | "CELLULOSE, TOCOPHERYL ACETATE" in different frames
+    var S2 = S.filter(function (st) { var n = normName(st); return !usedStart[n] && known(n) && !lastWords[n]; });
     S = S.filter(function (st) { var n = normName(st); return !usedStart[n] && !known(n) && !lastWords[n]; });
     E.forEach(function (e) {
       if (usedEnd[normName(e)] || usedEnd[normName(e).split(" ").pop()]) return;
@@ -2192,6 +2203,11 @@
         var n = normName(S[q]); if (usedStart[n]) continue;
         var hit = known(normName(e + " " + S[q]));
         if (hit) { usedStart[n] = 1; usedEnd[normName(e)] = 1; if (got.indexOf(hit) < 0) got.push(hit); return; }
+      }
+      if (known(normName(e)) || normName(e).replace(/[^A-Z]/g, "").length < 6) return;
+      for (var q2 = 0; q2 < S2.length; q2++) {
+        var hit2 = known(normName(e + " " + S2[q2]));
+        if (hit2) { usedEnd[normName(e)] = 1; if (got.indexOf(hit2) < 0) got.push(hit2); return; }
       }
     });
     return got;
